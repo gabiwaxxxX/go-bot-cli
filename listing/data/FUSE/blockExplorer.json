@@ -1,0 +1,6 @@
+{
+    "address":"https://explorer.fuse.io/address/0x",
+    "token":"https://explorer.fuse.io/token/0x",
+    "code": "https://explorer.fuse.io/address/0x/code",
+    "txs" :"https://explorer.fuse.io/address/0x/transactions"
+}

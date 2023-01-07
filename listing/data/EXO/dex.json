@@ -1,0 +1,8 @@
+[
+    {
+        "name": "khaos",
+        "factory": "0xF7E4C9d9B8157a8B422c13dD068C57Cc9696d271",
+        "router": "0x86aAAa7fAeD7C1999BD1BF6C601C0E03F439bD07",
+        "AMM": "https://app.khaos.exchange/exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

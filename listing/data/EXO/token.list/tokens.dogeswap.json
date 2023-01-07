@@ -1,0 +1,151 @@
+{
+    "name": "Khaos Tokenlist",
+    "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/khaos.png",
+    "keywords": [
+        "audited",
+        "verified",
+        "special tokens"
+    ],
+    "tags": {
+        "type": {
+            "name": "official",
+            "description": "official khaos token list"
+        }
+    },
+    "timestamp": "2022-07-21T00:00:00+00:00",
+    "tokens": [
+        {
+            "chainId": 2109,
+            "address": "0xfA9343C3897324496A05fC75abeD6bAC29f8A40f",
+            "symbol": "WBTC",
+            "name": "Wrapped BTC",
+            "decimals": 8,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xfA9343C3897324496A05fC75abeD6bAC29f8A40f/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x818ec0A7Fe18Ff94269904fCED6AE3DaE6d6dC0b",
+            "symbol": "ETH",
+            "name": "ETH",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x818ec0A7Fe18Ff94269904fCED6AE3DaE6d6dC0b/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xeFAeeE334F0Fd1712f9a8cc375f427D9Cdd40d73",
+            "symbol": "BNB",
+            "name": "BNB",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xeFAeeE334F0Fd1712f9a8cc375f427D9Cdd40d73/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x765277EebeCA2e31912C9946eAe1021199B39C61",
+            "symbol": "USDC",
+            "name": "USDC",
+            "decimals": 6,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x765277EebeCA2e31912C9946eAe1021199B39C61/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xE3F5a90F9cb311505cd691a46596599aA1A0AD7D",
+            "symbol": "USDT",
+            "name": "USDT",
+            "decimals": 6,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xE3F5a90F9cb311505cd691a46596599aA1A0AD7D/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x80A16016cC4A2E6a2CACA8a4a498b1699fF0f844",
+            "symbol": "BUSD",
+            "name": "BUSD",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x80A16016cC4A2E6a2CACA8a4a498b1699fF0f844/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xB44a9B6905aF7c801311e8F4E76932ee959c663C",
+            "symbol": "DAI",
+            "name": "DAI",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xB44a9B6905aF7c801311e8F4E76932ee959c663C/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x8C992cba48189a79204223d106fCB1D797A5F87a",
+            "symbol": "WSAMA",
+            "name": "Wrapped Exosama Token",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x8C992cba48189a79204223d106fCB1D797A5F87a/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xff6ca2a78E4Dd4871256cc5B63dC8dbf02a36F3D",
+            "symbol": "DNA",
+            "name": "DNA",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xff6ca2a78E4Dd4871256cc5B63dC8dbf02a36F3D/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x76ba6821A834E2d30A699312829f8204830CCF5B",
+            "symbol": "BLOOD",
+            "name": "Blood Crystals",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x76ba6821A834E2d30A699312829f8204830CCF5B/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xA1CAAaa65fD4e144c4650F87933705B9A065008e",
+            "symbol": "MOB",
+            "name": "Mobidium",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xA1CAAaa65fD4e144c4650F87933705B9A065008e/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0xb296335B6d4AB9F5e5Dc4bf115621c14ab70136C",
+            "symbol": "PUMPK",
+            "name": "Pumpkin",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0xb296335B6d4AB9F5e5Dc4bf115621c14ab70136C/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x0528Ae6c997BA4FfC4d6ADD898a2Cc9f26d4a872",
+            "symbol": "WOOD",
+            "name": "Wood",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x0528Ae6c997BA4FfC4d6ADD898a2Cc9f26d4a872/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x122EBE2B679cF54Bc8a6e89c1009714b354e2d10",
+            "symbol": "STONE",
+            "name": "Stone",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x122EBE2B679cF54Bc8a6e89c1009714b354e2d10/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x829191FEC0f25a27c5bDCdBbD0e37E6342b39945",
+            "symbol": "IRON",
+            "name": "Iron",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x829191FEC0f25a27c5bDCdBbD0e37E6342b39945/logo.png"
+        },
+        {
+            "chainId": 2109,
+            "address": "0x549ab43056E3489335b47927FFcd4825ce484bA3",
+            "symbol": "GOLD",
+            "name": "Gold",
+            "decimals": 18,
+            "logoURI": "https://raw.githubusercontent.com/BeamSwap/exosama-tokenlist/main/assets/chains/exosama/0x549ab43056E3489335b47927FFcd4825ce484bA3/logo.png"
+        }
+    ],
+    "version": {
+        "major": 1,
+        "minor": 5,
+        "patch": 0
+    }
+}

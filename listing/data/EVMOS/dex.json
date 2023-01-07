@@ -1,0 +1,8 @@
+[
+    {
+        "name": "diffusion",
+        "factory": "0x6aBdDa34Fb225be4610a2d153845e09429523Cd2",
+        "router": "0xFCd2Ce20ef8ed3D43Ab4f8C2dA13bbF1C6d9512F",
+        "AMM": "https://app.diffusion.fi/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

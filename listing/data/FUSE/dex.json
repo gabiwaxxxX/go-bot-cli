@@ -1,0 +1,8 @@
+[
+    {
+        "name": "voltage",
+        "factory": "0x1d1f1A7280D67246665Bb196F38553b469294f3a",
+        "router": "0xFB76e9E7d88E308aB530330eD90e84a952570319",
+        "AMM": "https://app.voltage.finance/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

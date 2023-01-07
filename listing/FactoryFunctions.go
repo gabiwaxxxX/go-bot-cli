@@ -1,0 +1,85 @@
+package listing
+
+import (
+	"context"
+	"log"
+
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/fatih/color"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Factory"
+	"github.com/gabiwaxxxX/bot-cli/commonF"
+)
+
+func NewLPListingTokenUniV2(wss string, contractAddressString string) {
+
+	log.Println("Listening for events...", color.GreenString(contractAddressString))
+
+	contractAddress := common.HexToAddress(contractAddressString)
+
+	ctx := context.Background()
+	client, err := commonF.GetClient(wss)
+	if err != nil {
+		log.Fatalf("error creating client: %s", err.Error())
+	}
+	defer client.Close()
+
+	filter, err := UniswapV2Factory.NewUniswapV2FactoryFilterer(contractAddress, client)
+	if err != nil {
+		log.Fatalf("error connections to contract: %s", err.Error())
+	}
+
+	pairCreated := make(chan *UniswapV2Factory.UniswapV2FactoryPairCreated)
+	sub, err := filter.WatchPairCreated(nil, pairCreated, nil, nil)
+	if err != nil {
+		log.Fatalf("error subcribe to event: %s", err.Error())
+	}
+
+	chainID, err := client.NetworkID(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	signer := types.NewLondonSigner(chainID)
+
+	for {
+		select {
+		case err := <-sub.Err():
+			log.Fatalf(": %s", err.Error())
+		case t := <-pairCreated:
+			log.Println("===================================================")
+
+			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
+			if err != nil {
+				log.Fatal("TxHash ", err)
+			}
+			// log.Printf("TX Hash: %s\n", tx.Hash().Hex())
+			// log.Printf("Pending?: %v\n", isPending)
+			// log.Printf("ChainId: %v\n", tx.ChainId()) // 1
+
+			message, err := tx.AsMessage(signer, nil)
+			if err != nil {
+				log.Fatalln(err)
+			}
+			log.Printf("From:        %v\n", message.From().Hex())
+			// ** RECOVER THE TOKEN TO SCAN
+			token0String := t.Token0.String()
+			token1String := t.Token1.String()
+
+			getTokenToScan(token0String, token1String)
+			log.Printf("Pair:        %s", t.Pair)
+
+			if tx.To() != nil {
+				liquidity := tx.To().String()
+				color.Set(color.FgGreen, color.Bold)
+				log.Printf("ADD LIQUIDITY DETECTED ON ROUTER : %s\n", liquidity) // router used
+				color.Unset()
+				log.Println("===================================================")
+			}
+
+		}
+	}
+
+}
+
+func NewLPListingTokenUniV3() {
+}

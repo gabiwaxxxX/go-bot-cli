@@ -1,0 +1,6 @@
+{
+    "address": "https://evm.explorer.canto.io//address/0x",
+    "token": "https://evm.explorer.canto.io//token/0x",
+    "code": "https://evm.explorer.canto.io//address/0x/code",
+    "txs": "https://evm.explorer.canto.io//address/0x/transactions"
+}

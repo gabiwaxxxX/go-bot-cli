@@ -1,0 +1,6 @@
+{
+    "address":"https://moonbeam.moonscan.io/address/0x",
+    "token":"https://moonbeam.moonscan.io/token/0x",
+    "code": "https://moonbeam.moonscan.io/address/0x#code",
+    "txs" :"https://moonbeam.moonscan.io/txs?a=0x"
+}

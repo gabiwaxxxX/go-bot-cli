@@ -1,0 +1,26 @@
+[
+    {
+        "name": "dfk",
+        "factory": "0x9014B937069918bd319f80e8B3BB4A2cf6FAA5F7",
+        "router": "0x24ad62502d1C652Cc7684081169D04896aC20f30",
+        "AMM": "https://game.defikingdoms.com/#/marketplace?inputCurrency=0xtokenIn&outputCurrency=0xtokenOut"
+    },
+    {
+        "name": "sushi",
+        "factory": "0xc35dadb65012ec5796536bd9864ed8773abc74c4",
+        "router": "0x1b02dA8Cb0d097eB8D57A175b88c7D8b47997506",
+        "AMM": "https://app.sushi.com/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "vyper",
+        "factory": "0x7d02c116b98d0965ba7b642ace0183ad8b8d2196",
+        "router": "0xf012702a5f0e54015362cBCA26a26fc90AA832a3",
+        "AMM": "https://viper.exchange/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "lootswap",
+        "factory": "0x021aef70c404aa9d70b71c615f17ab3a4038851a",
+        "router": "0x6d9eF21E7b93CF0C45847d586E1b9eFCaaB76009",
+        "AMM": "https://legacy.lootswap.finance/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

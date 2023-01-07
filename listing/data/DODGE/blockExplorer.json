@@ -1,0 +1,7 @@
+{
+    "address":"https://explorer.dogechain.dog/address/0x",
+    "token":"https://explorer.dogechain.dog/token/0x",
+    "code": "https://explorer.dogechain.dog/address/0x/code",
+    "txs" :"https://explorer.dogechain.dog/address/0x/transactions"
+}
+

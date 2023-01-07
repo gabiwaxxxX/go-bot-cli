@@ -1,0 +1,16 @@
+{
+    "DEX": [
+        {
+            "name": "cybercanto",
+            "factory": "0xDAAB044c37c59Fcefb9F126C898b2217beb7e896",
+            "router": "0xe076DcC56147B72d3272b2539A36C74b3a3178f5",
+            "AMM": "https://cybercanto.pro/#/swap?inputCurrency=0x&outputCurrency=0x"
+        },
+        {
+            "name": "cybercanto",
+            "factory": "0x6eE19E5e5F1018c26bDa107cB2CCd9dA461A698c",
+            "router": "0xe6e35e2affe85642eee4a534d4370a689554133c",
+            "AMM": "https://cybercanto.pro/#/swap?inputCurrency=0x&outputCurrency=0x"
+        }
+    ]
+}

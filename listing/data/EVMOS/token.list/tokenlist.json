@@ -1,0 +1,139 @@
+{
+  "name": "Diffusion List",
+  "timestamp": "2022-01-11T22:33:01.824Z",
+  "version": {
+    "major": 4,
+    "minor": 1,
+    "patch": 0
+  },
+  "tokens": [
+    {
+      "name": "Wrapped Evmos",
+      "symbol": "WEVMOS",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0xD4949664cD82660AaE99bEdc034a0deA8A0bd517",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/wevmos.png"
+    },
+    {
+      "name": "Diffusion",
+      "symbol": "DIFF",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0x3f75ceabCDfed1aCa03257Dc6Bdc0408E2b4b026",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/DIFF.png"
+    },
+    {
+      "name": "Dai Stablecoin",
+      "symbol": "DAI",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0x63743ACF2c7cfee65A5E356A4C4A005b586fC7AA",
+      "logoURI": "https://assets.coingecko.com/coins/images/9956/thumb/4943.png"
+    },
+    {
+      "name": "Wrapped Ether",
+      "symbol": "WETH",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0x5842C5532b61aCF3227679a8b1BD0242a41752f2",
+      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png"
+    },
+    {
+      "name": "Wrapped BTC",
+      "symbol": "WBTC",
+      "chainId": 9001,
+      "decimals": 8,
+      "address": "0xF80699Dc594e00aE7bA200c7533a07C1604A106D",
+      "logoURI": "https://assets.coingecko.com/coins/images/14867/thumb/binance-btc_32.png"
+    },
+    {
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "chainId": 9001,
+      "decimals": 6,
+      "address": "0x51e44FfaD5C2B122C8b635671FCC8139dc636E82",
+      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png"
+    },
+    {
+      "name": "Tether USD",
+      "symbol": "USDT",
+      "chainId": 9001,
+      "decimals": 6,
+      "address": "0x7FF4a56B32ee13D7D4D405887E0eA37d61Ed919e",
+      "logoURI": "https://assets.coingecko.com/coins/images/325/thumb/Tether-logo.png"
+    },
+    {
+      "name": "FRAX",
+      "symbol": "FRAX",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0x28eC4B29657959F4A5052B41079fe32919Ec3Bd3",
+      "logoURI": "https://assets.coingecko.com/coins/images/13422/thumb/frax_logo.png"
+    },
+    {
+      "name": "Frax Share",
+      "symbol": "FXS",
+      "chainId": 9001,
+      "decimals": 18,
+      "address": "0xd0ec216A38F199B0229AE668a96c3Cd9F9f118A6",
+      "logoURI": "https://assets.coingecko.com/coins/images/13423/thumb/frax_share.png"
+    },
+    {
+      "name": "MOCK USDC",
+      "symbol": "MUSDC",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0xc48Efe267a31b5Af4cFDb50C8457914aadB0b875",
+      "logoURI": "https://assets.coingecko.com/coins/images/6319/small/USD_Coin_icon.png?1547042389"
+    },
+    {
+      "name": "MOCK Evmos",
+      "symbol": "MEVMOS",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0xf1361Dc7DFB724bd29FE7ade0CdF9785F2Bc20E6",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/wevmos.png"
+    },
+    {
+      "name": "MOCK Atom",
+      "symbol": "MATOM",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0x9832169B33DC5777D3d28572f35E0a537Ff7A04C",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/atom%201.png"
+    },
+    {
+      "name": "MOCK Osmosis",
+      "symbol": "MOSMOSIS",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0x1dccd8025688e39C72f2539C6f00d77bd6678425",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/osmo%201.png"
+    },
+    {
+      "name": "Left Hand 2",
+      "symbol": "LHS2",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0x7c21d6A51d6f591A95470f1F262C9c804c4CEAc3",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/LHS.png"
+    },
+    {
+      "name": "Right Hand 2",
+      "symbol": "RHS2",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0xD3607915d934576EcdC389E7DBc641097fd5A0dE",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/RHS.png"
+    },
+    {
+      "name": "Diffusion",
+      "symbol": "DIFF",
+      "chainId": 9000,
+      "decimals": 18,
+      "address": "0x7e806d59528f6fa7cccadb4821dd42551113defc",
+      "logoURI": "https://storage.googleapis.com/us-central1-dgc-berlin-0-470cbba9-bucket/tokenlist/DIFF.png"
+    }
+  ]
+}

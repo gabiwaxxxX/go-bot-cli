@@ -1,0 +1,6 @@
+{
+    "address": "https://explorer.exosama.com/address/0x",
+    "token": "https://explorer.exosama.com/token/0x",
+    "code": "https://explorer.exosama.com/address/0x/code",
+    "txs": "https://explorer.exosama.com/address/0x/transactions"
+}

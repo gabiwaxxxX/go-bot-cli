@@ -1,0 +1,20 @@
+[
+    {
+        "name": "stellaswap",
+        "factory": "0x68A384D826D3678f78BB9FB1533c7E9577dACc0E",
+        "router": "0xd0A01ec574D1fC6652eDF79cb2F880fd47D34Ab1",
+        "AMM": "https://app.stellaswap.com/exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "solarflare",
+        "factory": "0x19B85ae92947E0725d5265fFB3389e7E4F191FDa",
+        "router": "0xd3b02ff30c218c7f7756ba14bca075bf7c2c951e",
+        "AMM": "https://app.solarflare.io/exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "beamswap",
+        "factory": "0x985BcA32293A7A496300a48081947321177a86FD",
+        "router": "0x96b244391d98b62d19ae89b1a4dccf0fc56970c7",
+        "AMM": "https://app.beamswap.io/exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

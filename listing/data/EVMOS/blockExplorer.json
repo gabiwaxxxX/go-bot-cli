@@ -1,0 +1,6 @@
+{
+    "address":"https://evm.evmos.org/address/0x",
+    "token":"https://evm.evmos.org/token/0x",
+    "code": "https://evm.evmos.org/address/0x/code",
+    "txs" :"https://evm.evmos.org/address/0x/transactions"
+}

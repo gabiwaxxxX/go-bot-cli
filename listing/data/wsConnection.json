@@ -1,0 +1,110 @@
+[
+    {
+        "chainName": "ETH",
+        "rpcUrls": [
+            "wss://api.zmok.io/mainnet/lm3mvejuxurds53q"
+        ]
+    },
+    {
+        "chainName": "EXO",
+        "rpcUrls": [
+            "https://rpc.exosama.com"
+        ]
+    },
+    {
+        "chainName": "BSC",
+        "rpcUrls": [
+            "https://bsc-dataseed2.ninicoin.io"
+        ]
+    },
+    {
+        "chainName": "ARBITRUM",
+        "rpcUrls": [
+            "https://arb-mainnet.g.alchemy.com/v2/CZ8rJxSBOs9xTioS6rJ-LcLeFYU6Xqtc"
+        ]
+    },
+    {
+        "chainName": "AVAX",
+        "rpcUrls": [
+            "https://rpc.ankr.com/avalanche"
+        ]
+    },
+    {
+        "chainName": "FTM",
+        "rpcUrls": [
+            "https://rpc.fantom.network"
+        ]
+    },
+    {
+        "chainName": "MATIC",
+        "rpcUrls": [
+            "https://rpc.ankr.com/polygon"
+        ]
+    },
+    {
+        "chainName": "KCC",
+        "rpcUrls": [
+            "wss://rpc-ws-mainnet.kcc.network"
+        ]
+    },
+    {
+        "chainName": "CRONOS",
+        "rpcUrls": [
+            "https://evm-cronos.crypto.org/"
+        ]
+    },
+    {
+        "chainName": "FUSE",
+        "rpcUrls": [
+            "https://rpc.fuse.io"
+        ]
+    },
+    {
+        "chainName": "HARMONY",
+        "rpcUrls": [
+            "https://harmony-0-rpc.gateway.pokt.network"
+        ]
+    },
+    {
+        "chainName": "CANTO",
+        "rpcUrls": [
+            "https://canto.evm.chandrastation.com"
+        ]
+    },
+    {
+        "chainName": "DODGE",
+        "rpcUrls": [
+            "https://rpc01-sg.dogechain.dog"
+        ]
+    },
+    {
+        "chainName": "EVMOS",
+        "rpcUrls": [
+            "https://eth.bd.evmos.org:8545"
+        ]
+    },
+    {
+        "chainName": "MOONRIVER",
+        "rpcUrls": [
+            "https://rpc.moonriver.moonbeam.network"
+        ]
+    },
+    {
+        "chainName": "MOONBEAM",
+        "rpcUrls": [
+            "https://rpc.api.moonbeam.network"
+        ]
+    },
+    {
+        "chainName": "METIS",
+        "rpcUrls": [
+            "https://andromeda.metis.io/?owner=1088"
+        ]
+    },
+    {
+        "chainName": "IOTEX",
+        "rpcUrls": [
+            "https://babel-api.mainnet.iotex.io"
+        ]
+    }
+]

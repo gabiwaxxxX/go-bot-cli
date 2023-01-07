@@ -1,0 +1,6 @@
+{
+    "address":"https://andromeda-explorer.metis.io/address/0x",
+    "token":"https://andromeda-explorer.metis.io/token/0x",
+    "code": "https://andromeda-explorer.metis.io/address/0x/code",
+    "txs" :"https://andromeda-explorer.metis.io/address/0x/transactions"
+}

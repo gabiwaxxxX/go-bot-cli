@@ -1,0 +1,26 @@
+[
+    {
+        "name": "dogeswap",
+        "factory": "0xD27D9d61590874Bf9ee2a19b27E265399929C9C3",
+        "router": "0xa4EE06Ce40cb7e8c04E127c1F7D3dFB7F7039C81",
+        "AMM": "https://dogeswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "dogeshrek",
+        "factory": "0x7C10a3b7EcD42dd7D79C0b9d58dDB812f92B574A",
+        "router": "0xd1529eF462316b2f31336352dEf66Ae21EB69241",
+        "AMM": "https://dogeshrek.com/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "yodedex",
+        "factory": "0x55D6E56B4310E2E263be44089012CBf54a44260b",
+        "router": "0x72d85Ab47fBfc5E7E04a8bcfCa1601D8f8cE1a50",
+        "AMM": "https://yodeswap.dog/exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "yodedex",
+        "factory": "0x0EBfEdC4A97D6B761a63Ad7c0a989e384ad59b3d",
+        "router": "0x05F2a20AF837268Be340a3bF82BB87069cF4a8C3",
+        "AMM": "https://pupswap.org/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]
