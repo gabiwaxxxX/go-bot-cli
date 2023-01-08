@@ -14,31 +14,31 @@
     {
         "chainName": "BSC",
         "rpcUrls": [
-            "https://bsc-dataseed2.ninicoin.io"
+            "wss://bsc-ws-node.nariox.org"
         ]
     },
     {
         "chainName": "ARBITRUM",
         "rpcUrls": [
-            "https://arb-mainnet.g.alchemy.com/v2/CZ8rJxSBOs9xTioS6rJ-LcLeFYU6Xqtc"
+            "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_"
         ]
     },
     {
         "chainName": "AVAX",
         "rpcUrls": [
-            "https://rpc.ankr.com/avalanche"
+            "wss://api.avax.network/ext/bc/C/ws"
         ]
     },
     {
         "chainName": "FTM",
         "rpcUrls": [
-            "https://rpc.fantom.network"
+            "wss://fantom-mainnet.public.blastapi.io/"
         ]
     },
     {
         "chainName": "MATIC",
         "rpcUrls": [
-            "https://rpc.ankr.com/polygon"
+            "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI"
         ]
     },
     {
@@ -80,25 +80,25 @@
     {
         "chainName": "EVMOS",
         "rpcUrls": [
-            "https://eth.bd.evmos.org:8545"
+            "wss://evmos-mainnet.public.blastapi.io"
         ]
     },
     {
         "chainName": "MOONRIVER",
         "rpcUrls": [
-            "https://rpc.moonriver.moonbeam.network"
+            "wss://wss.api.moonriver.moonbeam.network"
         ]
     },
     {
         "chainName": "MOONBEAM",
         "rpcUrls": [
-            "https://rpc.api.moonbeam.network"
+            "wss://wss.api.moonbeam.network"
         ]
     },
     {
         "chainName": "METIS",
         "rpcUrls": [
-            "https://andromeda.metis.io/?owner=1088"
+            "wss://andromeda-ws.metis.io"
         ]
     },
     {

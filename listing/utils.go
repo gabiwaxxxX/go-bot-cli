@@ -6,15 +6,19 @@ import (
 	"io/ioutil"
 	"log"
 	"os"
+
+	"github.com/gabiwaxxxX/bot-cli/manageListing"
 )
 
+type Token struct {
+	Address  string `json:"address"`
+	Name     string `json:"name"`
+	Symbol   string `json:"symbol"`
+	Decimals int    `json:"decimals"`
+}
+
 type KnownTokenList struct {
-	Tokens []struct {
-		Address  string `json:"address"`
-		Name     string `json:"name"`
-		Symbol   string `json:"symbol"`
-		Decimals int    `json:"decimals"`
-	} `json:"tokens"`
+	Tokens []Token `json:"tokens"`
 }
 
 type WSConnection []struct {
@@ -22,49 +26,42 @@ type WSConnection []struct {
 	RPCUrls   []string `json:"rpcUrls"`
 }
 
-func GetAllKnownTokens() []struct {
-	Address  string `json:"address"`
-	Name     string `json:"name"`
-	Symbol   string `json:"symbol"`
-	Decimals int    `json:"decimals"`
-} {
+func GetAllKnownTokens(chainName string) []Token {
 
 	//open json file
-	pathFile := "./listing/data/ETH/tokenWL.json"
-	jsonFile, err := os.Open(pathFile)
+	pathFolder := "./commonData/listing/data/" + chainName + "/token.list/"
+
+	// get all files in the folder
+	files, err := ioutil.ReadDir(pathFolder)
 	if err != nil {
-		log.Fatalf("error opening file: %s", err.Error())
+		log.Fatal(err)
 	}
-	defer jsonFile.Close()
 
-	//decode json file
-	byteValue, _ := ioutil.ReadAll(jsonFile)
+	// loop through all files
 	var knownTokenList KnownTokenList
-	json.Unmarshal([]byte(byteValue), &knownTokenList)
-	return knownTokenList.Tokens
+	var tokenList []Token
 
-}
-
-func getTokenToScan(token0 string, token1 string) {
-	knownTokenList := GetAllKnownTokens()
-	for i := 0; i < len(knownTokenList); i++ {
-		basePairTokenAddress := knownTokenList[i].Address
-		if token0 == basePairTokenAddress {
-			tokenToScan := token1
-			log.Printf("New token :        %v", tokenToScan)
-			log.Printf("Founded :        %v", knownTokenList[i].Name)
-		} else if token1 == basePairTokenAddress {
-			tokenToScan := token0
-			log.Printf("New token :        %v", tokenToScan)
-			log.Printf("Founded :        %v", knownTokenList[i].Symbol)
-
+	for _, f := range files {
+		// open the file
+		file, err := os.Open(pathFolder + f.Name())
+		if err != nil {
+			log.Fatalf("error opening file: %s", err.Error())
 		}
+		defer file.Close()
+
+		// read the file
+		byteValue, _ := ioutil.ReadAll(file)
+		json.Unmarshal([]byte(byteValue), &knownTokenList)
+		tokenList = append(tokenList, knownTokenList.Tokens...)
 	}
+
+	return tokenList
+
 }
 
 func GetActiveListingChainList() []string {
 	//open json file
-	pathFile := "./listing/data/activeListing.txt"
+	pathFile := "./commonData/listing/data/activeListing.txt"
 	activeListing, err := os.Open(pathFile)
 	if err != nil {
 		log.Fatalf("error opening file: %s", err.Error())
@@ -81,7 +78,7 @@ func GetActiveListingChainList() []string {
 
 func GetWSConnection(chainName string) (string, error) {
 	//open json file
-	pathFile := "./listing/data/wsConnection.json"
+	pathFile := "./commonData/listing/data/wsConnection.json"
 	jsonFile, err := os.Open(pathFile)
 	if err != nil {
 		log.Fatalf("error opening file: %s", err.Error())
@@ -105,7 +102,7 @@ func GetWSConnection(chainName string) (string, error) {
 
 func GetDexFactoryAddressFromChain(chainName string) []string {
 	//open json file
-	pathFile := "./listing/data/" + chainName + "/dex.json"
+	pathFile := "./commonData/listing/data/" + chainName + "/dex.json"
 	jsonFile, err := os.Open(pathFile)
 	if err != nil {
 		log.Fatalf("error opening file: %s", err.Error())
@@ -114,7 +111,7 @@ func GetDexFactoryAddressFromChain(chainName string) []string {
 
 	//decode json file
 	byteValue, _ := ioutil.ReadAll(jsonFile)
-	var dexData DexData
+	var dexData manageListing.DexData
 	json.Unmarshal([]byte(byteValue), &dexData)
 
 	var factoryAddress []string

@@ -2,6 +2,7 @@ package listing
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	"github.com/ethereum/go-ethereum/common"
@@ -11,15 +12,14 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 )
 
-func NewLPListingTokenUniV2(wss string, contractAddressString string) {
-
-	log.Println("Listening for events...", color.GreenString(contractAddressString))
+func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 
 	contractAddress := common.HexToAddress(contractAddressString)
 
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
+		fmt.Println(wss)
 		log.Fatalf("error creating client: %s", err.Error())
 	}
 	defer client.Close()
@@ -32,6 +32,7 @@ func NewLPListingTokenUniV2(wss string, contractAddressString string) {
 	pairCreated := make(chan *UniswapV2Factory.UniswapV2FactoryPairCreated)
 	sub, err := filter.WatchPairCreated(nil, pairCreated, nil, nil)
 	if err != nil {
+		fmt.Println(contractAddressString)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
 
@@ -46,7 +47,7 @@ func NewLPListingTokenUniV2(wss string, contractAddressString string) {
 		case err := <-sub.Err():
 			log.Fatalf(": %s", err.Error())
 		case t := <-pairCreated:
-			log.Println("===================================================")
+			log.Println("=======================" + chainName + "============================")
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
@@ -65,8 +66,14 @@ func NewLPListingTokenUniV2(wss string, contractAddressString string) {
 			token0String := t.Token0.String()
 			token1String := t.Token1.String()
 
-			getTokenToScan(token0String, token1String)
 			log.Printf("Pair:        %s", t.Pair)
+			tokenToScan := GetTokenToScan(chainName, token0String, token1String)
+			if tokenToScan == "" {
+				log.Println("Not founded token to scan")
+				continue
+			} else {
+				ExtractTokenInfo(tokenToScan, chainName)
+			}
 
 			if tx.To() != nil {
 				liquidity := tx.To().String()
