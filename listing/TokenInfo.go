@@ -2,6 +2,8 @@ package listing
 
 import (
 	"log"
+	"math/big"
+	"sync"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
@@ -44,29 +46,59 @@ func ExtractTokenInfo(address string, chainName string) Token {
 	tokenAddress := common.HexToAddress(address)
 	tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("error connections to contract: %s", err.Error())
 	}
+	var tokenName string
+	var tokenSymbol string
+	var tokenDecimals uint8
+	var totalSupply *big.Int
+	wg := sync.WaitGroup{}
+	wg.Add(4)
+	go func() {
+		defer wg.Done()
+		tokenName, err = tokenERC20.Name(nil)
+		if err != nil {
+			log.Println("error getting token name: ")
+			tokenName = "unknown_name"
+		}
+	}()
 
-	name, err := tokenERC20.Name(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	go func() {
+		defer wg.Done()
+		tokenSymbol, err = tokenERC20.Symbol(nil)
+		if err != nil {
+			log.Println("error getting token symbol")
+			tokenSymbol = "unknown_symbol"
+		}
+	}()
 
-	symbol, err := tokenERC20.Symbol(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	go func() {
+		defer wg.Done()
+		tokenDecimals, err = tokenERC20.Decimals(nil)
+		if err != nil {
+			log.Println("error getting token decimals")
+			tokenDecimals = 18
+		}
 
-	decimals, err := tokenERC20.Decimals(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	}()
+
+	go func() {
+		defer wg.Done()
+		totalSupply, err = tokenERC20.TotalSupply(nil)
+		if err != nil {
+			log.Println("error getting token total supply")
+			totalSupply = big.NewInt(0)
+		}
+
+	}()
+	wg.Wait()
 
 	token := Token{
 		Address:  address,
-		Name:     name,
-		Symbol:   symbol,
-		Decimals: commonF.Uint8ToInt(decimals),
+		Name:     tokenName,
+		Symbol:   tokenSymbol,
+		Decimals: commonF.Uint8ToInt(tokenDecimals),
+		Supply:   totalSupply,
 	}
 	log.Printf("Token info :        %v", token)
 	return token

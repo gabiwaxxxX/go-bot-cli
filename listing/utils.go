@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io/ioutil"
 	"log"
+	"math/big"
 	"os"
 
 	"github.com/gabiwaxxxX/bot-cli/manageListing"
@@ -15,6 +16,7 @@ type Token struct {
 	Name     string `json:"name"`
 	Symbol   string `json:"symbol"`
 	Decimals int    `json:"decimals"`
+	Supply   *big.Int
 }
 
 type KnownTokenList struct {
@@ -100,7 +102,10 @@ func GetWSConnection(chainName string) (string, error) {
 
 }
 
-func GetDexFactoryAddressFromChain(chainName string) []string {
+func GetDexFactoryAddressFromChain(chainName string) []struct {
+	Factory string
+	V3      bool
+} {
 	//open json file
 	pathFile := "./commonData/listing/data/" + chainName + "/dex.json"
 	jsonFile, err := os.Open(pathFile)
@@ -114,9 +119,38 @@ func GetDexFactoryAddressFromChain(chainName string) []string {
 	var dexData manageListing.DexData
 	json.Unmarshal([]byte(byteValue), &dexData)
 
-	var factoryAddress []string
-	for i := 0; i < len(dexData); i++ {
-		factoryAddress = append(factoryAddress, dexData[i].Factory)
+	var DexFactory []struct {
+		Factory string
+		V3      bool
 	}
-	return factoryAddress
+
+	for i := 0; i < len(dexData); i++ {
+		DexFactory = append(DexFactory, struct {
+			Factory string
+			V3      bool
+		}{
+			Factory: dexData[i].Factory,
+			V3:      dexData[i].V3,
+		})
+	}
+
+	return DexFactory
+
+}
+
+func ExctractFactoryV2V3(DexData []struct {
+	Factory string
+	V3      bool
+}) ([]string, []string) {
+	var factoryV2 []string
+	var factoryV3 []string
+	for i := 0; i < len(DexData); i++ {
+		if DexData[i].V3 {
+			factoryV3 = append(factoryV3, DexData[i].Factory)
+		} else {
+			factoryV2 = append(factoryV2, DexData[i].Factory)
+		}
+	}
+
+	return factoryV2, factoryV3
 }
