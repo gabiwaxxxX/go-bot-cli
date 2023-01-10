@@ -19,13 +19,13 @@ func ActiveListing() {
 			log.Fatal(err)
 		}
 		listOfFactory := GetDexFactoryAddressFromChain(chain)
-		factoryV2, factoryV3 := ExctractFactoryV2V3(listOfFactory)
+		factoryV2, _ := ExctractFactoryV2V3(listOfFactory)
 		for _, factory := range factoryV2 {
 			go NewLPListingTokenUniV2(chain, rpcURL, factory)
 		}
-		for _, factory := range factoryV3 {
-			go NewLPListingTokenUniV3(chain, rpcURL, factory)
-		}
+		// for _, factory := range factoryV3 {
+		// 	go NewLPListingTokenUniV3(chain, rpcURL, factory)
+		// }
 	}
 	wg.Wait()
 

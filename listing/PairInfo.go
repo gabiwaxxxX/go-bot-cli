@@ -19,7 +19,7 @@ type PairInfo struct {
 
 // ExtractPairInfo extract pair info
 
-func ExtractPairInfo(address, chainName string) PairInfo {
+func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
 		log.Fatal(err)
@@ -71,16 +71,13 @@ func ExtractPairInfo(address, chainName string) PairInfo {
 
 	}()
 	wg.Wait()
-	log.Printf("Token0Address: %v", token0Address)
-	log.Printf("Token1Address: %v", token1Address)
-	log.Printf("Reserve0: %v", reserve0)
-	log.Printf("Reserve1: %v", reserve1)
 
-	return PairInfo{
+	pairI := PairInfo{
 		Token0Address: token0Address,
 		Token1Address: token1Address,
 		Reserve0:      reserve0,
 		Reserve1:      reserve1,
 	}
+	pairInfo <- pairI
 
 }

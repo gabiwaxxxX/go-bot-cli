@@ -19,6 +19,18 @@ type Token struct {
 	Supply   *big.Int
 }
 
+type PairTokenAdvanced struct {
+	TokenIn         Token
+	TokenOut        Token
+	PairAddress     string
+	TokenInReserve  *big.Int
+	TokenOutReserve *big.Int
+	PriceIn         float64
+	PriceUSD        float64
+	RouterAddress   string
+	ChainName       string
+}
+
 type KnownTokenList struct {
 	Tokens []Token `json:"tokens"`
 }

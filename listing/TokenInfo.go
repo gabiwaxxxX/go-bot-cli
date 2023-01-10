@@ -10,28 +10,24 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 )
 
-func GetTokenToScan(chainName, token0, token1 string) string {
+func GetTokenToScan(chainName, token0, token1 string) (tokenIn Token, tokenOut string) {
 	knownTokenList := GetAllKnownTokens(chainName)
 	for i := 0; i < len(knownTokenList); i++ {
 		basePairTokenAddress := knownTokenList[i].Address
 		if token0 == basePairTokenAddress {
 			tokenToScan := token1
-			log.Printf("New token :        %v", tokenToScan)
-			log.Printf("Founded :        %v", knownTokenList[i].Name)
-			return tokenToScan
+			return knownTokenList[i], tokenToScan
 
 		} else if token1 == basePairTokenAddress {
 			tokenToScan := token0
-			log.Printf("New token :        %v", tokenToScan)
-			log.Printf("Founded :        %v", knownTokenList[i].Symbol)
-			return tokenToScan
+			return knownTokenList[i], tokenToScan
 
 		}
 	}
-	return ""
+	return Token{}, ""
 }
 
-func ExtractTokenInfo(address string, chainName string) Token {
+func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
 		log.Fatal(err)
@@ -100,7 +96,6 @@ func ExtractTokenInfo(address string, chainName string) Token {
 		Decimals: commonF.Uint8ToInt(tokenDecimals),
 		Supply:   totalSupply,
 	}
-	log.Printf("Token info :        %v", token)
-	return token
+	tokenInfo <- token
 
 }
