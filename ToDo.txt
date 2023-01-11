@@ -1,0 +1,8 @@
+- check for SC on etherscan 
+    => Quick analyse : is verified ? 
+    => Does it have socials => extract (twitter, tg, web, medium etc)
+    => Does it have a website => extract (if not, check for a whitepaper)
+    => Does it have a whitepaper => extract (if not, check for a website)
+    => Does it have a github => extract (if not, check for a website)
+- Analyse From address => is he a previous scammer ? 
+- 

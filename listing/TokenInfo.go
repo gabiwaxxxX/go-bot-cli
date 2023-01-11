@@ -1,6 +1,7 @@
 package listing
 
 import (
+	"context"
 	"log"
 	"math/big"
 	"sync"
@@ -101,6 +102,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 }
 
 func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoin string) *big.Int {
+	ctx := context.Background()
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
 		log.Fatal(err)
@@ -113,10 +115,11 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 	defer client.Close()
 
 	if tokenIn == nativeCoin {
-		balance, err := client.BalanceAt(nil, common.HexToAddress(userAddress), nil)
+		balance, err := client.BalanceAt(ctx, common.HexToAddress(userAddress), nil)
 		if err != nil {
 			log.Fatalf("error creating balance: %s", err.Error())
 		}
+
 		return balance
 	} else {
 		tokenAddress := common.HexToAddress(tokenIn)

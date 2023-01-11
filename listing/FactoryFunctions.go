@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"time"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -51,7 +52,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 		case err := <-sub.Err():
 			log.Fatalf(": %s", err.Error())
 		case t := <-pairCreated:
-			log.Println("=======================" + chainName + "============================")
+			t0 := time.Now()
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
@@ -107,17 +108,20 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 			newPairSpotted.RouterAddress = contractAddressString
 			newPairSpotted.PairAddress = t.Pair.String()
 			newPairSpotted.ChainName = chainName
-
+			var userBalanceFin *big.Float
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
-				userBalace = big.NewInt(0).Div(userBalace, toDivIn)
+				// 4 digit after the comma
+				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 			}
-
-			log.Printf("From:            %v | %s => %s |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalace)
+			t1 := time.Now()
+			log.Printf("Time to process: %v", t1.Sub(t0))
+			log.Println("=======================" + chainName + "============================")
+			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair:            %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %s | %s", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
-			log.Printf("TokenOut:        %s | %s | %s", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+			log.Printf("TokenOut:        %s | %s | %s | %s", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
 			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
 
 			if tx.To() != nil {
@@ -165,7 +169,6 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 		case err := <-sub.Err():
 			log.Fatalf(": %s", err.Error())
 		case t := <-poolCreated:
-			log.Println("=======================" + chainName + "== V3 ========================")
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
@@ -179,6 +182,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			if err != nil {
 				log.Fatalln(err)
 			}
+			log.Println("=======================" + chainName + "==V3========================")
 			log.Printf("From:        %v\n", message.From().Hex())
 			// ** RECOVER THE TOKEN TO SCAN
 
