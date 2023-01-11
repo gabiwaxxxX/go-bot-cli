@@ -11,7 +11,8 @@ func ActiveListing() {
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 	log.Println("Listening for new Tokens Created ...")
-
+	pairTokens := make(chan PairTokenAdvanced)
+	go WaitingForLiquidityAdded(pairTokens)
 	for _, chain := range activeListingChainList {
 		fmt.Println("Active listing for chain: ", chain)
 		rpcURL, err := GetWSConnection(chain)
@@ -21,7 +22,7 @@ func ActiveListing() {
 		listOfFactory := GetDexFactoryAddressFromChain(chain)
 		factoryV2, factoryV3 := ExctractFactoryV2V3(listOfFactory)
 		for _, factory := range factoryV2 {
-			go NewLPListingTokenUniV2(chain, rpcURL, factory)
+			go NewLPListingTokenUniV2(chain, rpcURL, factory, pairTokens)
 		}
 		for _, factory := range factoryV3 {
 			go NewLPListingTokenUniV3(chain, rpcURL, factory)

@@ -33,7 +33,8 @@ func GetTokenToScan(chainName, token0, token1 string) (tokenIn Token, tokenOut s
 func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("error getting wss: %s", err.Error())
+
 	}
 
 	client, err := commonF.GetClient(rpcURL)
@@ -91,6 +92,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 	}()
 	wg.Wait()
+	totalSupply = totalSupply.Div(totalSupply, big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(tokenDecimals)), nil))
 
 	token := Token{
 		Address:  address,
@@ -125,12 +127,12 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		return balance
 	} else {
 		tokenAddress := common.HexToAddress(tokenIn)
+		log.Println(tokenAddress)
 		tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 		if err != nil {
 			log.Fatalf("error creating token: %s", err.Error())
 		}
 		userAddressHex := common.HexToAddress(userAddress)
-
 		balance, err := tokenERC20.BalanceOf(nil, userAddressHex)
 		if err != nil {
 			log.Fatalf("error creating balance: %s", err.Error())

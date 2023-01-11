@@ -7,15 +7,17 @@ import (
 	"math/big"
 	"time"
 
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/fatih/color"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Factory"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV3Factory"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 )
 
-func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
+func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced) {
 
 	contractAddress := common.HexToAddress(contractAddressString)
 
@@ -40,6 +42,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 		fmt.Println(contractAddressString)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
+	defer sub.Unsubscribe()
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
@@ -109,6 +112,12 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 			newPairSpotted.RouterAddress = contractAddressString
 			newPairSpotted.PairAddress = t.Pair.String()
 			newPairSpotted.ChainName = chainName
+			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
+				color.Set(color.FgRed, color.Bold)
+				log.Println("Waiting for liquidity to be added")
+				color.Unset()
+				pairTokens <- newPairSpotted
+			}
 			var userBalanceFin *big.Float
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
@@ -256,4 +265,98 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 }
 
-func WaitingForLiquidityAdded(pairTokens chan []string, chainName string) {}
+func WaitingForLiquidityAdded(pairTokens chan PairTokenAdvanced) {
+	for {
+		// log.Println("Waiting for liquidity added")
+		select {
+		case pairToken := <-pairTokens:
+			go WatchLiquidityAddedV2(pairToken)
+
+		}
+	}
+}
+
+func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
+
+	wss, err := GetWSConnection(pairToken.ChainName)
+	if err != nil {
+		log.Fatalf("error getting wss: %s", err.Error())
+	}
+
+	contractAddress := common.HexToAddress(pairToken.PairAddress)
+
+	ctx := context.Background()
+	client, err := commonF.GetClient(wss)
+	if err != nil {
+		fmt.Println(wss)
+		log.Fatalf("error creating client: %s", err.Error())
+	}
+	defer client.Close()
+
+	// Create a filter query
+	filter, err := UniswapV2Pair.NewUniswapV2PairFilterer(contractAddress, client)
+	if err != nil {
+		log.Fatalf("error creating filter: %s", err.Error())
+	}
+	uniV2PairMint := make(chan *UniswapV2Pair.UniswapV2PairMint)
+
+	sub, err := filter.WatchMint(&bind.WatchOpts{Context: ctx}, uniV2PairMint, nil)
+	if err != nil {
+		log.Fatalf("error creating sub: %s", err.Error())
+	}
+	defer sub.Unsubscribe()
+
+	for {
+		select {
+		case err := <-sub.Err():
+			log.Fatalf("error in sub: %s", err.Error())
+		case mint := <-uniV2PairMint:
+			t0 := time.Now()
+
+			tx, _, err := client.TransactionByHash(context.Background(), mint.Raw.TxHash)
+			if err != nil {
+				log.Fatal("TxHash ", err)
+			}
+
+			pairIChan := make(chan PairInfo, 1)
+			go ExtractPairInfo(pairToken.PairAddress, pairToken.ChainName, pairIChan)
+			pairInfo := <-pairIChan
+
+			if pairToken.TokenOut.Address == pairInfo.Token0Address.String() {
+				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
+				pairToken.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
+			} else {
+				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
+				pairToken.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
+			}
+
+			if (pairToken.TokenOutReserve.Cmp(big.NewFloat(0)) == 1) || (pairToken.TokenInReserve.Cmp(big.NewFloat(0)) == 1) {
+				if pairToken.TokenIn.Decimals != 0 {
+					toDivIn := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairToken.TokenIn.Decimals)), nil))
+					pairToken.TokenInReserve = big.NewFloat(0).Quo(pairToken.TokenInReserve, toDivIn)
+				}
+				if pairToken.TokenOut.Decimals != 0 {
+					toDivOut := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairToken.TokenOut.Decimals)), nil))
+					pairToken.TokenOutReserve = big.NewFloat(0).Quo(pairToken.TokenOutReserve, toDivOut)
+				}
+			}
+
+			t1 := time.Now()
+			log.Printf("Time to process: %v", t1.Sub(t0))
+			log.Println("=======================" + pairToken.ChainName + "============================")
+			log.Printf("Pair:            %s", pairToken.PairAddress)
+			log.Printf("TokenIn:         %s | %s | %.5f", pairToken.TokenIn.Address, pairToken.TokenIn.Symbol, pairToken.TokenInReserve)
+			log.Printf("TokenOut:        %s | %s | %s | %.5f", pairToken.TokenOut.Address, pairToken.TokenOut.Name, pairToken.TokenOut.Symbol, pairToken.TokenOutReserve)
+			log.Printf("Router:          %s", pairToken.RouterAddress)
+
+			if tx.To() != nil {
+				liquidity := tx.To().String()
+				color.Set(color.FgGreen, color.Bold)
+				log.Printf("ADD LIQUIDITY DETECTED ON ROUTER : %s\n", liquidity) // router used
+				color.Unset()
+			}
+
+		}
+	}
+
+}
