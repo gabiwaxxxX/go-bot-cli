@@ -1,0 +1,58 @@
+[
+    {
+        "chainName": "ETH",
+        "nativeCoin": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    },
+    {
+        "chainName": "ARBITRUM",
+        "nativeCoin": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"
+    },
+    {
+        "chainName": "AVAX",
+        "nativeCoin": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"
+    },
+    {
+        "chainName": "BSC",
+        "nativeCoin": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"
+    },
+    {
+        "chainName": "DODGE",
+        "nativeCoin": "0xB7ddC6414bf4F5515b52D8BdD69973Ae205ff101"
+    },
+    {
+        "chainName": "CANTO",
+        "nativeCoin": "0x826551890Dc65655a0Aceca109aB11AbDbD7a07B"
+    },
+    {
+        "chainName": "EVMOS",
+        "nativeCoin": "0xD4949664cD82660AaE99bEdc034a0deA8A0bd517"
+    },
+    {
+        "chainName": "EXO",
+        "nativeCoin": "0x8C992cba48189a79204223d106fCB1D797A5F87a"
+    },
+    {
+        "chainName": "FTM",
+        "nativeCoin": "0x21be370D5312f44cB42ce377BC9b8a0cEF1A4C83"
+    },
+    {
+        "chainName": "FUSE",
+        "nativeCoin": "0x0BE9e53fd7EDaC9F859882AfdDa116645287C629"
+    },
+    {
+        "chainName": "HARMONY",
+        "nativeCoin": "0xcF664087a5bB0237a0BAd6742852ec6c8d69A27a"
+    },
+    {
+        "chainName": "MATIC",
+        "nativeCoin": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"
+    },
+    {
+        "chainName": "METIS",
+        "nativeCoin": "0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"
+    },
+    {
+        "chainName": "MOONBEAM",
+        "nativeCoin": "0xAcc15dC74880C9944775448304B263D191c6077F"
+    }
+]

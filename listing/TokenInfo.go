@@ -73,7 +73,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		tokenDecimals, err = tokenERC20.Decimals(nil)
 		if err != nil {
 			log.Println("error getting token decimals")
-			tokenDecimals = 18
+			tokenDecimals = 0
 		}
 
 	}()
@@ -97,5 +97,40 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		Supply:   totalSupply,
 	}
 	tokenInfo <- token
+
+}
+
+func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoin string) *big.Int {
+	rpcURL, err := GetWSConnection(chainName)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	client, err := commonF.GetClient(rpcURL)
+	if err != nil {
+		log.Fatalf("error creating client: %s", err.Error())
+	}
+	defer client.Close()
+
+	if tokenIn == nativeCoin {
+		balance, err := client.BalanceAt(nil, common.HexToAddress(userAddress), nil)
+		if err != nil {
+			log.Fatalf("error creating balance: %s", err.Error())
+		}
+		return balance
+	} else {
+		tokenAddress := common.HexToAddress(tokenIn)
+		tokenERC20, err := erc20.NewErc20(tokenAddress, client)
+		if err != nil {
+			log.Fatalf("error creating token: %s", err.Error())
+		}
+		userAddressHex := common.HexToAddress(userAddress)
+
+		balance, err := tokenERC20.BalanceOf(nil, userAddressHex)
+		if err != nil {
+			log.Fatalf("error creating balance: %s", err.Error())
+		}
+		return balance
+	}
 
 }

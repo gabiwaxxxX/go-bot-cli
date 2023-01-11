@@ -40,6 +40,11 @@ type WSConnection []struct {
 	RPCUrls   []string `json:"rpcUrls"`
 }
 
+type ChainToNative []struct {
+	ChainName  string `json:"chainName"`
+	NativeCoin string `json:"nativeCoin"`
+}
+
 func GetAllKnownTokens(chainName string) []Token {
 
 	//open json file
@@ -70,6 +75,27 @@ func GetAllKnownTokens(chainName string) []Token {
 	}
 
 	return tokenList
+
+}
+
+func GetNativeTokenForChain(chainName string) string {
+	//open json file
+	pathFile := "./commonData/listing/data/" + "/ChainToNative.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+	var chainToNative ChainToNative
+	json.Unmarshal([]byte(byteValue), &chainToNative)
+	for i := 0; i < len(chainToNative); i++ {
+		if chainToNative[i].ChainName == chainName {
+			return chainToNative[i].NativeCoin
+		}
+	}
+
+	return ""
 
 }
 
