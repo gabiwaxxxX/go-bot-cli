@@ -23,8 +23,8 @@ type PairTokenAdvanced struct {
 	TokenIn         Token
 	TokenOut        Token
 	PairAddress     string
-	TokenInReserve  *big.Int
-	TokenOutReserve *big.Int
+	TokenInReserve  *big.Float
+	TokenOutReserve *big.Float
 	PriceIn         float64
 	PriceUSD        float64
 	RouterAddress   string

@@ -75,6 +75,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 			tokenOutChan := make(chan Token, 1)
 			if tokenToScan == "" {
 				log.Println("Not founded token to scan")
+				// pass
+				continue
 
 			} else {
 				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
@@ -86,22 +88,21 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 			pairInfo := <-pairIChan
 
 			if newPairSpotted.TokenOut.Address == pairInfo.Token0Address.String() {
-
-				newPairSpotted.TokenOutReserve = pairInfo.Reserve0
-				newPairSpotted.TokenInReserve = pairInfo.Reserve1
+				newPairSpotted.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
+				newPairSpotted.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
 			} else {
-				newPairSpotted.TokenOutReserve = pairInfo.Reserve1
-				newPairSpotted.TokenInReserve = pairInfo.Reserve0
+				newPairSpotted.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
+				newPairSpotted.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
 			}
 
-			if (newPairSpotted.TokenOutReserve.Cmp(big.NewInt(0)) == 1) || (newPairSpotted.TokenInReserve.Cmp(big.NewInt(0)) == 1) {
+			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 1) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 1) {
 				if newPairSpotted.TokenIn.Decimals != 0 {
-					toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
-					newPairSpotted.TokenInReserve = big.NewInt(0).Div(newPairSpotted.TokenInReserve, toDivIn)
+					toDivIn := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil))
+					newPairSpotted.TokenInReserve = big.NewFloat(0).Quo(newPairSpotted.TokenInReserve, toDivIn)
 				}
 				if newPairSpotted.TokenOut.Decimals != 0 {
-					toDivOut := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenOut.Decimals)), nil)
-					newPairSpotted.TokenOutReserve = big.NewInt(0).Div(newPairSpotted.TokenOutReserve, toDivOut)
+					toDivOut := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenOut.Decimals)), nil))
+					newPairSpotted.TokenOutReserve = big.NewFloat(0).Quo(newPairSpotted.TokenOutReserve, toDivOut)
 				}
 			}
 
@@ -120,8 +121,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string) {
 			log.Println("=======================" + chainName + "============================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair:            %s", newPairSpotted.PairAddress)
-			log.Printf("TokenIn:         %s | %s | %s", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
-			log.Printf("TokenOut:        %s | %s | %s | %s", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
+			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
 			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
 
 			if tx.To() != nil {
@@ -139,6 +140,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	// watch PoolCreated event
 
 	contractAddress := common.HexToAddress(contractAddressString)
+	nativeCoinAddress := GetNativeTokenForChain(chainName)
 
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
@@ -169,6 +171,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 		case err := <-sub.Err():
 			log.Fatalf(": %s", err.Error())
 		case t := <-poolCreated:
+			t0 := time.Now()
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
@@ -182,11 +185,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			if err != nil {
 				log.Fatalln(err)
 			}
-			log.Println("=======================" + chainName + "==V3========================")
-			log.Printf("From:        %v\n", message.From().Hex())
 			// ** RECOVER THE TOKEN TO SCAN
-
-			log.Printf("Pool:        %s", t.Pool)
 
 			var newPairSpotted PairTokenAdvanced
 
@@ -197,17 +196,52 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 			if tokenToScan == "" {
 				log.Println("Not founded token to scan")
-				go ExtractTokenInfo(t.Token0.String(), chainName, tokenOutChan)
-				newPairSpotted.TokenOut = <-tokenOutChan
-				go ExtractTokenInfo(t.Token1.String(), chainName, tokenOutChan)
-				newPairSpotted.TokenIn = <-tokenOutChan
 
 			} else {
 				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
 				newPairSpotted.TokenOut = <-tokenOutChan
 
 			}
-			// go ExtractPairInfo(t.Pool.String(), chainName)
+			poolIChan := make(chan PoolInfo, 1)
+			go ExtractPoolInfo(t.Pool.String(), chainName, poolIChan)
+			poolInfo := <-poolIChan
+			if newPairSpotted.TokenOut.Address == poolInfo.Token0Address.String() {
+				newPairSpotted.TokenOutReserve = big.NewFloat(0).SetInt(poolInfo.Reserve0)
+				newPairSpotted.TokenInReserve = big.NewFloat(0).SetInt(poolInfo.Reserve1)
+			} else {
+				newPairSpotted.TokenOutReserve = big.NewFloat(0).SetInt(poolInfo.Reserve1)
+				newPairSpotted.TokenInReserve = big.NewFloat(0).SetInt(poolInfo.Reserve0)
+			}
+
+			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 1) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 1) {
+				if newPairSpotted.TokenIn.Decimals != 0 {
+					toDivIn := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil))
+					newPairSpotted.TokenInReserve = big.NewFloat(0).Quo(newPairSpotted.TokenInReserve, toDivIn)
+				}
+				if newPairSpotted.TokenOut.Decimals != 0 {
+					toDivOut := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenOut.Decimals)), nil))
+					newPairSpotted.TokenOutReserve = big.NewFloat(0).Quo(newPairSpotted.TokenOutReserve, toDivOut)
+				}
+			}
+
+			newPairSpotted.RouterAddress = contractAddressString
+			newPairSpotted.PairAddress = t.Pool.String()
+			newPairSpotted.ChainName = chainName
+			var userBalanceFin *big.Float
+			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
+			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
+				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
+				// 4 digit after the comma
+				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
+			}
+			t1 := time.Now()
+			log.Printf("Time to process: %v", t1.Sub(t0))
+			log.Println("=======================" + chainName + "==V3========================")
+			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			log.Printf("Pool:            %s", newPairSpotted.PairAddress)
+			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
+			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
 
 			if tx.To() != nil {
 				liquidity := tx.To().String()

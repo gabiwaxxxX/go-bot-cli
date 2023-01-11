@@ -6,6 +6,8 @@ import (
 	"math/big"
 	"sync"
 
+	"github.com/ethereum/go-ethereum/ethclient"
+
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
@@ -135,5 +137,20 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		}
 		return balance
 	}
+
+}
+
+func GetTokenBalanceOfPool(client *ethclient.Client, poolAddress, token common.Address) (*big.Int, error) {
+
+	tokenERC20, err := erc20.NewErc20(token, client)
+	if err != nil {
+		return nil, err
+	}
+
+	balance, err := tokenERC20.BalanceOf(nil, poolAddress)
+	if err != nil {
+		return nil, err
+	}
+	return balance, nil
 
 }
