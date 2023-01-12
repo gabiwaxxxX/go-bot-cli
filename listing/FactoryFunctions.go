@@ -219,6 +219,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 			if tokenToScan == "" {
 				log.Println("Not founded token to scan")
+				continue
 
 			} else {
 				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)

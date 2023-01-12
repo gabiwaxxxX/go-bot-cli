@@ -44,6 +44,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 	defer client.Close()
 
 	tokenAddress := common.HexToAddress(address)
+
 	tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 	if err != nil {
 		log.Fatalf("error connections to contract: %s", err.Error())
@@ -58,7 +59,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenName, err = tokenERC20.Name(nil)
 		if err != nil {
-			log.Println("error getting token name: ")
+			log.Println("error getting token name: ", err, tokenAddress)
 			tokenName = "unknown_name"
 		}
 	}()
@@ -67,7 +68,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenSymbol, err = tokenERC20.Symbol(nil)
 		if err != nil {
-			log.Println("error getting token symbol")
+			log.Println("error getting token symbol", err, tokenAddress)
 			tokenSymbol = "unknown_symbol"
 		}
 	}()
@@ -76,7 +77,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenDecimals, err = tokenERC20.Decimals(nil)
 		if err != nil {
-			log.Println("error getting token decimals")
+			log.Println("error getting token decimals", err, tokenAddress)
 			tokenDecimals = 0
 		}
 
@@ -86,7 +87,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		totalSupply, err = tokenERC20.TotalSupply(nil)
 		if err != nil {
-			log.Println("error getting token total supply")
+			log.Println("error getting token total supply", err, tokenAddress)
 			totalSupply = big.NewInt(0)
 		}
 
@@ -128,12 +129,12 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 	} else {
 		tokenAddress := common.HexToAddress(tokenIn)
 		log.Println(tokenAddress)
+		// if token in USDC => 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 will retrun <nil> : why ?
 		tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 		if err != nil {
 			log.Fatalf("error creating token: %s", err.Error())
 		}
-		userAddressHex := common.HexToAddress(userAddress)
-		balance, err := tokenERC20.BalanceOf(nil, userAddressHex)
+		balance, err := tokenERC20.BalanceOf(nil, common.HexToAddress(userAddress))
 		if err != nil {
 			log.Fatalf("error creating balance: %s", err.Error())
 		}
