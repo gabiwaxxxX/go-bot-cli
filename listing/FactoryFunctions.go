@@ -112,12 +112,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			newPairSpotted.RouterAddress = contractAddressString
 			newPairSpotted.PairAddress = t.Pair.String()
 			newPairSpotted.ChainName = chainName
-			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
-				color.Set(color.FgRed, color.Bold)
-				log.Println("Waiting for liquidity to be added")
-				color.Unset()
-				pairTokens <- newPairSpotted
-			}
+
 			var userBalanceFin *big.Float
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
@@ -126,14 +121,33 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 			}
 			t1 := time.Now()
-			log.Printf("Time to process: %v", t1.Sub(t0))
-			log.Println("=======================" + chainName + "============================")
-			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
-			log.Printf("Pair:            %s", newPairSpotted.PairAddress)
-			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
-			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
-			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
 
+			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
+				log.Printf("Time to process: %v", t1.Sub(t0))
+				log.Println("=======================" + chainName + "============================")
+				log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
+				log.Printf("TokenIn:         %s | %s ", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol)
+				log.Printf("TokenOut:        %s | %s | %s ", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol)
+				log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+				color.Set(color.FgRed, color.Bold)
+				log.Println("Waiting for liquidity to be added")
+				color.Unset()
+				pairTokens <- newPairSpotted
+			} else {
+				log.Printf("Time to process: %v", t1.Sub(t0))
+				log.Println("=======================" + chainName + "============================")
+				log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
+				log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
+				log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+				log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+				links := GetSwapLinkChartAndInfo(newPairSpotted)
+				log.Printf("Swap :           %s", links.SwapLink)
+				log.Printf("Chart :          %s", links.Chart)
+				log.Printf("Info :           %s", links.TokenInfo)
+
+			}
 			if tx.To() != nil {
 				liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
@@ -251,6 +265,10 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
 			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+			links := GetSwapLinkChartAndInfo(newPairSpotted)
+			log.Printf("Swap :           %s", links.SwapLink)
+			log.Printf("Chart :          %s", links.Chart)
+			log.Printf("Info :           %s", links.TokenInfo)
 
 			if tx.To() != nil {
 				liquidity := tx.To().String()

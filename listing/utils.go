@@ -7,9 +7,14 @@ import (
 	"log"
 	"math/big"
 	"os"
+	"strings"
 
 	"github.com/gabiwaxxxX/bot-cli/manageListing"
 )
+
+type ChartInfo struct {
+	Chart string `json:"chart"`
+}
 
 type Token struct {
 	Address  string `json:"address"`
@@ -38,6 +43,13 @@ type KnownTokenList struct {
 type WSConnection []struct {
 	ChainName string   `json:"chainName"`
 	RPCUrls   []string `json:"rpcUrls"`
+}
+
+type BlockExplorer struct {
+	Address string `json:"address"`
+	Token   string `json:"token"`
+	Code    string `json:"code"`
+	Txs     string `json:"txs"`
 }
 
 type ChainToNative []struct {
@@ -191,4 +203,78 @@ func ExctractFactoryV2V3(DexData []struct {
 	}
 
 	return factoryV2, factoryV3
+}
+
+type Links struct {
+	SwapLink  string
+	Chart     string
+	TokenInfo string
+}
+
+func GetSwapLinkChartAndInfo(pairToken PairTokenAdvanced) Links {
+
+	// get swap link
+	swapLink := GetSwapLink(pairToken)
+	// get swap chart
+	swapChart := GetSwapChart(pairToken)
+	// get swap info
+	swapInfo := GetSwapInfo(pairToken)
+	// get swap volume
+	return Links{swapLink, swapChart, swapInfo}
+}
+
+func GetSwapLink(pairToken PairTokenAdvanced) string {
+
+	pathFile := "./commonData/listing/data/" + pairToken.ChainName + "/dex.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+
+	var dexData manageListing.DexData
+	json.Unmarshal([]byte(byteValue), &dexData)
+
+	for i := 0; i < len(dexData); i++ {
+		if dexData[i].Router == pairToken.RouterAddress {
+			swapLink := strings.Replace(dexData[i].Amm, "0xinput", pairToken.TokenIn.Address, -1)
+			swapLink = strings.Replace(swapLink, "0xoutput", pairToken.TokenOut.Address, -1)
+			return swapLink
+		}
+	}
+
+	return ""
+
+}
+
+func GetSwapChart(pairToken PairTokenAdvanced) string {
+
+	pathFile := "./commonData/listing/data/" + pairToken.ChainName + "/dexScreener.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+	var chart ChartInfo
+	json.Unmarshal([]byte(byteValue), &chart)
+	// "https://dexscreener.com/ethereum/0xpair"
+	//  replace 0xpair with pairToken.PairAddress
+	chartLink := strings.Replace(chart.Chart, "0xpair", pairToken.PairAddress, -1)
+	return chartLink
+}
+
+func GetSwapInfo(pairToken PairTokenAdvanced) string {
+	pathFile := "./commonData/listing/data/" + pairToken.ChainName + "/blockExplorer.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+	var blockExplorer BlockExplorer
+	json.Unmarshal([]byte(byteValue), &blockExplorer)
+	tokenInfo := strings.Replace(blockExplorer.Address, "0x", pairToken.PairAddress, -1)
+	return tokenInfo
 }
