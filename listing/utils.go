@@ -235,15 +235,14 @@ func GetSwapLink(pairToken PairTokenAdvanced) string {
 
 	var dexData manageListing.DexData
 	json.Unmarshal([]byte(byteValue), &dexData)
-
 	for i := 0; i < len(dexData); i++ {
-		if dexData[i].Router == pairToken.RouterAddress {
+
+		if strings.Compare(dexData[i].Factory, pairToken.RouterAddress) == 0 {
 			swapLink := strings.Replace(dexData[i].Amm, "0xinput", pairToken.TokenIn.Address, -1)
 			swapLink = strings.Replace(swapLink, "0xoutput", pairToken.TokenOut.Address, -1)
 			return swapLink
 		}
 	}
-
 	return ""
 
 }
@@ -259,8 +258,6 @@ func GetSwapChart(pairToken PairTokenAdvanced) string {
 	byteValue, _ := ioutil.ReadAll(jsonFile)
 	var chart ChartInfo
 	json.Unmarshal([]byte(byteValue), &chart)
-	// "https://dexscreener.com/ethereum/0xpair"
-	//  replace 0xpair with pairToken.PairAddress
 	chartLink := strings.Replace(chart.Chart, "0xpair", pairToken.PairAddress, -1)
 	return chartLink
 }
@@ -275,6 +272,6 @@ func GetSwapInfo(pairToken PairTokenAdvanced) string {
 	byteValue, _ := ioutil.ReadAll(jsonFile)
 	var blockExplorer BlockExplorer
 	json.Unmarshal([]byte(byteValue), &blockExplorer)
-	tokenInfo := strings.Replace(blockExplorer.Address, "0x", pairToken.PairAddress, -1)
+	tokenInfo := strings.Replace(blockExplorer.Address, "0x", pairToken.TokenOut.Address, -1)
 	return tokenInfo
 }

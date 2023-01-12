@@ -264,7 +264,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("Pool:            %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
-			log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+			log.Printf("Factory:          %s", newPairSpotted.RouterAddress)
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
@@ -366,6 +366,10 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			log.Printf("TokenIn:         %s | %s | %.5f", pairToken.TokenIn.Address, pairToken.TokenIn.Symbol, pairToken.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %s | %.5f", pairToken.TokenOut.Address, pairToken.TokenOut.Name, pairToken.TokenOut.Symbol, pairToken.TokenOutReserve)
 			log.Printf("Router:          %s", pairToken.RouterAddress)
+			links := GetSwapLinkChartAndInfo(pairToken)
+			log.Printf("Swap :           %s", links.SwapLink)
+			log.Printf("Chart :          %s", links.Chart)
+			log.Printf("Info :           %s", links.TokenInfo)
 
 			if tx.To() != nil {
 				liquidity := tx.To().String()
