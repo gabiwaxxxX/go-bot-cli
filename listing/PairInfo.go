@@ -54,7 +54,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		token0Address, err = pair.Token0(nil)
 		if err != nil {
-			log.Println("error getting token0 from pair")
+			log.Println("error getting token0 from pair", err, pairAddress)
 			token0Address = common.Address{}
 		}
 	}()
@@ -62,7 +62,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		token1Address, err = pair.Token1(nil)
 		if err != nil {
-			log.Println("error getting token1 from pair ")
+			log.Println("error getting token1 from pair ", err, pairAddress)
 			token1Address = common.Address{}
 		}
 	}()
@@ -70,7 +70,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		reserves, err := pair.GetReserves(nil)
 		if err != nil {
-			log.Println("error getting reserves from pair")
+			log.Println("error getting reserves from pair", err, pairAddress)
 			reserve0 = big.NewInt(0)
 			reserve1 = big.NewInt(0)
 		} else {
@@ -119,7 +119,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		token0Address, err = pool.Token0(nil)
 		if err != nil {
-			log.Println("error getting token0 from pair")
+			log.Println("error getting token0 from pair", err, poolAddress)
 			token0Address = common.Address{}
 		}
 	}()
@@ -127,7 +127,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		token1Address, err = pool.Token1(nil)
 		if err != nil {
-			log.Println("error getting token1 from pair ")
+			log.Println("error getting token1 from pair ", err, poolAddress)
 			token1Address = common.Address{}
 		}
 	}()
@@ -137,7 +137,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		fee, err = pool.Fee(nil)
 		if err != nil {
-			log.Println("error getting fee from pool")
+			log.Println("error getting fee from pool", err, poolAddress)
 			fee = big.NewInt(0)
 		}
 	}()
@@ -145,7 +145,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		reserve0, err = GetTokenBalanceOfPool(client, poolAddress, token0Address)
 		if err != nil {
-			log.Println("error getting reserve0 from pool", err)
+			log.Println("error getting reserve0 from pool", err, poolAddress)
 			reserve0 = big.NewInt(0)
 		}
 	}()
@@ -153,7 +153,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		reserve1, err = GetTokenBalanceOfPool(client, poolAddress, token1Address)
 		if err != nil {
-			log.Println("error getting reserve0 from pool", err)
+			log.Println("error getting reserve0 from pool", err, poolAddress)
 			reserve1 = big.NewInt(0)
 		}
 	}()
