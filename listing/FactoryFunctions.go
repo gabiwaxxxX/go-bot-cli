@@ -379,6 +379,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			}
 
 		}
+		break
 	}
 
 }

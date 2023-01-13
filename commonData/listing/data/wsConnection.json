@@ -14,7 +14,10 @@
     {
         "chainName": "BSC",
         "rpcUrls": [
-            "wss://bsc-ws-node.nariox.org"
+            "wss://bsc-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
+            "wss://bsc.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
+            "wss://bsc-ws-node.nariox.org",
+            "wss://rpc.ankr.com/bsc/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4"
         ]
     },
     {
@@ -26,13 +29,19 @@
     {
         "chainName": "AVAX",
         "rpcUrls": [
-            "wss://api.avax.network/ext/bc/C/ws"
+            "wss://avax.getblock.io/mainnet/c13befab-b173-49d9-89c8-236a29693647/ext/bc/C/ws",
+            "wss://rpc.ankr.com/avalanche/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
+            "wss://avax.getblock.io/mainnet/ext/bc/C/ws"
         ]
     },
     {
         "chainName": "FTM",
         "rpcUrls": [
-            "wss://fantom-mainnet.public.blastapi.io/"
+            "wss://fantom-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
+            "wss://ftm.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
+            "wss://rpc.ankr.com/fantom/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
+            "wss://fantom-mainnet.public.blastapi.io/",
+            "wss://wsapi.fantom.network/"
         ]
     },
     {
