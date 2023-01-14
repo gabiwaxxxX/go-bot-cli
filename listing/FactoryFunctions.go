@@ -363,6 +363,11 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				}
 			}
 
+			if (pairToken.TokenOut.Symbol == "unknown_symbol") || (pairToken.TokenOut.Name == "unknown_name") || (pairToken.TokenOut.Decimals == 0) || (pairToken.TokenOut.Supply.Cmp(big.NewInt(0)) == 0) {
+				tokenOutChan := make(chan Token, 1)
+				ExtractTokenInfo(pairToken.TokenOut.Address, pairToken.ChainName, tokenOutChan)
+				pairToken.TokenOut = <-tokenOutChan
+			}
 			t1 := time.Now()
 			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
 			log.Printf("Time to process: %v", t1.Sub(t0))

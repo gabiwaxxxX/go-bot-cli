@@ -16,8 +16,8 @@
     },
     {
         "chainName": "BSC",
-        "API_KEY": "T7WYCMVKN3BP3C57TWBTHUGSDTFAR1CI74",
-        "Explorer_URL": "https://api.bscscan.com/api"
+        "Explorer_URL": "https://api.bscscan.com/api",
+        "API_KEY": "T7WYCMVKN3BP3C57TWBTHUGSDTFAR1CI74"
     },
     {
         "chainName": "AVAX",

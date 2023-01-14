@@ -94,6 +94,7 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 		log.Println("Contract verified")
 		color.Unset()
 		ExtractSocialsFromContract(etherscan_response.Result[0].SourceCode)
+		// ExtractTransferFunction(etherscan_response.Result[0].SourceCode)
 
 	}
 
@@ -127,30 +128,30 @@ func ExtractSocialsFromContract(SourceCode string) Socials {
 	// extract socials from contract
 	var socials Socials
 	// Regular expression to match Telegram and Twitter URLs
-	re := regexp.MustCompile(`(?m)(https?://t\.me/[^\s]+)|(https?://twitter\.com/[^\s]+)|(https?://medium\.com/[^\s]+)`)
 
+	// Regular expression to match website URLs
+	re := regexp.MustCompile(`(?m)(https?://[^\s]+)`)
 	// Find all matches in the text
 	matches := re.FindAllString(SourceCode, -1)
 
 	for _, match := range matches {
 		if strings.Contains(match, "t.me") {
 			socials.Telegram = match
-
-		} else if strings.Contains(match, "twitter.com") {
-			socials.Telegram = match
-		} else if strings.Contains(match, "medium.com") {
-			socials.Telegram = match
 		}
-	}
+		if strings.Contains(match, "twitter.com") {
+			socials.Twitter = match
+		}
+		if strings.Contains(match, "medium.com") {
+			socials.Medium = match
+		}
 
-	// Regular expression to match website URLs
-	re = regexp.MustCompile(`(?m)(https?://[^\s]+)`)
-	// Find all matches in the text
-	matches = re.FindAllString(SourceCode, -1)
-
-	for _, match := range matches {
-		// not github.com not openzeppelin
-		if !strings.Contains(match, "t.me") && !strings.Contains(match, "twitter.com") && !strings.Contains(match, "github.com") && !strings.Contains(match, "openzeppelin") && !strings.Contains(match, "solidity") {
+		if !strings.Contains(match, "t.me") &&
+			!strings.Contains(match, "twitter.com") &&
+			!strings.Contains(match, "github.com") &&
+			!strings.Contains(match, "solidity") &&
+			!strings.Contains(match, "eips") &&
+			!strings.Contains(match, "zeppelin") &&
+			!strings.Contains(match, "medium.com") {
 			socials.Website = match
 		}
 	}
@@ -177,4 +178,16 @@ func ExtractSocialsFromContract(SourceCode string) Socials {
 
 	return socials
 
+}
+
+func ExtractTransferFunction(sourceCode string) string {
+
+	// Compile the regular expression
+	re := regexp.MustCompile(`function _transfer\(address _sender, address _recipient, uint256 _amount\) private \{(.*?)\}`)
+	// re := regexp.MustCompile(`(?s)function _transfer\(address(?: _sender, address _recipient, uint256 _amount| from, address to, uint256 amount)\) private[\s\S]+?(?=\n\s*function)`)
+	// Find the function in the text
+	match := re.FindString(sourceCode)
+
+	fmt.Println("function ??? ", match)
+	return match
 }
