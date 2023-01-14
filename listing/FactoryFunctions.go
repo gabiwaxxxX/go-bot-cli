@@ -122,6 +122,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			}
 			t1 := time.Now()
 
+			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
+
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Printf("Time to process: %v", t1.Sub(t0))
 				log.Println("=======================" + chainName + "============================")
@@ -259,6 +261,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 			}
 			t1 := time.Now()
+			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + chainName + "==V3========================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
@@ -361,6 +364,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			}
 
 			t1 := time.Now()
+			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + pairToken.ChainName + "============================")
 			log.Printf("Pair:            %s", pairToken.PairAddress)
