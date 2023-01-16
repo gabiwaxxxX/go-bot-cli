@@ -39,7 +39,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Token Info%s", err.Error())
 	}
 	defer client.Close()
 
@@ -115,7 +115,7 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ Getting user balance %s", err.Error())
 	}
 	defer client.Close()
 

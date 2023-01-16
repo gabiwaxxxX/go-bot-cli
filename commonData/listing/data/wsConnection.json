@@ -24,7 +24,9 @@
     {
         "chainName": "ARBITRUM",
         "rpcUrls": [
-            "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_"
+            "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_",
+            "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
+            "wss://arb1.arbitrum.io/feed"
         ]
     },
     {
@@ -48,6 +50,10 @@
     {
         "chainName": "MATIC",
         "rpcUrls": [
+            "wss://ws-matic-mainnet.chainstacklabs.com",
+            "wss://rpc-mainnet.matic.network",
+            "wss://rpc-mainnet.matic.quiknode.pro",
+            "wss://rpc-mainnet.maticvigil.com/ws",
             "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI"
         ]
     },
@@ -66,13 +72,14 @@
     {
         "chainName": "FUSE",
         "rpcUrls": [
-            "https://rpc.fuse.io"
+            "wss://ws-fuse-mainnet.chainstacklabs.com/"
         ]
     },
     {
         "chainName": "HARMONY",
         "rpcUrls": [
-            "https://harmony-0-rpc.gateway.pokt.network"
+            "wss://ws.s0.t.hmny.io",
+            "wss://ws-harmony-mainnet.chainstacklabs.com"
         ]
     },
     {
@@ -96,7 +103,10 @@
     {
         "chainName": "MOONRIVER",
         "rpcUrls": [
-            "wss://wss.api.moonriver.moonbeam.network"
+            "wss://wss.api.moonriver.moonbeam.network",
+            "wss://moonbeam-rpc.dwellir.com",
+            "wss://moonbeam.api.onfinality.io/public-ws",
+            "wss://moonbeam.public.blastapi.io"
         ]
     },
     {

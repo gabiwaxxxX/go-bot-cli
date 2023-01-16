@@ -136,9 +136,13 @@ func ExtractSocialsFromContract(SourceCode string) Socials {
 
 	for _, match := range matches {
 		if strings.Contains(match, "t.me") {
+			// transfrom https://t.me/Puliinu\r\n\r\nTwitter: to https://t.me/Puliinu
+			match = strings.Replace(match, "\r\n\r\nTwitter:", "", -1)
 			socials.Telegram = match
 		}
 		if strings.Contains(match, "twitter.com") {
+			// transform https://www.twitter.com/PuliInu\r\n\r\n**/\r\npragma to https://www.twitter.com/PuliInu
+			match = strings.Replace(match, "\r\n\r\n**/\r\npragma", "", -1)
 			socials.Twitter = match
 		}
 		if strings.Contains(match, "medium.com") {
@@ -152,6 +156,7 @@ func ExtractSocialsFromContract(SourceCode string) Socials {
 			!strings.Contains(match, "eips") &&
 			!strings.Contains(match, "zeppelin") &&
 			!strings.Contains(match, "medium.com") {
+			match = strings.Replace(match, "\\", "", -1)
 			socials.Website = match
 		}
 	}
