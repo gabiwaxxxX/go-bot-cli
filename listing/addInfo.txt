@@ -11,3 +11,10 @@ fmt.Printf("Gas Price: %v\n", tx.GasPrice())
 fmt.Printf("Type: %v\n", tx.Type())
 // Protected
 fmt.Printf("Protected?: %v\n", tx.Protected())
+
+
+https://t.me/allseeingeyeentry\nhttps://medium.com/@AllSeeingEyeToken/the-power-of-eye-lies-in-its-unique-two-part-system-a-private-secure-platform-which-only-1c804c6e0387\nhttps://twitter.com/AllSeeingEyeETH\n**/\npragma
+
+https://t.me/allseeingeyeentry
+https://medium.com/@AllSeeingEyeToken/the-power-of-eye-lies-in-its-unique-two-part-system-a-private-secure-platform-which-only-1c804c6e0387
+https://twitter.com/AllSeeingEyeETH\
