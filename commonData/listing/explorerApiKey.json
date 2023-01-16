@@ -1,0 +1,32 @@
+[
+    {
+        "chainName": "ETH",
+        "API_KEY": "DIAVKGJTBV8P29WFDQ5PB2DFSGVK3TJPCZ",
+        "Explorer_URL": "https://api.etherscan.io/api"
+    },
+    {
+        "chainName": "ARBITRUM",
+        "API_KEY": "3FM6245YU8THU73JD2G6QTZS2ESIJ74STZ",
+        "Explorer_URL": "https://api.arbiscan.io/api"
+    },
+    {
+        "chainName": "FTM",
+        "API_KEY": "MWSP6D34EZMWIMGFYENVWWFUFY76NZBHJT",
+        "Explorer_URL": "https://api.ftmscan.com/api"
+    },
+    {
+        "chainName": "BSC",
+        "Explorer_URL": "https://api.bscscan.com/api",
+        "API_KEY": "T7WYCMVKN3BP3C57TWBTHUGSDTFAR1CI74"
+    },
+    {
+        "chainName": "AVAX",
+        "Explorer_URL": "https://api.snowtrace.io/api",
+        "API_KEY": "A8XVMU457X2X1EHQWVU7JWQZKAFAN261JD"
+    },
+    {
+        "chainName": "MATIC",
+        "API_KEY": "FHB6GM4BG9E2K1WMH632JITNMIH44AAKWC",
+        "Explorer_URL": "https://api.polygonscan.com/api"
+    }
+]

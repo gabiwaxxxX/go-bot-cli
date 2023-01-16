@@ -27,7 +27,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	client, err := commonF.GetClient(wss)
 	if err != nil {
 		fmt.Println(wss)
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client _ listing V2: %s", err.Error())
 	}
 	defer client.Close()
 
@@ -71,6 +71,11 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			token1String := t.Token1.String()
 
 			var newPairSpotted PairTokenAdvanced
+			newPairSpotted.FactoryAddress = contractAddressString
+			newPairSpotted.RouterAddress = GetRouterFromFactory(contractAddressString, chainName)
+
+			newPairSpotted.PairAddress = t.Pair.String()
+			newPairSpotted.ChainName = chainName
 
 			tokenIn, tokenToScan := GetTokenToScan(chainName, token0String, token1String)
 			newPairSpotted.TokenIn = tokenIn
@@ -85,6 +90,10 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
 				newPairSpotted.TokenOut = <-tokenOutChan
 			}
+
+			priceTokenInChan := make(chan float64, 1)
+			go GetPriceOfInTokenV2(newPairSpotted, priceTokenInChan)
+			newPairSpotted.PriceTokenIn = <-priceTokenInChan
 
 			pairIChan := make(chan PairInfo, 1)
 			go ExtractPairInfo(t.Pair.String(), chainName, pairIChan)
@@ -102,6 +111,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				if newPairSpotted.TokenIn.Decimals != 0 {
 					toDivIn := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil))
 					newPairSpotted.TokenInReserve = big.NewFloat(0).Quo(newPairSpotted.TokenInReserve, toDivIn)
+					newPairSpotted.ValueReserveIn, _ = big.NewFloat(0).Mul(newPairSpotted.TokenInReserve, big.NewFloat(newPairSpotted.PriceTokenIn)).Float64()
 				}
 				if newPairSpotted.TokenOut.Decimals != 0 {
 					toDivOut := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenOut.Decimals)), nil))
@@ -109,27 +119,27 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				}
 			}
 
-			newPairSpotted.RouterAddress = contractAddressString
-			newPairSpotted.PairAddress = t.Pair.String()
-			newPairSpotted.ChainName = chainName
-
 			var userBalanceFin *big.Float
+			var valueUserBalace *big.Float
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
 				// 4 digit after the comma
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
+				valueUserBalace = big.NewFloat(0).Mul(userBalanceFin, big.NewFloat(newPairSpotted.PriceTokenIn))
 			}
 			t1 := time.Now()
+
+			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Printf("Time to process: %v", t1.Sub(t0))
 				log.Println("=======================" + chainName + "============================")
-				log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s | %s ", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol)
 				log.Printf("TokenOut:        %s | %s | %s ", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol)
-				log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+				log.Printf("Factory:         %s", newPairSpotted.FactoryAddress)
 				color.Set(color.FgRed, color.Bold)
 				log.Println("Waiting for liquidity to be added")
 				color.Unset()
@@ -137,11 +147,11 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			} else {
 				log.Printf("Time to process: %v", t1.Sub(t0))
 				log.Println("=======================" + chainName + "============================")
-				log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
-				log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
+				log.Printf("TokenIn:         %s | %s | %.5f (%.2f $)", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve, newPairSpotted.ValueReserveIn)
 				log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
-				log.Printf("Router:          %s", newPairSpotted.RouterAddress)
+				log.Printf("Factory:         %s", newPairSpotted.FactoryAddress)
 				links := GetSwapLinkChartAndInfo(newPairSpotted)
 				log.Printf("Swap :           %s", links.SwapLink)
 				log.Printf("Chart :          %s", links.Chart)
@@ -151,7 +161,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			if tx.To() != nil {
 				liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
-				log.Printf("ADD LIQUIDITY DETECTED ON ROUTER : %s\n", liquidity) // router used
+				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 			}
 		}
@@ -168,7 +178,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ Listing V3 %s", err.Error())
 	}
 
 	defer client.Close()
@@ -248,7 +258,9 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 				}
 			}
 
-			newPairSpotted.RouterAddress = contractAddressString
+			newPairSpotted.FactoryAddress = contractAddressString
+			newPairSpotted.RouterAddress = GetRouterFromFactory(contractAddressString, chainName)
+
 			newPairSpotted.PairAddress = t.Pool.String()
 			newPairSpotted.ChainName = chainName
 			var userBalanceFin *big.Float
@@ -259,13 +271,14 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 			}
 			t1 := time.Now()
+			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + chainName + "==V3========================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pool:            %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %s | %.5f", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %s | %.5f", newPairSpotted.TokenOut.Address, newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
-			log.Printf("Factory:          %s", newPairSpotted.RouterAddress)
+			log.Printf("Factory:         %s", newPairSpotted.FactoryAddress)
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
@@ -274,7 +287,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			if tx.To() != nil {
 				liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
-				log.Printf("ADD LIQUIDITY DETECTED ON ROUTER : %s\n", liquidity) // router used
+				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 
 			}
@@ -308,7 +321,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 	client, err := commonF.GetClient(wss)
 	if err != nil {
 		fmt.Println(wss)
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ adding Liquidity %s", err.Error())
 	}
 	defer client.Close()
 
@@ -353,6 +366,8 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				if pairToken.TokenIn.Decimals != 0 {
 					toDivIn := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairToken.TokenIn.Decimals)), nil))
 					pairToken.TokenInReserve = big.NewFloat(0).Quo(pairToken.TokenInReserve, toDivIn)
+					pairToken.ValueReserveIn, _ = big.NewFloat(0).Mul(pairToken.TokenInReserve, big.NewFloat(pairToken.PriceTokenIn)).Float64()
+
 				}
 				if pairToken.TokenOut.Decimals != 0 {
 					toDivOut := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairToken.TokenOut.Decimals)), nil))
@@ -360,13 +375,19 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				}
 			}
 
+			if (pairToken.TokenOut.Symbol == "unknown_symbol") || (pairToken.TokenOut.Name == "unknown_name") || (pairToken.TokenOut.Decimals == 0) || (pairToken.TokenOut.Supply.Cmp(big.NewInt(0)) == 0) {
+				tokenOutChan := make(chan Token, 1)
+				ExtractTokenInfo(pairToken.TokenOut.Address, pairToken.ChainName, tokenOutChan)
+				pairToken.TokenOut = <-tokenOutChan
+			}
 			t1 := time.Now()
+			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + pairToken.ChainName + "============================")
 			log.Printf("Pair:            %s", pairToken.PairAddress)
-			log.Printf("TokenIn:         %s | %s | %.5f", pairToken.TokenIn.Address, pairToken.TokenIn.Symbol, pairToken.TokenInReserve)
+			log.Printf("TokenIn:         %s | %s | %.5f (%.2f $)", pairToken.TokenIn.Address, pairToken.TokenIn.Symbol, pairToken.TokenInReserve, pairToken.ValueReserveIn)
 			log.Printf("TokenOut:        %s | %s | %s | %.5f", pairToken.TokenOut.Address, pairToken.TokenOut.Name, pairToken.TokenOut.Symbol, pairToken.TokenOutReserve)
-			log.Printf("Router:          %s", pairToken.RouterAddress)
+			log.Printf("Factory:         %s", pairToken.FactoryAddress)
 			links := GetSwapLinkChartAndInfo(pairToken)
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
@@ -375,7 +396,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			if tx.To() != nil {
 				liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
-				log.Printf("ADD LIQUIDITY DETECTED ON ROUTER : %s\n", liquidity) // router used
+				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 			}
 

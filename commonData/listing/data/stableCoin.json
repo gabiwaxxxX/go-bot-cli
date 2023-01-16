@@ -1,0 +1,54 @@
+[
+    {
+        "chainName": "BSC",
+        "address": "0x55d398326f99059ff775485246999027b3197955"
+    },
+    {
+        "chainName": "FTM",
+        "address": "0x04068DA6C83AFCFA0e13ba15A6696662335D5B75"
+    },
+    {
+        "chainName": "AVAX",
+        "address": "0xc7198437980c041c805a1edcba50c1ce5db95118"
+    },
+    {
+        "chainName": "ETH",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    },
+    {
+        "chainName": "MATIC",
+        "address": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"
+    },
+    {
+        "chainName": "ARBITRUM",
+        "address": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8"
+    },
+    {
+        "chainName": "FUSE",
+        "address": "0x249BE57637D8B013Ad64785404b24aeBaE9B098B"
+    },
+    {
+        "chainName": "HARMONY",
+        "address": "0x985458e523db3d53125813ed68c274899e9dfab4"
+    },
+    {
+        "chainName": "METIS",
+        "address": "0xEA32A96608495e54156Ae48931A7c20f0dcc1a21"
+    },
+    {
+        "chainName": "EVMOS",
+        "address": "0x51e44FfaD5C2B122C8b635671FCC8139dc636E82"
+    },
+    {
+        "chainName": "DODGE",
+        "address": "0xB7ddC6414bf4F5515b52D8BdD69973Ae205ff101"
+    },
+    {
+        "chainName": "CANTO",
+        "address": "0x9571997a66D63958e1B3De9647C22bD6b9e7228c"
+    },
+    {
+        "chainName": "EXO",
+        "address": "0x765277EebeCA2e31912C9946eAe1021199B39C61"
+    }
+]

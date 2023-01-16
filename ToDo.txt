@@ -6,3 +6,5 @@
     => Does it have a github => extract (if not, check for a website)
 - Analyse From address => is he a previous scammer ? 
 - 
+
+https://api.etherscan.io/api?action=getsourcecode&address=0x82Ffe222C34755a4968e0d5E88127691B5B254B8&apiKey=DIAVKGJTBV8P29WFDQ5PB2DFSGVK3TJPCZ&module=contract

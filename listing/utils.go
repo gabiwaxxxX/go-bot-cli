@@ -26,12 +26,13 @@ type Token struct {
 
 type PairTokenAdvanced struct {
 	TokenIn         Token
+	PriceTokenIn    float64
 	TokenOut        Token
 	PairAddress     string
 	TokenInReserve  *big.Float
 	TokenOutReserve *big.Float
-	PriceIn         float64
-	PriceUSD        float64
+	ValueReserveIn  float64
+	FactoryAddress  string
 	RouterAddress   string
 	ChainName       string
 }
@@ -237,7 +238,7 @@ func GetSwapLink(pairToken PairTokenAdvanced) string {
 	json.Unmarshal([]byte(byteValue), &dexData)
 	for i := 0; i < len(dexData); i++ {
 
-		if strings.Compare(dexData[i].Factory, pairToken.RouterAddress) == 0 {
+		if strings.Compare(dexData[i].Factory, pairToken.FactoryAddress) == 0 {
 			swapLink := strings.Replace(dexData[i].Amm, "0xinput", pairToken.TokenIn.Address, -1)
 			swapLink = strings.Replace(swapLink, "0xoutput", pairToken.TokenOut.Address, -1)
 			return swapLink
@@ -274,4 +275,25 @@ func GetSwapInfo(pairToken PairTokenAdvanced) string {
 	json.Unmarshal([]byte(byteValue), &blockExplorer)
 	tokenInfo := strings.Replace(blockExplorer.Address, "0x", pairToken.TokenOut.Address, -1)
 	return tokenInfo
+}
+
+func GetRouterFromFactory(factory string, chainName string) string {
+
+	pathFile := "./commonData/listing/data/" + chainName + "/dex.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+
+	var dexData manageListing.DexData
+	json.Unmarshal([]byte(byteValue), &dexData)
+	for i := 0; i < len(dexData); i++ {
+
+		if strings.Compare(dexData[i].Factory, factory) == 0 {
+			return dexData[i].Router
+		}
+	}
+	return ""
 }

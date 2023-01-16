@@ -8,6 +8,7 @@
     {
         "chainName": "BSC",
         "rpcUrls": [
+            "wss://ws-nd-704-561-297.p2pify.com/87e745b5fe7dbee81ad49f47a0f3c448",
             "wss://bsc-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
             "wss://bsc.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
             "wss://bsc-ws-node.nariox.org",
@@ -17,7 +18,9 @@
     {
         "chainName": "ARBITRUM",
         "rpcUrls": [
-            "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_"
+            "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_",
+            "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
+            "wss://arb1.arbitrum.io/feed"
         ]
     },
     {
@@ -41,6 +44,10 @@
     {
         "chainName": "MATIC",
         "rpcUrls": [
+            "wss://ws-matic-mainnet.chainstacklabs.com",
+            "wss://rpc-mainnet.matic.network",
+            "wss://rpc-mainnet.matic.quiknode.pro",
+            "wss://rpc-mainnet.maticvigil.com/ws",
             "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI"
         ]
     },
@@ -77,13 +84,14 @@
     {
         "chainName": "FUSE",
         "rpcUrls": [
-            "https://rpc.fuse.io"
+            "wss://ws-fuse-mainnet.chainstacklabs.com/"
         ]
     },
     {
         "chainName": "HARMONY",
         "rpcUrls": [
-            "https://harmony-0-rpc.gateway.pokt.network"
+            "wss://ws.s0.t.hmny.io",
+            "wss://ws-harmony-mainnet.chainstacklabs.com"
         ]
     },
     {
@@ -96,6 +104,21 @@
         "chainName": "DODGE",
         "rpcUrls": [
             "https://rpc01-sg.dogechain.dog"
+        ]
+    },
+    {
+        "chainName": "EVMOS",
+        "rpcUrls": [
+            "wss://evmos-mainnet.public.blastapi.io"
+        ]
+    },
+    {
+        "chainName": "MOONRIVER",
+        "rpcUrls": [
+            "wss://wss.api.moonriver.moonbeam.network",
+            "wss://moonbeam-rpc.dwellir.com",
+            "wss://moonbeam.api.onfinality.io/public-ws",
+            "wss://moonbeam.public.blastapi.io"
         ]
     },
     {

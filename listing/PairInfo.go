@@ -36,7 +36,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(address)
@@ -54,7 +54,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		token0Address, err = pair.Token0(nil)
 		if err != nil {
-			log.Println("error getting token0 from pair", err, pairAddress)
+			// log.Println("error getting token0 from pair", err, pairAddress)
 			token0Address = common.Address{}
 		}
 	}()
@@ -62,7 +62,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		token1Address, err = pair.Token1(nil)
 		if err != nil {
-			log.Println("error getting token1 from pair ", err, pairAddress)
+			// log.Println("error getting token1 from pair ", err, pairAddress)
 			token1Address = common.Address{}
 		}
 	}()
@@ -70,7 +70,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		defer wg.Done()
 		reserves, err := pair.GetReserves(nil)
 		if err != nil {
-			log.Println("error getting reserves from pair", err, pairAddress)
+			// log.Println("error getting reserves from pair", err, pairAddress)
 			reserve0 = big.NewInt(0)
 			reserve1 = big.NewInt(0)
 		} else {
@@ -99,7 +99,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Pool info %s", err.Error())
 	}
 	defer client.Close()
 	poolAddress := common.HexToAddress(address)
@@ -119,7 +119,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		token0Address, err = pool.Token0(nil)
 		if err != nil {
-			log.Println("error getting token0 from pair", err, poolAddress)
+			// log.Println("error getting token0 from pair", err, poolAddress)
 			token0Address = common.Address{}
 		}
 	}()
@@ -127,7 +127,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		token1Address, err = pool.Token1(nil)
 		if err != nil {
-			log.Println("error getting token1 from pair ", err, poolAddress)
+			// log.Println("error getting token1 from pair ", err, poolAddress)
 			token1Address = common.Address{}
 		}
 	}()
@@ -137,7 +137,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		fee, err = pool.Fee(nil)
 		if err != nil {
-			log.Println("error getting fee from pool", err, poolAddress)
+			// log.Println("error getting fee from pool", err, poolAddress)
 			fee = big.NewInt(0)
 		}
 	}()
@@ -145,7 +145,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		reserve0, err = GetTokenBalanceOfPool(client, poolAddress, token0Address)
 		if err != nil {
-			log.Println("error getting reserve0 from pool", err, poolAddress)
+			// log.Println("error getting reserve0 from pool", err, poolAddress)
 			reserve0 = big.NewInt(0)
 		}
 	}()
@@ -153,7 +153,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 		defer wg.Done()
 		reserve1, err = GetTokenBalanceOfPool(client, poolAddress, token1Address)
 		if err != nil {
-			log.Println("error getting reserve0 from pool", err, poolAddress)
+			// log.Println("error getting reserve0 from pool", err, poolAddress)
 			reserve1 = big.NewInt(0)
 		}
 	}()
