@@ -1,10 +1,21 @@
 - check for SC on etherscan 
-    => Quick analyse : is verified ? 
-    => Does it have socials => extract (twitter, tg, web, medium etc)
-    => Does it have a website => extract (if not, check for a whitepaper)
-    => Does it have a whitepaper => extract (if not, check for a website)
-    => Does it have a github => extract (if not, check for a website)
+    => Quick analyse : is verified ? | DONE
+    => Does it have socials => extract (twitter, tg, web, medium etc) | DONE
+    => Does it have a website => extract (if not, check for a whitepaper) | DONE
+    => Does it have a whitepaper => extract (if not, check for a website) | DONE
+    => Does it have a github => extract (if not, check for a website) | DONE
 - Analyse From address => is he a previous scammer ? 
 - 
 
 https://api.etherscan.io/api?action=getsourcecode&address=0x82Ffe222C34755a4968e0d5E88127691B5B254B8&apiKey=DIAVKGJTBV8P29WFDQ5PB2DFSGVK3TJPCZ&module=contract
+
+
+- Listing de nouvelle pool sur balancer / Presale Pandasale / 
+✅
+
+    {
+        "name": "Trader Joe",
+        "factory": "0x1886D09C9Ade0c5DB822D85D21678Db67B6c2982",
+        "router": "",
+        "AMM": "https://oreoswap.finance/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
+    } => Arbitrum it's totalty different

@@ -29,5 +29,17 @@
         "factory": "0x20fAfD2B0Ba599416D75Eb54f48cda9812964f46",
         "router": "0x38eed6a71a4dda9d7f776946e3cfa4ec43781ae6",
         "AMM": "https://oreoswap.finance/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
+    },
+    {
+        "name": "Swapfish",
+        "factory": "0x71539D09D3890195dDa87A6198B98B75211b72F3",
+        "router": "0xcDAeC65495Fa5c0545c5a405224214e3594f30d8",
+        "AMM": "https://swapfish.fi/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
+    },
+    {
+        "name": "Camelot",
+        "factory": "0x6EcCab422D763aC031210895C81787E87B43A652",
+        "router": "0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
+        "AMM": "https://app.camelot.exchange/?inputCurrency=0xinputoutputCurrency=0xoutput"
     }
 ]

@@ -137,11 +137,9 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Println("=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
-				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s", newPairSpotted.TokenIn.Symbol)
 				log.Printf("TokenOut:        %s | %s ", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol)
 				log.Printf("TokenOut Info :  %s", links.TokenInfo)
-				log.Printf("Factory:         %s", newPairSpotted.FactoryAddress)
 				color.Set(color.FgRed, color.Bold)
 				log.Println("Waiting for liquidity to be added")
 				color.Unset()
@@ -149,11 +147,9 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			} else {
 				log.Println("=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
-				log.Printf("Pair:            %s", newPairSpotted.PairAddress)
-				log.Printf("TokenIn:         %s | %s | %.5f (%.2f $)", newPairSpotted.TokenIn.Address, newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve, newPairSpotted.ValueReserveIn)
+				log.Printf("TokenIn:         %s | %.5f (%.2f $)", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve, newPairSpotted.ValueReserveIn)
 				log.Printf("TokenOut:        %s | %s | %.5f", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
 				log.Printf("TokenOut Info :  %s", links.TokenInfo)
-				log.Printf("Factory:         %s", newPairSpotted.FactoryAddress)
 				log.Printf("Swap :           %s", links.SwapLink)
 				log.Printf("Chart :          %s", links.Chart)
 			}
@@ -278,7 +274,6 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + chainName + "==V3========" + dexName + "================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
-			log.Printf("Pool:            %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %.5f", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
 			log.Printf("TokenOut Info :  %s", links.TokenInfo)
@@ -412,14 +407,6 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 			log.Printf("Time to process: %v", t1.Sub(t0))
-
-			// if tx.To() != nil {
-			// 	liquidity := tx.To().String()
-			// 	color.Set(color.FgGreen, color.Bold)
-			// 	log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
-			// 	color.Unset()
-			// }
-
 		}
 		break
 	}
