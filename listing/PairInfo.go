@@ -103,7 +103,6 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 	}
 	defer client.Close()
 	poolAddress := common.HexToAddress(address)
-	log.Println("pool address", poolAddress)
 	pool, err := UniswapV3Pool.NewUniswapV3Pool(poolAddress, client)
 	if err != nil {
 		log.Fatalf("error connections to contract: %s", err.Error())
