@@ -297,3 +297,24 @@ func GetRouterFromFactory(factory string, chainName string) string {
 	}
 	return ""
 }
+
+func GetDexNameFromFactory(factory string, chainName string) string {
+
+	pathFile := "./commonData/listing/data/" + chainName + "/dex.json"
+	jsonFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer jsonFile.Close()
+	byteValue, _ := ioutil.ReadAll(jsonFile)
+
+	var dexData manageListing.DexData
+	json.Unmarshal([]byte(byteValue), &dexData)
+	for i := 0; i < len(dexData); i++ {
+
+		if strings.Compare(dexData[i].Factory, factory) == 0 {
+			return dexData[i].Name
+		}
+	}
+	return ""
+}
