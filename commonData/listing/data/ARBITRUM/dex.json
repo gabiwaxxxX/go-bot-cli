@@ -17,5 +17,17 @@
         "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
         "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput",
         "V3": true
+    },
+    {
+        "name": "Xcalibur",
+        "factory": "0xD158bd9E8b6efd3ca76830B66715Aa2b7Bad2218",
+        "router": "0x8e72bf5A45F800E182362bDF906DFB13d5D5cb5d",
+        "AMM": "https://app.3xcalibur.com/swap/single?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "OreoSwap",
+        "factory": "0x20fAfD2B0Ba599416D75Eb54f48cda9812964f46",
+        "router": "0x38eed6a71a4dda9d7f776946e3cfa4ec43781ae6",
+        "AMM": "https://oreoswap.finance/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
     }
 ]

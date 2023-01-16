@@ -6,12 +6,6 @@
         ]
     },
     {
-        "chainName": "EXO",
-        "rpcUrls": [
-            "https://rpc.exosama.com"
-        ]
-    },
-    {
         "chainName": "BSC",
         "rpcUrls": [
             "wss://ws-nd-704-561-297.p2pify.com/87e745b5fe7dbee81ad49f47a0f3c448",
@@ -58,9 +52,27 @@
         ]
     },
     {
+        "chainName": "METIS",
+        "rpcUrls": [
+            "wss://andromeda-ws.metis.io"
+        ]
+    },
+    {
         "chainName": "KCC",
         "rpcUrls": [
             "wss://rpc-ws-mainnet.kcc.network"
+        ]
+    },
+    {
+        "chainName": "EVMOS",
+        "rpcUrls": [
+            "wss://evmos-mainnet.public.blastapi.io"
+        ]
+    },
+    {
+        "chainName": "MOONRIVER",
+        "rpcUrls": [
+            "wss://wss.api.moonriver.moonbeam.network"
         ]
     },
     {
@@ -116,9 +128,9 @@
         ]
     },
     {
-        "chainName": "METIS",
+        "chainName": "EXO",
         "rpcUrls": [
-            "wss://andromeda-ws.metis.io"
+            "https://rpc.exosama.com"
         ]
     },
     {
