@@ -12,3 +12,10 @@ https://api.etherscan.io/api?action=getsourcecode&address=0x82Ffe222C34755a4968e
 
 - Listing de nouvelle pool sur balancer / Presale Pandasale / 
 ✅
+
+    {
+        "name": "Trader Joe",
+        "factory": "0x1886D09C9Ade0c5DB822D85D21678Db67B6c2982",
+        "router": "",
+        "AMM": "https://oreoswap.finance/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
+    } => Arbitrum it's totalty different
