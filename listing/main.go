@@ -28,6 +28,17 @@ func ActiveListing() {
 			go NewLPListingTokenUniV3(chain, rpcURL, factory)
 		}
 	}
+
+	lpbActive := ExtractLPBInfo()
+	for _, lpb := range lpbActive {
+		rpcURL, err := GetWSConnection(lpb.ChainName)
+		if err != nil {
+			log.Fatal(err)
+		}
+		go NewLBP(lpb.ChainName, rpcURL, lpb.BalancerPoolAddress)
+
+	}
+
 	wg.Wait()
 
 }
