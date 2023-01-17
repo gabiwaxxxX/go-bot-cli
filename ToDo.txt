@@ -19,3 +19,25 @@ https://api.etherscan.io/api?action=getsourcecode&address=0x82Ffe222C34755a4968e
         "router": "",
         "AMM": "https://oreoswap.finance/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
     } => Arbitrum it's totalty different
+
+
+
+Address
+0x81644ed3217a996008b4603f9ba7af5a0fbb54c0
+Name
+Mint (index_topic_1 address sender, uint256 amount0, uint256 amount1)View Source
+
+Topics
+0 0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f
+1  0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
+Data
+amount0 :
+1000000000000000000000000
+amount1 :
+2000000000000000000
+
+
+From 0x21dcde3b79a9b5091d5e898a7cc133bd1ea8e62aTo Uniswap V2: LOUNGE 3 For 1,000,000 The Alpha Lo... (LOUNGE)
+From Uniswap V2: Router 2To Uniswap V2: LOUNGE 3 For 2 ($3,135.02)Wrapped Ethe... (WETH)
+
+Pas con de match vraiment l'event 

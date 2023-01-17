@@ -356,18 +356,18 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			if err != nil {
 				log.Fatalln(err)
 			}
-
-			pairIChan := make(chan PairInfo, 1)
-			go ExtractPairInfo(pairToken.PairAddress, pairToken.ChainName, pairIChan)
 			dexName := GetDexNameFromFactory(pairToken.FactoryAddress, pairToken.ChainName)
-			pairInfo := <-pairIChan
 
-			if pairToken.TokenOut.Address == pairInfo.Token0Address.String() {
-				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
-				pairToken.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
+			pairILChan := make(chan PairInfoL, 1)
+			go ExtractPairInfoL(pairToken.PairAddress, pairToken.ChainName, pairILChan)
+			pairInfoL := <-pairILChan
+
+			if pairToken.TokenOut.Address == pairInfoL.Token0Address.String() {
+				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(mint.Amount0)
+				pairToken.TokenInReserve = big.NewFloat(0).SetInt(mint.Amount1)
 			} else {
-				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(pairInfo.Reserve1)
-				pairToken.TokenInReserve = big.NewFloat(0).SetInt(pairInfo.Reserve0)
+				pairToken.TokenOutReserve = big.NewFloat(0).SetInt(mint.Amount1)
+				pairToken.TokenInReserve = big.NewFloat(0).SetInt(mint.Amount0)
 			}
 
 			if (pairToken.TokenOutReserve.Cmp(big.NewFloat(0)) == 1) || (pairToken.TokenInReserve.Cmp(big.NewFloat(0)) == 1) {

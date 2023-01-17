@@ -18,6 +18,11 @@ type PairInfo struct {
 	Reserve1      *big.Int
 }
 
+type PairInfoL struct {
+	Token0Address common.Address
+	Token1Address common.Address
+}
+
 type PoolInfo struct {
 	Token0Address common.Address
 	Token1Address common.Address
@@ -88,6 +93,52 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 		Reserve1:      reserve1,
 	}
 	pairInfo <- pairI
+
+}
+
+func ExtractPairInfoL(address, chainName string, pairInfo chan PairInfoL) {
+	rpcURL, err := GetWSConnection(chainName)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	client, err := commonF.GetClient(rpcURL)
+	if err != nil {
+		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
+	}
+	defer client.Close()
+	pairAddress := common.HexToAddress(address)
+	pair, err := UniswapV2Pair.NewUniswapV2Pair(pairAddress, client)
+	if err != nil {
+		log.Fatalf("error connections to contract: %s", err.Error())
+	}
+	var token0Address common.Address
+	var token1Address common.Address
+	wg := sync.WaitGroup{}
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		token0Address, err = pair.Token0(nil)
+		if err != nil {
+			// log.Println("error getting token0 from pair", err, pairAddress)
+			token0Address = common.Address{}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		token1Address, err = pair.Token1(nil)
+		if err != nil {
+			// log.Println("error getting token1 from pair ", err, pairAddress)
+			token1Address = common.Address{}
+		}
+	}()
+	wg.Wait()
+
+	pairIL := PairInfoL{
+		Token0Address: token0Address,
+		Token1Address: token1Address,
+	}
+	pairInfo <- pairIL
 
 }
 
