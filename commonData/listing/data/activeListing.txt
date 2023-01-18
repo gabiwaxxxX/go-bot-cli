@@ -1,3 +1,2 @@
 ETH
 ARBITRUM
-BSC

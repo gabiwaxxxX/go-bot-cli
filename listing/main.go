@@ -7,6 +7,8 @@ import (
 )
 
 func ActiveListing() {
+	// go mongodb.Main()
+
 	activeListingChainList := GetActiveListingChainList()
 	wg := sync.WaitGroup{}
 	wg.Add(1)
