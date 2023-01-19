@@ -9,6 +9,7 @@ import (
 func ActiveListing() {
 	// go mongodb.Main()
 
+	go StartForOldPairs()
 	activeListingChainList := GetActiveListingChainList()
 	wg := sync.WaitGroup{}
 	wg.Add(1)

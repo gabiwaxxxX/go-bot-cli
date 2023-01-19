@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"sync"
 	"time"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
@@ -72,7 +73,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	for {
 		select {
 		case err := <-sub.Err():
-			log.Fatalf(": %s", err.Error())
+			log.Fatalf("error in sub V2 Pair Created : %s", err.Error())
+
 		case t := <-pairCreated:
 			t0 := time.Now()
 
@@ -237,7 +239,8 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	for {
 		select {
 		case err := <-sub.Err():
-			log.Fatalf(": %s", err.Error())
+			log.Fatalf("error in sub V3 : %s", err.Error())
+
 		case t := <-poolCreated:
 			t0 := time.Now()
 
@@ -345,6 +348,50 @@ func WaitingForLiquidityAdded(pairTokens chan PairTokenAdvanced) {
 	}
 }
 
+func StartForOldPairs() {
+
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		fmt.Errorf("Error connecting to MongoDB", err)
+	}
+
+	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
+
+	cursor, err := waitingForLiqCollection.Find(context.TODO(), bson.D{})
+
+	var results []PairTokenAdvanced
+	if err = cursor.All(context.TODO(), &results); err != nil {
+		log.Fatal(err)
+	}
+	wg := sync.WaitGroup{}
+	wg.Add(len(results))
+	for _, result := range results {
+		go func() {
+			defer wg.Done()
+
+			isAdded := IsLiqAdded(result)
+			if isAdded {
+				_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", result.PairAddress}})
+
+			} else {
+				go WatchLiquidityAddedV2(result)
+			}
+		}()
+	}
+	wg.Wait()
+	log.Println(" FLUSHING DONE !")
+
+}
+
 func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -401,7 +448,8 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 	for {
 		select {
 		case err := <-sub.Err():
-			log.Fatalf("error in sub: %s", err.Error())
+			log.Fatalf("error in sub V2 add liquidity : %s", err.Error())
+
 		case mint := <-uniV2PairMint:
 			_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", pairToken.PairAddress}})
 

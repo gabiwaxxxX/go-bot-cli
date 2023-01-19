@@ -220,3 +220,46 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 	poolInfo <- poolI
 
 }
+
+func IsLiqAdded(pairToken PairTokenAdvanced) bool {
+	rpcURL, err := GetWSConnection(pairToken.ChainName)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	client, err := commonF.GetClient(rpcURL)
+	if err != nil {
+		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
+	}
+	defer client.Close()
+	pairAddress := common.HexToAddress(pairToken.PairAddress)
+	pair, err := UniswapV2Pair.NewUniswapV2Pair(pairAddress, client)
+	if err != nil {
+		log.Fatalf("error connections to contract: %s", err.Error())
+	}
+	var reserve0 *big.Int
+	var reserve1 *big.Int
+	wg := sync.WaitGroup{}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		reserves, err := pair.GetReserves(nil)
+		if err != nil {
+			// log.Println("error getting reserves from pair", err, pairAddress)
+			reserve0 = big.NewInt(0)
+			reserve1 = big.NewInt(0)
+		} else {
+			reserve0 = reserves.Reserve0
+			reserve1 = reserves.Reserve1
+		}
+
+	}()
+	wg.Wait()
+
+	if (reserve0.Cmp(big.NewInt(0)) == 1) || (reserve1.Cmp(big.NewInt(0)) == 1) {
+		return true
+	} else {
+		return false
+	}
+
+}
