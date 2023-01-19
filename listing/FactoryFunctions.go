@@ -15,9 +15,26 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV3Factory"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced) {
+
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		fmt.Errorf("Error connecting to MongoDB", err)
+	}
 
 	contractAddress := common.HexToAddress(contractAddressString)
 
@@ -49,6 +66,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 		log.Fatal(err)
 	}
 	signer := types.NewLondonSigner(chainID)
+	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
+	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
 
 	for {
 		select {
@@ -144,6 +163,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				log.Println("Waiting for liquidity to be added")
 				color.Unset()
 				pairTokens <- newPairSpotted
+				_, err = waitingForLiqCollection.InsertOne(context.TODO(), newPairSpotted)
+
 			} else {
 				log.Println("=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
@@ -159,6 +180,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 			}
+			_, err = pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
+
 			log.Printf("Time to process: %v", t1.Sub(t0))
 		}
 	}
@@ -167,6 +190,22 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	// watch PoolCreated event
+
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		fmt.Errorf("Error connecting to MongoDB", err)
+	}
+
+	pairCreatedCollectionV3 := clientM.Database("mydb").Collection("PairCreatedV3")
 
 	contractAddress := common.HexToAddress(contractAddressString)
 	nativeCoinAddress := GetNativeTokenForChain(chainName)
@@ -280,6 +319,8 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 
+			_, err = pairCreatedCollectionV3.InsertOne(context.TODO(), newPairSpotted)
+
 			if tx.To() != nil {
 				liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
@@ -305,6 +346,22 @@ func WaitingForLiquidityAdded(pairTokens chan PairTokenAdvanced) {
 }
 
 func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
+
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		fmt.Errorf("Error connecting to MongoDB", err)
+	}
+
+	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
 
 	wss, err := GetWSConnection(pairToken.ChainName)
 	if err != nil {
@@ -346,6 +403,8 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 		case err := <-sub.Err():
 			log.Fatalf("error in sub: %s", err.Error())
 		case mint := <-uniV2PairMint:
+			_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", pairToken.PairAddress}})
+
 			t0 := time.Now()
 
 			tx, _, err := client.TransactionByHash(context.Background(), mint.Raw.TxHash)
