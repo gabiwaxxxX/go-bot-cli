@@ -21,7 +21,7 @@ type Token struct {
 	Name     string `json:"name"`
 	Symbol   string `json:"symbol"`
 	Decimals int    `json:"decimals"`
-	Supply   *big.Int
+	Supply   *big.Float
 }
 
 type PairTokenAdvanced struct {

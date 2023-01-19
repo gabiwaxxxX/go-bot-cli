@@ -375,6 +375,7 @@ func StartForOldPairs() {
 	wg := sync.WaitGroup{}
 	wg.Add(len(results))
 	for _, result := range results {
+		result := result
 		go func() {
 			defer wg.Done()
 
@@ -490,7 +491,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				}
 			}
 
-			if (pairToken.TokenOut.Symbol == "unknown_symbol") || (pairToken.TokenOut.Name == "unknown_name") || (pairToken.TokenOut.Decimals == 0) || (pairToken.TokenOut.Supply.Cmp(big.NewInt(0)) == 0) {
+			if (pairToken.TokenOut.Symbol == "unknown_symbol") || (pairToken.TokenOut.Name == "unknown_name") || (pairToken.TokenOut.Decimals == 0) || (pairToken.TokenOut.Supply.Cmp(big.NewFloat(0)) == 0) {
 				tokenOutChan := make(chan Token, 1)
 				ExtractTokenInfo(pairToken.TokenOut.Address, pairToken.ChainName, tokenOutChan)
 				pairToken.TokenOut = <-tokenOutChan

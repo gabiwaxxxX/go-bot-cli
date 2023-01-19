@@ -52,7 +52,8 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 	var tokenName string
 	var tokenSymbol string
 	var tokenDecimals uint8
-	var totalSupply *big.Int
+	var totalSupplyInt *big.Int
+	var totalSupply *big.Float
 	wg := sync.WaitGroup{}
 	wg.Add(4)
 	go func() {
@@ -85,15 +86,17 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 	go func() {
 		defer wg.Done()
-		totalSupply, err = tokenERC20.TotalSupply(nil)
+		totalSupplyInt, err = tokenERC20.TotalSupply(nil)
 		if err != nil {
 			log.Println("error getting token total supply", err, tokenAddress)
-			totalSupply = big.NewInt(0)
+			totalSupplyInt = big.NewInt(0)
 		}
 
 	}()
 	wg.Wait()
-	totalSupply = totalSupply.Div(totalSupply, big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(tokenDecimals)), nil))
+
+	toDivSupply := big.NewFloat(0).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(tokenDecimals)), nil))
+	totalSupply = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(totalSupplyInt), toDivSupply)
 
 	token := Token{
 		Address:  address,
