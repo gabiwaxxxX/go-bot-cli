@@ -70,12 +70,6 @@
         ]
     },
     {
-        "chainName": "MOONRIVER",
-        "rpcUrls": [
-            "wss://wss.api.moonriver.moonbeam.network"
-        ]
-    },
-    {
         "chainName": "CRONOS",
         "rpcUrls": [
             "https://evm-cronos.crypto.org/"

@@ -7,6 +7,7 @@ import (
 	"log"
 	"math/big"
 	"os"
+	"strings"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
@@ -42,7 +43,8 @@ func ExtractStableCoin(chainName string) (Token, error) {
 		}
 	}
 	for i := 0; i < len(knownTokenList); i++ {
-		if knownTokenList[i].Address == stableAddress {
+		// compare two strings
+		if strings.EqualFold(knownTokenList[i].Address, stableAddress) {
 			return knownTokenList[i], nil
 		}
 	}
@@ -87,6 +89,8 @@ func GetPriceOfInTokenV2(pairToken PairTokenAdvanced, priceTokenInChan chan floa
 		log.Println("amountIn ", amountIn)
 		log.Println("[]common.Address{tokenInAddress, tokenOutAddress}", []common.Address{tokenInAddress, tokenOutAddress})
 		log.Fatalf("error getting price: %s", err.Error())
+		amountOut = []*big.Int{big.NewInt(0), big.NewInt(0)}
+
 	}
 
 	// amountIn div by 10 ^ decimals
