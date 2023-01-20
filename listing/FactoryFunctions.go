@@ -72,8 +72,13 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 	for {
 		select {
-		case err := <-sub.Err():
-			log.Fatalf("error in sub V2 Pair Created : %s", err.Error())
+		// case err := <-sub.Err():
+		// 	log.Printf("error in sub V2 Pair Created : %s", err.Error())
+		// 	// fmt.Println("err : ", err)
+		// 	// fmt.Println("wss : ", wss)
+		// 	// fmt.Println("client : ", client)
+		// 	NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens)
+		// 	// continue
 
 		case t := <-pairCreated:
 			t0 := time.Now()
@@ -229,6 +234,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	if err != nil {
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
+	defer sub.Unsubscribe()
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
@@ -238,8 +244,9 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 	for {
 		select {
-		case err := <-sub.Err():
-			log.Fatalf("error in sub V3 : %s", err.Error())
+		// case err := <-sub.Err():
+		// 	log.Printf("error in sub V3 : %s", err.Error())
+		// 	NewLPListingTokenUniV3(chainName, wss, contractAddressString)
 
 		case t := <-poolCreated:
 			t0 := time.Now()
@@ -449,8 +456,9 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	for {
 		select {
-		case err := <-sub.Err():
-			log.Fatalf("error in sub V2 add liquidity : %s", err.Error())
+		// case err := <-sub.Err():
+		// 	// log.Printf("error in sub V2 add liquidity : %s", err.Error())
+		// 	WatchLiquidityAddedV2(pairToken)
 
 		case mint := <-uniV2PairMint:
 			_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", pairToken.PairAddress}})
