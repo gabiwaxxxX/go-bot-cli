@@ -382,6 +382,7 @@ func StartForOldPairs() {
 			isAdded := IsLiqAdded(result)
 			if isAdded {
 				_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", result.PairAddress}})
+				log.Println("They putted liquidity in the token !", result.PairAddress)
 
 			} else {
 				go WatchLiquidityAddedV2(result)

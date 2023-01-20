@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"math/big"
+	"net"
 	"sync"
 
 	"github.com/ethereum/go-ethereum/ethclient"
@@ -125,7 +126,21 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 	if tokenIn == nativeCoin {
 		balance, err := client.BalanceAt(ctx, common.HexToAddress(userAddress), nil)
 		if err != nil {
-			log.Fatalf("error creating balance: %s", err.Error())
+			if neterr, ok := err.(net.Error); ok {
+				if neterr.Temporary() {
+					log.Println("Temporary error:", neterr)
+					// client, err = reconnect()
+					// if err != nil {
+					// 	log.Println("Error reconnecting to Ethereum client:", err)
+					// 	continue
+					// }
+				} else {
+					log.Println("Permanent error:", neterr)
+					return big.NewInt(0)
+				}
+			} else {
+				log.Fatalf("error creating balance v1: %s", err.Error())
+			}
 		}
 
 		return balance
@@ -139,7 +154,22 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		}
 		balance, err := tokenERC20.BalanceOf(nil, common.HexToAddress(userAddress))
 		if err != nil {
-			log.Fatalf("error creating balance: %s", err.Error())
+
+			if neterr, ok := err.(net.Error); ok {
+				if neterr.Temporary() {
+					log.Println("Temporary error:", neterr)
+					// client, err = reconnect()
+					// if err != nil {
+					// 	log.Println("Error reconnecting to Ethereum client:", err)
+					// 	continue
+					// }
+				} else {
+					log.Println("Permanent error:", neterr)
+					return big.NewInt(0)
+				}
+			} else {
+				log.Fatalf("error creating balance v2: %s", err.Error())
+			}
 		}
 		return balance
 	}
