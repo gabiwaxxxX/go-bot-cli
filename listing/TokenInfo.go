@@ -113,7 +113,7 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 	ctx := context.Background()
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error getting wss: ", err.Error())
 	}
 
 	client, err := commonF.GetClient(rpcURL)
@@ -125,7 +125,8 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 	if tokenIn == nativeCoin {
 		balance, err := client.BalanceAt(ctx, common.HexToAddress(userAddress), nil)
 		if err != nil {
-			log.Fatalf("error creating balance: %s", err.Error())
+			log.Println("error getting balance: ", err)
+			return nil
 		}
 
 		return balance
@@ -135,11 +136,13 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		// if token in USDC => 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 will retrun <nil> : why ?
 		tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 		if err != nil {
-			log.Fatalf("error creating token: %s", err.Error())
+			log.Println("error connecting to contract: ", err)
+			return nil
 		}
 		balance, err := tokenERC20.BalanceOf(nil, common.HexToAddress(userAddress))
 		if err != nil {
-			log.Fatalf("error creating balance: %s", err.Error())
+			log.Println("error getting balance: ", err)
+			return nil
 		}
 		return balance
 	}

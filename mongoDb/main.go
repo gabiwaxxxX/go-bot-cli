@@ -40,7 +40,7 @@ func Main() {
 	cursor, err := collection.Find(context.TODO(), bson.D{})
 	var results []Person
 	if err = cursor.All(context.TODO(), &results); err != nil {
-		log.Fatal(err)
+		log.Fatal("Error:", err)
 	}
 
 	for _, result := range results {

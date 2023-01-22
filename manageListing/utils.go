@@ -10,7 +10,7 @@ func getAvailableChains() []string {
 	//get folders in the pathFolder
 	files, err := ioutil.ReadDir(pathFolder)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error reading folder: ", err.Error())
 	}
 	var chainList []string
 	//loop through all folders

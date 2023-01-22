@@ -36,7 +36,7 @@ type PoolInfo struct {
 func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error getting rpc url: ", err.Error())
 	}
 
 	client, err := commonF.GetClient(rpcURL)
@@ -99,7 +99,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 func ExtractPairInfoL(address, chainName string, pairInfo chan PairInfoL) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error getting rpc url: ", err.Error())
 	}
 
 	client, err := commonF.GetClient(rpcURL)
@@ -145,7 +145,7 @@ func ExtractPairInfoL(address, chainName string, pairInfo chan PairInfoL) {
 func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 	rpcURL, err := GetWSConnection(chainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error getting rpc url: ", err.Error())
 	}
 
 	client, err := commonF.GetClient(rpcURL)
@@ -224,7 +224,7 @@ func ExtractPoolInfo(address, chainName string, poolInfo chan PoolInfo) {
 func IsLiqAdded(pairToken PairTokenAdvanced) bool {
 	rpcURL, err := GetWSConnection(pairToken.ChainName)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error getting rpc url: ", err.Error())
 	}
 
 	client, err := commonF.GetClient(rpcURL)

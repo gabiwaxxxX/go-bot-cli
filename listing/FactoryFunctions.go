@@ -64,7 +64,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("Can't get chain ID", err)
 	}
 	signer := types.NewLondonSigner(chainID)
 	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
@@ -90,7 +90,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			message, err := tx.AsMessage(signer, nil)
 			if err != nil {
-				log.Fatalln(err)
+				log.Fatalln("AsMessage ", err)
 			}
 			// ** RECOVER THE TOKEN TO SCAN
 			token0String := t.Token0.String()
@@ -145,6 +145,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 					newPairSpotted.TokenOutReserve = big.NewFloat(0).Quo(newPairSpotted.TokenOutReserve, toDivOut)
 				}
 			}
+			newPairSpotted.From = message.From().Hex()
 
 			var userBalanceFin *big.Float
 			var valueUserBalace *big.Float
@@ -238,7 +239,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("NetworkID ", err)
 	}
 	signer := types.NewLondonSigner(chainID)
 
@@ -261,7 +262,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 			message, err := tx.AsMessage(signer, nil)
 			if err != nil {
-				log.Fatalln(err)
+				log.Fatalln("AsMessage ", err)
 			}
 			// ** RECOVER THE TOKEN TO SCAN
 
@@ -319,6 +320,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			t1 := time.Now()
 			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
+			newPairSpotted.From = message.From().Hex()
 
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			log.Println("=======================" + chainName + "==V3========" + dexName + "================")
@@ -377,7 +379,7 @@ func StartForOldPairs() {
 
 	var results []PairTokenAdvanced
 	if err = cursor.All(context.TODO(), &results); err != nil {
-		log.Fatal(err)
+		log.Fatal("Error on decoding the document", err)
 	}
 	wg := sync.WaitGroup{}
 	wg.Add(len(results))
@@ -388,6 +390,7 @@ func StartForOldPairs() {
 
 			isAdded := IsLiqAdded(result)
 			if isAdded {
+				log.Println("Liquidity added for pair : " + result.PairAddress)
 				_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", result.PairAddress}})
 
 			} else {
@@ -449,7 +452,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("NetworkID ", err)
 	}
 	signer := types.NewLondonSigner(chainID)
 
@@ -470,7 +473,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			}
 			message, err := tx.AsMessage(signer, nil)
 			if err != nil {
-				log.Fatalln(err)
+				log.Fatalln("AsMessage ", err)
 			}
 			dexName := GetDexNameFromFactory(pairToken.FactoryAddress, pairToken.ChainName)
 

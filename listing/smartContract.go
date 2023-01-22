@@ -68,7 +68,7 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 
 		body, err := io.ReadAll(resp.Body)
 		log.Println(string(body))
-		log.Fatalln(err)
+		log.Fatalln("Cannot get response: ", err)
 	}
 
 	body, err := io.ReadAll(resp.Body)

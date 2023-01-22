@@ -20,7 +20,7 @@ func ActiveListing() {
 		fmt.Println("Active listing for chain: ", chain)
 		rpcURL, err := GetWSConnection(chain)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("Error get rpc url: ", err)
 		}
 		listOfFactory := GetDexFactoryAddressFromChain(chain)
 		factoryV2, factoryV3 := ExctractFactoryV2V3(listOfFactory)
@@ -36,7 +36,7 @@ func ActiveListing() {
 	for _, lpb := range lpbActive {
 		rpcURL, err := GetWSConnection(lpb.ChainName)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("Error get rpc url: ", err)
 		}
 		go NewLBP(lpb.ChainName, rpcURL, lpb.BalancerPoolAddress)
 
