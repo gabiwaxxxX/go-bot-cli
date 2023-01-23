@@ -35,6 +35,7 @@ type PairTokenAdvanced struct {
 	FactoryAddress  string
 	RouterAddress   string
 	ChainName       string
+	From            string
 }
 
 type KnownTokenList struct {
@@ -66,7 +67,7 @@ func GetAllKnownTokens(chainName string) []Token {
 	// get all files in the folder
 	files, err := ioutil.ReadDir(pathFolder)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("error reading folder: ", err.Error())
 	}
 
 	// loop through all files

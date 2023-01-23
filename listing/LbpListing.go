@@ -54,14 +54,15 @@ func NewLBP(chainName, wss, contractAddressString string) {
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("NetworkID ", err)
 	}
 	signer := types.NewLondonSigner(chainID)
 
 	for {
 		select {
 		case err := <-sub.Err():
-			log.Fatalf("error in subcription: %s", err.Error())
+			log.Printf("error in subcription: %s", err.Error())
+			NewLBP(chainName, wss, contractAddressString)
 		case event := <-poolCreated:
 			t0 := time.Now()
 
@@ -72,7 +73,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 
 			message, err := tx.AsMessage(signer, nil)
 			if err != nil {
-				log.Fatalln(err)
+				log.Fatalln("AsMessage ", err)
 			}
 
 			var newLPBSpotted PairTokenAdvanced
