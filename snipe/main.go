@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"math/big"
 	"time"
 
@@ -13,14 +14,19 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 	"github.com/gabiwaxxxX/bot-cli/listing"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func CallSwapTokenForTokensWithFee(pairAddress string) {
+	t0 := time.Now()
 
 	ctx := context.Background()
 	concernedPair := QuerryPair(pairAddress)
+	if (concernedPair == listing.PairTokenAdvanced{}) {
+
+	}
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
 
@@ -32,25 +38,41 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	amountOutMin := GetAmountOutMin(concernedPair, big.NewInt(1000000000000000000))
 
 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
 
 	auth := CreateAuth(client, path, nativeCoin, chainID)
-	fmt.Println("Gas Price: ", auth.GasPrice)
-	fmt.Println("Gas Limit: ", auth.GasLimit)
 
-	tx, err := router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
+	var amountIn *big.Int
+
+	if path[0].String() == nativeCoin {
+		amountIn = auth.Value
+	} else {
+		fmt.Printf("How much %s do you want to in ? ", concernedPair.TokenIn.Symbol)
+		var tokenInValue float64
+		fmt.Scanln(&tokenInValue)
+		tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
+		amountIn = big.NewInt(int64(tokenInValue))
+	}
+	// amountOutMin := GetAmountOutMin(concernedPair, amountIn)
+	amountOutMin := big.NewInt(0)
+
+	tx, err := router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
 	if err != nil {
 		log.Fatal(err)
 	}
 	// utils.AwaitToConfirmTx(tx)
+	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
+
 	bind.WaitMined(ctx, client, tx)
 	receipt, err := client.TransactionReceipt(ctx, tx.Hash())
 	if err != nil {
 		log.Fatal("not founded", err)
 	}
-	fmt.Printf("Transaction receipt: %v", receipt)
+	fmt.Printf("Transaction status: %v\n", receipt.Status)
+	fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+	t1 := time.Now()
+	log.Printf("Time to process: %v", t1.Sub(t0))
 
 }
 
@@ -67,9 +89,11 @@ func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
 
 	waitingForLiqCollection := clientM.Database("mydb").Collection("PairCreatedV2")
 	var pair listing.PairTokenAdvanced
-	err = waitingForLiqCollection.FindOne(ctxM, listing.PairTokenAdvanced{PairAddress: pairAddress}).Decode(&pair)
+	filter := bson.D{{"pairaddress", pairAddress}}
+	err = waitingForLiqCollection.FindOne(ctxM, filter).Decode(&pair)
 	if err != nil {
 		log.Printf("error finding pair: %s", err.Error())
+		return listing.PairTokenAdvanced{}
 	}
 	return pair
 }
@@ -119,7 +143,7 @@ func CreateAuth(client *ethclient.Client, path []common.Address, nativeCoin stri
 	}
 
 	// add 10% to auth.GasPrice *big.Int
-	auth.GasPrice = new(big.Int).Div(new(big.Int).Mul(auth.GasPrice, big.NewInt(200)), big.NewInt(100))
+	auth.GasPrice = new(big.Int).Div(new(big.Int).Mul(auth.GasPrice, big.NewInt(130)), big.NewInt(100))
 
 	return auth
 }

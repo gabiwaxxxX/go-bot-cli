@@ -1,12 +1,10 @@
 /*
 Copyright © 2023 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
-	"fmt"
-
+	"github.com/gabiwaxxxX/bot-cli/snipe"
 	"github.com/spf13/cobra"
 )
 
@@ -21,7 +19,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("snipe called")
+		snipe.CallSwapTokenForTokensWithFee(args[0])
 	},
 }
 
