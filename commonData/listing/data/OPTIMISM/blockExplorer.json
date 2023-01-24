@@ -1,0 +1,6 @@
+{
+    "address": "https://optimistic.etherscan.io/address/0x",
+    "token": "https://optimistic.etherscan.io/token/0x",
+    "code": "https://optimistic.etherscan.io/address/0x#code",
+    "txs": "https://optimistic.etherscan.io/txs?a=0x"
+}

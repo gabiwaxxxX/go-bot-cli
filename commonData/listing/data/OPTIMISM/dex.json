@@ -1,0 +1,9 @@
+[
+    {
+        "name": "uniswapV3",
+        "factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+        "router": "0xe592427a0aece92de3edee1f18e0157c05861564",
+        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput",
+        "V3": true
+    }
+]

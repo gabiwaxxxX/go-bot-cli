@@ -1,0 +1,19 @@
+,
+    {
+        "name": "Velodrome",
+        "factory": "0x25CbdDb98b35ab1FF77413456B31EC81A6B6B746",
+        "router": "-",
+        "AMM": "https://swapr.eth.link/#/swap?chainId=42161&inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "sushi",
+        "factory": "-",
+        "router": "-",
+        "AMM": "https://app.sushi.com/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "KyberSwap",
+        "factory": "0x5F1dddbf348aC2fbe22a163e30F99F9ECE3DD50a",
+        "router": "-",
+        "AMM": "https://app.3xcalibur.com/swap/single?inputCurrency=0xinput&outputCurrency=0xoutput"
+    }

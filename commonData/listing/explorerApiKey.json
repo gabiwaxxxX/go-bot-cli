@@ -28,5 +28,10 @@
         "chainName": "MATIC",
         "API_KEY": "FHB6GM4BG9E2K1WMH632JITNMIH44AAKWC",
         "Explorer_URL": "https://api.polygonscan.com/api"
+    },
+    {
+        "chainName": "OPTIMISM",
+        "API_KEY": "4I4H6CEHT16K2DW8HJ554RTUZCEZ2QS4E7",
+        "Explorer_URL": "https://api-optimistic.etherscan.io/api"
     }
 ]

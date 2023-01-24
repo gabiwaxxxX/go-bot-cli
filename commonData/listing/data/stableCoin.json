@@ -50,5 +50,9 @@
     {
         "chainName": "EXO",
         "address": "0x765277EebeCA2e31912C9946eAe1021199B39C61"
+    },
+    {
+        "chainName": "OPTIMISM",
+        "address": "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58"
     }
 ]

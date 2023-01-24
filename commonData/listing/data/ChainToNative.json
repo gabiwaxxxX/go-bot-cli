@@ -54,5 +54,9 @@
     {
         "chainName": "MOONBEAM",
         "nativeCoin": "0xAcc15dC74880C9944775448304B263D191c6077F"
+    },
+    {
+        "chainName": "OPTIMISM",
+        "nativeCoin": "0x4200000000000000000000000000000000000006"
     }
 ]
