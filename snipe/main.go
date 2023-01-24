@@ -85,7 +85,83 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	log.Printf("Time to process: %v", t1.Sub(t0))
 
 }
+func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
+	t0 := time.Now()
 
+	ctx := context.Background()
+	concernedPair := QuerryPair(pairAddress)
+	if (concernedPair == listing.PairTokenAdvanced{}) {
+
+	}
+	client, chainID := QuerryClient(concernedPair)
+	defer client.Close()
+
+	path := BuildPath(concernedPair)
+	to := commonF.GetUserInfo().FromAddress
+	deadline := big.NewInt(time.Now().Add(5 * time.Minute).Unix())
+
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(concernedPair.RouterAddress), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+
+	var buying bool = true
+
+	for buying {
+		auth := CreateAuth(client, path, nativeCoin, chainID)
+
+		var amountIn *big.Int
+
+		if path[0].String() == nativeCoin {
+			amountIn = auth.Value
+		} else {
+			fmt.Printf("How much %s do you want to in ? ", concernedPair.TokenIn.Symbol)
+			var tokenInValue float64
+			fmt.Scanln(&tokenInValue)
+			tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
+			amountIn = big.NewInt(int64(tokenInValue))
+		}
+		amountOutMin := GetAmountOutMin(concernedPair, amountIn)
+		// amountOutMin := big.NewInt(0)
+		var tx *types.Transaction
+		if path[0].String() == nativeCoin {
+			tx, err = router.SwapExactETHForTokens(auth, amountOutMin, path, to, deadline)
+			if err != nil {
+				log.Fatal(err)
+			}
+		} else {
+			tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
+			if err != nil {
+				log.Fatal(err)
+			}
+
+		}
+
+		// utils.AwaitToConfirmTx(tx)
+		log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
+
+		bind.WaitMined(ctx, client, tx)
+		receipt, err := client.TransactionReceipt(ctx, tx.Hash())
+		if err != nil {
+			log.Fatal("not founded", err)
+		}
+		fmt.Printf("Transaction status: %v\n", receipt.Status)
+		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+
+		fmt.Println("Do you want to buy more ? (y/n)")
+		var answer string
+		fmt.Scanln(&answer)
+		if answer == "n" {
+			buying = false
+		}
+
+	}
+	t1 := time.Now()
+	log.Printf("Time to process: %v", t1.Sub(t0))
+
+}
 func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

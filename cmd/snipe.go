@@ -4,6 +4,8 @@ Copyright © 2023 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"fmt"
+
 	"github.com/gabiwaxxxX/bot-cli/snipe"
 	"github.com/spf13/cobra"
 )
@@ -19,12 +21,21 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		snipe.CallSwapTokenForTokensWithFee(args[0])
+		isMultiple, _ := cmd.Flags().GetBool("multiple")
+		// notHP, _ := cmd.Flags().GetBool("honey")
+		fmt.Println("isMultiple", isMultiple)
+		if isMultiple {
+			snipe.CallSwapTokenForTokensWithFeeMultiple(args[0])
+		} else {
+			snipe.CallSwapTokenForTokensWithFee(args[0])
+		}
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(snipeCmd)
+	snipeCmd.Flags().BoolP("multiple", "m", false, "If you want to buy multiple times")
+	snipeCmd.Flags().BoolP("honey", "hp", true, "If you want to test honey pot")
 
 	// Here you will define your flags and configuration settings.
 
