@@ -319,3 +319,12 @@ func GetDexNameFromFactory(factory string, chainName string) string {
 	}
 	return ""
 }
+
+func RemovePairTokenAdvanced(s []PairTokenAdvanced, e PairTokenAdvanced) []PairTokenAdvanced {
+	for i, a := range s {
+		if a == e {
+			return append(s[:i], s[i+1:]...)
+		}
+	}
+	return s
+}

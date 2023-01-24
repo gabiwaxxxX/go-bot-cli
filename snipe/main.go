@@ -10,6 +10,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
@@ -54,13 +55,22 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 		tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
 		amountIn = big.NewInt(int64(tokenInValue))
 	}
-	// amountOutMin := GetAmountOutMin(concernedPair, amountIn)
-	amountOutMin := big.NewInt(0)
+	amountOutMin := GetAmountOutMin(concernedPair, amountIn)
+	// amountOutMin := big.NewInt(0)
+	var tx *types.Transaction
+	if path[0].String() == nativeCoin {
+		tx, err = router.SwapExactETHForTokens(auth, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+	} else {
+		tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
 
-	tx, err := router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
-	if err != nil {
-		log.Fatal(err)
 	}
+
 	// utils.AwaitToConfirmTx(tx)
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
 

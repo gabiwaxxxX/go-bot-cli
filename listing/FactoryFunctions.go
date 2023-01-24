@@ -375,6 +375,7 @@ func StartForOldPairs() {
 	if err := clientM.Ping(context.TODO(), nil); err != nil {
 		fmt.Errorf("Error connecting to MongoDB", err)
 	}
+	activeListingChainList := GetActiveListingChainList()
 
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
 
@@ -384,6 +385,14 @@ func StartForOldPairs() {
 	if err = cursor.All(context.TODO(), &results); err != nil {
 		log.Fatal("Error on decoding the document", err)
 	}
+	for _, result := range results {
+		if !commonF.ContainsString(activeListingChainList, result.ChainName) {
+			// Delete from results array
+			results = RemovePairTokenAdvanced(results, result)
+
+		}
+	}
+
 	wg := sync.WaitGroup{}
 	wg.Add(len(results))
 	for _, result := range results {

@@ -41,7 +41,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(address)
@@ -104,7 +104,7 @@ func ExtractPairInfoL(address, chainName string, pairInfo chan PairInfoL) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(address)
@@ -229,7 +229,7 @@ func IsLiqAdded(pairToken PairTokenAdvanced) bool {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s", err.Error())
+		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(pairToken.PairAddress)

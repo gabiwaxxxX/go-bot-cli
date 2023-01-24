@@ -43,3 +43,7 @@ From Uniswap V2: Router 2To Uniswap V2: LOUNGE 3 For 2 ($3,135.02)Wrapped Ethe..
 Pas con de match vraiment l'event 
 
 https://fjordfoundry.com/pools/mainnet/0xe00F77301ADe080aa373796374cE1d60235AE11E
+
+
+
+* option to add manually a pair of a token to watch 
