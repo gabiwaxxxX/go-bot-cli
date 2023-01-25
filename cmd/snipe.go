@@ -35,7 +35,7 @@ to quickly create a Cobra application.`,
 func init() {
 	rootCmd.AddCommand(snipeCmd)
 	snipeCmd.Flags().BoolP("multiple", "m", false, "If you want to buy multiple times")
-	snipeCmd.Flags().BoolP("honey", "hp", true, "If you want to test honey pot")
+	snipeCmd.Flags().BoolP("honeypot", "h", true, "If you want to test honey pot")
 
 	// Here you will define your flags and configuration settings.
 
