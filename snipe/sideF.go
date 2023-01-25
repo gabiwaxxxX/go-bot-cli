@@ -12,6 +12,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 	"github.com/gabiwaxxxX/bot-cli/listing"
 	"go.mongodb.org/mongo-driver/bson"
@@ -148,4 +149,29 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		fmt.Printf("Transaction logs: %v\n", receipt.Logs)
 	}
+}
+
+func ApproveSpenderToken(pairSpotted listing.PairTokenAdvanced) {
+
+	fmt.Println("approving spender")
+
+	client, chainID := QuerryClient(pairSpotted)
+	defer client.Close()
+
+	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenOut.Address), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	amount := HexToInt("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+
+	auth := CreateAuth(client, chainID)
+
+	tx, err := token.Approve(auth, common.HexToAddress(pairSpotted.RouterAddress), amount)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	AwaitToConfirmTx(tx, client)
+
 }
