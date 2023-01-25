@@ -70,6 +70,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	AwaitToConfirmTx(tx, client)
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
+	ApproveSpenderToken(concernedPair)
 
 }
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
@@ -140,6 +141,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	}
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
+	ApproveSpenderToken(concernedPair)
 
 }
 
