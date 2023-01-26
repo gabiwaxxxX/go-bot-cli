@@ -14,19 +14,15 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/listing"
 )
 
-type InputAmount struct {
-	bigAmount   *big.Int
-	floatAmount float64
-}
-
-type OutputAmount struct {
-	bigAmount   *big.Int
-	floatAmount float64
-}
-
 type Amounts struct {
-	amountIn  InputAmount
-	amountOut OutputAmount
+	amountIn struct {
+		bigAmount   *big.Int
+		floatAmount float64
+	}
+	amountOut struct {
+		bigAmount   *big.Int
+		floatAmount float64
+	}
 }
 
 func CallSwapTokenForTokensWithFee(pairAddress string) {
@@ -100,6 +96,10 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	t0 := time.Now()
 	var amounts Amounts
+	amounts.amountIn.bigAmount = big.NewInt(0)
+	amounts.amountIn.floatAmount = 0
+	amounts.amountOut.bigAmount = big.NewInt(0)
+	amounts.amountOut.floatAmount = 0
 
 	concernedPair := QuerryPair(pairAddress)
 	if (concernedPair == listing.PairTokenAdvanced{}) {
