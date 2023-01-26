@@ -2,6 +2,7 @@ package snipe
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"math/big"
@@ -129,6 +130,37 @@ func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int) *big.Int {
 
 	return amountOutMin
 
+}
+
+func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced) *big.Int {
+
+	bind.WaitMined(context.Background(), client, tx)
+	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
+	if err != nil {
+		log.Fatal("not founded", err)
+	}
+
+	if receipt.Status == 1 {
+		log.Printf("Transaction has been mined")
+		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+		for _, log := range receipt.Logs {
+			if log.Address.String() == pairInfo.TokenOut.Address {
+				var eventTransfer erc20.Erc20Transfer
+				json.Unmarshal([]byte(log.Data), &eventTransfer)
+				if eventTransfer.To == commonF.GetUserInfo().FromAddress {
+					return eventTransfer.Value
+				}
+
+			}
+		}
+
+	} else {
+		fmt.Println("Transaction has been rejected")
+		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+		fmt.Printf("Transaction logs: %v\n", receipt.Logs)
+		return big.NewInt(0)
+	}
+	return big.NewInt(0)
 }
 
 func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {

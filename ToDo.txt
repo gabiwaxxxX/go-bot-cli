@@ -47,3 +47,5 @@ https://fjordfoundry.com/pools/mainnet/0xe00F77301ADe080aa373796374cE1d60235AE11
 
 
 * option to add manually a pair of a token to watch 
+
+Uniswap : 0x4d1bac018834d80525c443e97b4c2113fd1c5df1 must approve as well

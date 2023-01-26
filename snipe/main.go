@@ -14,8 +14,24 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/listing"
 )
 
+type InputAmount struct {
+	bigAmount   *big.Int
+	floatAmount float64
+}
+
+type OutputAmount struct {
+	bigAmount   *big.Int
+	floatAmount float64
+}
+
+type Amounts struct {
+	amountIn  InputAmount
+	amountOut OutputAmount
+}
+
 func CallSwapTokenForTokensWithFee(pairAddress string) {
 	t0 := time.Now()
+	var amounts Amounts
 
 	concernedPair := QuerryPair(pairAddress)
 	if (concernedPair == listing.PairTokenAdvanced{}) {
@@ -41,12 +57,18 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	if path[0].String() == nativeCoin {
 		amountIn = auth.Value
+		amounts.amountIn.bigAmount = auth.Value
+		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(auth.Value), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
+
 	} else {
 		fmt.Printf("How much %s do you want to in ? ", concernedPair.TokenIn.Symbol)
 		var tokenInValue float64
 		fmt.Scanln(&tokenInValue)
 		tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
 		amountIn = big.NewInt(int64(tokenInValue))
+		amounts.amountIn.bigAmount = amountIn
+		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
+
 	}
 	amountOutMin := GetAmountOutMin(concernedPair, amountIn)
 	// amountOutMin := big.NewInt(0)
@@ -66,7 +88,10 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	// utils.AwaitToConfirmTx(tx)
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-	AwaitToConfirmTx(tx, client)
+	amounts.amountOut.bigAmount = AwaitToConfirmTxAndAmounts(tx, client, concernedPair)
+	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
+	fmt.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
+
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
 	ApproveSpenderToken(concernedPair)
@@ -74,6 +99,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 }
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	t0 := time.Now()
+	var amounts Amounts
 
 	concernedPair := QuerryPair(pairAddress)
 	if (concernedPair == listing.PairTokenAdvanced{}) {
@@ -102,12 +128,19 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 		if path[0].String() == nativeCoin {
 			amountIn = auth.Value
+			amounts.amountIn.bigAmount = new(big.Int).Add(amounts.amountIn.bigAmount, auth.Value)
+			floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(auth.Value), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
+			amounts.amountIn.floatAmount += floatAmount
 		} else {
 			fmt.Printf("How much %s do you want to in ? ", concernedPair.TokenIn.Symbol)
 			var tokenInValue float64
 			fmt.Scanln(&tokenInValue)
 			tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
 			amountIn = big.NewInt(int64(tokenInValue))
+
+			amounts.amountIn.bigAmount = new(big.Int).Add(amounts.amountIn.bigAmount, amountIn)
+			floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
+			amounts.amountIn.floatAmount += floatAmount
 		}
 		amountOutMin := GetAmountOutMin(concernedPair, amountIn)
 		// amountOutMin := big.NewInt(0)
@@ -127,8 +160,9 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 		// utils.AwaitToConfirmTx(tx)
 		log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-
-		AwaitToConfirmTx(tx, client)
+		amounts.amountOut.bigAmount = new(big.Int).Add(amounts.amountOut.bigAmount, AwaitToConfirmTxAndAmounts(tx, client, concernedPair))
+		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
+		amounts.amountOut.floatAmount += floatAmount
 
 		fmt.Println("Do you want to buy more ? (y/n)")
 		var answer string
@@ -138,8 +172,11 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		}
 
 	}
+	fmt.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
 	ApproveSpenderToken(concernedPair)
 
 }
+
+// func CheckAmountOutReceived
