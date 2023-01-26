@@ -70,7 +70,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	// amountOutMin := big.NewInt(0)
 	var tx *types.Transaction
 	if path[0].String() == nativeCoin {
-		tx, err = router.SwapExactETHForTokens(auth, amountOutMin, path, to, deadline)
+		tx, err = router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -146,7 +146,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		// amountOutMin := big.NewInt(0)
 		var tx *types.Transaction
 		if path[0].String() == nativeCoin {
-			tx, err = router.SwapExactETHForTokens(auth, amountOutMin, path, to, deadline)
+			tx, err = router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
 			if err != nil {
 				log.Fatal(err)
 			}
