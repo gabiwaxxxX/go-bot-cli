@@ -2,7 +2,6 @@ package snipe
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log"
 	"math/big"
@@ -143,10 +142,17 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 	if receipt.Status == 1 {
 		log.Printf("Transaction has been mined")
 		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
-		for _, log := range receipt.Logs {
-			if log.Address.String() == pairInfo.TokenOut.Address {
-				var eventTransfer erc20.Erc20Transfer
-				json.Unmarshal([]byte(log.Data), &eventTransfer)
+		for _, logD := range receipt.Logs {
+			if logD.Address.String() == pairInfo.TokenOut.Address {
+				// eventTransfer := erc20.Erc20Transfer{}
+				_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(pairInfo.TokenOut.Address), client)
+				if err != nil {
+					log.Fatal("error creating erc20 filterer: ", err.Error())
+				}
+				eventTransfer, err := _Erc20.ParseTransfer(*logD)
+				if err != nil {
+					log.Fatal("error parsing transfer event: ", err.Error())
+				}
 				if eventTransfer.To == commonF.GetUserInfo().FromAddress {
 					return eventTransfer.Value
 				}
