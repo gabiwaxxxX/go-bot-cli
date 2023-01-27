@@ -179,12 +179,10 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 
 	if receipt.Status == 1 {
 		log.Printf("Transaction has been mined")
-		fmt.Printf("Transaction status: %v\n", receipt.Status)
 		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
 
 	} else {
 		fmt.Println("Transaction has been rejected")
-		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		fmt.Printf("Transaction logs: %v\n", receipt.Logs)
 	}
 }
@@ -212,4 +210,29 @@ func ApproveSpenderToken(pairSpotted listing.PairTokenAdvanced) {
 
 	AwaitToConfirmTx(tx, client)
 
+}
+
+func CheckIfApproveIsNeeded(pairSpotted listing.PairTokenAdvanced, amount *big.Int) bool {
+
+	client, _ := QuerryClient(pairSpotted)
+	defer client.Close()
+
+	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenOut.Address), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	allowance, err := token.Allowance(nil, commonF.GetUserInfo().FromAddress, common.HexToAddress(pairSpotted.RouterAddress))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("allowance: ", allowance)
+
+	if allowance.Cmp(amount) == -1 {
+		log.Println("allowance is not enough")
+		return true
+	}
+	log.Println("allowance is enough")
+	return false
 }

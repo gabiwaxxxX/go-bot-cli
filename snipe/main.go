@@ -90,7 +90,9 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
-	ApproveSpenderToken(concernedPair)
+	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
+		ApproveSpenderToken(concernedPair)
+	}
 
 }
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
@@ -175,7 +177,9 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	fmt.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
-	ApproveSpenderToken(concernedPair)
+	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
+		ApproveSpenderToken(concernedPair)
+	}
 
 }
 
