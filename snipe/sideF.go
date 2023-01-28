@@ -11,6 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
@@ -72,6 +73,8 @@ func CreateAuthWithNative(client *ethclient.Client, path []common.Address, nativ
 
 	if path[0].String() == nativeCoin {
 		// ask for eth value to send
+		availableFunds := GetUserAvailableFundsForNativeToken(client, nativeCoin)
+		fmt.Printf("Available funds: %s\n", availableFunds)
 		fmt.Println("How much ETH do you want to send?")
 		var ethValue float64
 		fmt.Scanln(&ethValue)
@@ -151,7 +154,8 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 				}
 				eventTransfer, err := _Erc20.ParseTransfer(*logD)
 				if err != nil {
-					log.Fatal("error parsing transfer event: ", err.Error())
+					log.Printf("error parsing transfer event ... continue")
+					continue
 				}
 				if eventTransfer.To == commonF.GetUserInfo().FromAddress {
 					return eventTransfer.Value
@@ -227,12 +231,33 @@ func CheckIfApproveIsNeeded(pairSpotted listing.PairTokenAdvanced, amount *big.I
 		log.Fatal(err)
 	}
 
-	fmt.Println("allowance: ", allowance)
-
 	if allowance.Cmp(amount) == -1 {
-		log.Println("allowance is not enough")
 		return true
 	}
-	log.Println("allowance is enough")
 	return false
+}
+
+func CheckLiquidty(pairSpotted listing.PairTokenAdvanced) bool {
+
+	client, _ := QuerryClient(pairSpotted)
+	defer client.Close()
+
+	pair, err := UniswapV2Pair.NewUniswapV2Pair(common.HexToAddress(pairSpotted.PairAddress), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	reserves, err := pair.GetReserves(nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("reserves: ", reserves)
+
+	if reserves.Reserve0.Cmp(big.NewInt(0)) == 0 || reserves.Reserve1.Cmp(big.NewInt(0)) == 0 {
+		log.Println("pair is empty")
+		return false
+	}
+	log.Println("pair is not empty")
+	return true
 }
