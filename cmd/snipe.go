@@ -4,8 +4,6 @@ Copyright © 2023 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/gabiwaxxxX/bot-cli/snipe"
 	"github.com/spf13/cobra"
 )
@@ -23,7 +21,7 @@ to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		isMultiple, _ := cmd.Flags().GetBool("multiple")
 		// notHP, _ := cmd.Flags().GetBool("honey")
-		fmt.Println("isMultiple", isMultiple)
+		// fmt.Println("isMultiple", isMultiple)
 		if isMultiple {
 			snipe.CallSwapTokenForTokensWithFeeMultiple(args[0])
 		} else {

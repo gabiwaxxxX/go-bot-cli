@@ -37,11 +37,16 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	// }
 
+	// checkj if pair is rug
 	isRugged := ChekLiquidityForInToken(concernedPair)
 	if isRugged {
 		log.Printf("Pair %s is rugged", concernedPair.PairAddress)
 		return
 	}
+
+	// check if pair is HP and simulate taxes
+	SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
+
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
 
@@ -97,7 +102,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
 	amounts.amountOut.bigAmount = AwaitToConfirmTxAndAmounts(tx, client, concernedPair)
 	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
-	fmt.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
+	fmt.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
@@ -121,11 +126,15 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 	// }
 
+	// checkj if pair is rug
 	isRugged := ChekLiquidityForInToken(concernedPair)
 	if isRugged {
 		log.Printf("Pair %s is rugged", concernedPair.PairAddress)
 		return
 	}
+
+	// check if pair is HP and simulate taxes
+	SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
