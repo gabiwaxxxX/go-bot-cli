@@ -1,7 +1,6 @@
 package snipe
 
 import (
-	"context"
 	"fmt"
 	"log"
 	"math"
@@ -10,9 +9,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
-	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
-	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 	"github.com/gabiwaxxxX/bot-cli/listing"
 )
@@ -33,8 +30,17 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	var amounts Amounts
 
 	concernedPair := QuerryPair(pairAddress)
-	if (concernedPair == listing.PairTokenAdvanced{}) {
+	log.Printf("===================%s======================\n", concernedPair.ChainName)
 
+	// TODO: check if pair is empty and build it from scratch
+	// if (concernedPair == listing.PairTokenAdvanced{}) {
+
+	// }
+
+	isRugged := ChekLiquidityForInToken(concernedPair)
+	if isRugged {
+		log.Printf("Pair %s is rugged", concernedPair.PairAddress)
+		return
 	}
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -109,9 +115,18 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	amounts.amountOut.floatAmount = 0
 
 	concernedPair := QuerryPair(pairAddress)
-	if (concernedPair == listing.PairTokenAdvanced{}) {
 
+	log.Printf("===================%s======================\n", concernedPair.ChainName)
+	// if (concernedPair == listing.PairTokenAdvanced{}) {
+
+	// }
+
+	isRugged := ChekLiquidityForInToken(concernedPair)
+	if isRugged {
+		log.Printf("Pair %s is rugged", concernedPair.PairAddress)
+		return
 	}
+
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
 
@@ -188,28 +203,6 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		ApproveSpenderToken(concernedPair)
 	}
 
-}
-
-func GetUserAvailableFundsForSpecificToken(client *ethclient.Client, pairInfo listing.PairTokenAdvanced) float64 {
-	token, err := erc20.NewErc20(common.HexToAddress(pairInfo.TokenIn.Address), client)
-	if err != nil {
-		log.Fatal(err)
-	}
-	balance, err := token.BalanceOf(nil, commonF.GetUserInfo().FromAddress)
-	if err != nil {
-		log.Fatal(err)
-	}
-	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfo.TokenIn.Decimals)), nil))).Float64()
-	return floatAmount
-}
-
-func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin string) float64 {
-	balance, err := client.BalanceAt(context.Background(), commonF.GetUserInfo().FromAddress, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
-	return floatAmount
 }
 
 // func CheckAmountOutReceived

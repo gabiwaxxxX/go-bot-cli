@@ -11,7 +11,6 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
-	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/erc20"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
@@ -74,8 +73,8 @@ func CreateAuthWithNative(client *ethclient.Client, path []common.Address, nativ
 	if path[0].String() == nativeCoin {
 		// ask for eth value to send
 		availableFunds := GetUserAvailableFundsForNativeToken(client, nativeCoin)
-		fmt.Printf("Available funds: %s\n", availableFunds)
-		fmt.Println("How much ETH do you want to send?")
+		fmt.Printf("You have  %.5f of Native Coin \n", availableFunds)
+		fmt.Println("How much Native Coin do you want to send?")
 		var ethValue float64
 		fmt.Scanln(&ethValue)
 		ethValue = ethValue * 1000000000000000000
@@ -237,27 +236,49 @@ func CheckIfApproveIsNeeded(pairSpotted listing.PairTokenAdvanced, amount *big.I
 	return false
 }
 
-func CheckLiquidty(pairSpotted listing.PairTokenAdvanced) bool {
+func ChekLiquidityForInToken(pairSpotted listing.PairTokenAdvanced) bool {
 
 	client, _ := QuerryClient(pairSpotted)
 	defer client.Close()
 
-	pair, err := UniswapV2Pair.NewUniswapV2Pair(common.HexToAddress(pairSpotted.PairAddress), client)
+	// get the balance of the pairadress in the tokenIn
+	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenIn.Address), client)
 	if err != nil {
-		log.Fatal(err)
-	}
-
-	reserves, err := pair.GetReserves(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("reserves: ", reserves)
-
-	if reserves.Reserve0.Cmp(big.NewInt(0)) == 0 || reserves.Reserve1.Cmp(big.NewInt(0)) == 0 {
-		log.Println("pair is empty")
+		log.Println("error creating erc20: ", err.Error())
 		return false
 	}
-	log.Println("pair is not empty")
-	return true
+
+	balance, err := token.BalanceOf(nil, common.HexToAddress(pairSpotted.PairAddress))
+	if err != nil {
+		log.Println("error getting balance of pair: ", err.Error())
+		return false
+	}
+
+	//need at least 0.5 tokenIn to create a pair
+	one := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(pairSpotted.TokenIn.Decimals)), nil)
+	one = new(big.Int).Div(one, big.NewInt(2))
+	return balance.Cmp(one) != 1
+
+}
+
+func GetUserAvailableFundsForSpecificToken(client *ethclient.Client, pairInfo listing.PairTokenAdvanced) float64 {
+	token, err := erc20.NewErc20(common.HexToAddress(pairInfo.TokenIn.Address), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+	balance, err := token.BalanceOf(nil, commonF.GetUserInfo().FromAddress)
+	if err != nil {
+		log.Fatal(err)
+	}
+	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfo.TokenIn.Decimals)), nil))).Float64()
+	return floatAmount
+}
+
+func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin string) float64 {
+	balance, err := client.BalanceAt(context.Background(), commonF.GetUserInfo().FromAddress, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
+	return floatAmount
 }
