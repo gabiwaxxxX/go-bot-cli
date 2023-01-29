@@ -112,7 +112,7 @@ func CreateAuth(client *ethclient.Client, chainID *big.Int) *bind.TransactOpts {
 	return auth
 }
 
-func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int) *big.Int {
+func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int, tax int64) *big.Int {
 	path := BuildPath(pair)
 	client, _ := QuerryClient(pair)
 
@@ -126,8 +126,12 @@ func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int) *big.Int {
 		log.Fatal("error getting amounts out: ", err.Error())
 	}
 
-	// reduce 10% to amountOutMin *big.Int
-	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[1], big.NewInt(90)), big.NewInt(100))
+	// reduce tax + 5% from amountOutMin
+	fmt.Printf("amounts[1] %v", amounts[1])
+
+	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[1], big.NewInt(100-(tax+5))), big.NewInt(100))
+
+	fmt.Printf("amountOutMin %v", amountOutMin)
 
 	return amountOutMin
 

@@ -45,7 +45,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	}
 
 	// check if pair is HP and simulate taxes
-	SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
+	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -83,7 +83,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
 
 	}
-	amountOutMin := GetAmountOutMin(concernedPair, amountIn)
+	amountOutMin := GetAmountOutMin(concernedPair, amountIn, buyTax)
 	// amountOutMin := big.NewInt(0)
 	var tx *types.Transaction
 	if path[0].String() == nativeCoin {
@@ -135,7 +135,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	}
 
 	// check if pair is HP and simulate taxes
-	SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
+	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -176,7 +176,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 			floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
 			amounts.amountIn.floatAmount += floatAmount
 		}
-		amountOutMin := GetAmountOutMin(concernedPair, amountIn)
+		amountOutMin := GetAmountOutMin(concernedPair, amountIn, buyTax)
 		// amountOutMin := big.NewInt(0)
 		var tx *types.Transaction
 		if path[0].String() == nativeCoin {

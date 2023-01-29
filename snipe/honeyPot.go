@@ -114,6 +114,20 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 	fmt.Println("buyGasCost", outputs.BuyCost, "units")
 	fmt.Println("sellGasCost", outputs.SellCost, "units")
 	fmt.Println("==========================")
+	time2 := time.Now()
+	fmt.Println("time", time2.Sub(time1))
+
+	return outputs, nil
+
+}
+
+func GetOnlyBuyTaxesAndSellTaxes(concernedPair listing.PairTokenAdvanced) (int64, int64) {
+	amount := big.NewInt(10000000000000000)
+	outputs, err := SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
+	if err != nil {
+		fmt.Println("Error while getting taxes", "err", err)
+		return 0, 0
+	}
 
 	one := big.NewFloat(1)
 
@@ -122,16 +136,15 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 	buyTaxDiv.Mul(buyTaxDiv, big.NewFloat(100))
 	fmt.Println("buyTax ! ", buyTaxDiv, "%")
 
-	// must sub the buyTaxDiv from the sellTaxDiv
-
 	sellTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.SellResult), new(big.Float).SetInt(amount))
 	sellTaxDiv.Sub(one, sellTaxDiv)
 	sellTaxDiv.Mul(sellTaxDiv, big.NewFloat(100))
 	sellTaxDiv.Sub(sellTaxDiv, buyTaxDiv)
 	fmt.Println("sellTax ! ", sellTaxDiv, "%")
-	time2 := time.Now()
-	fmt.Println("time", time2.Sub(time1))
 
-	return outputs, nil
+	buyTax, _ := buyTaxDiv.Int64()
+	sellTax, _ := sellTaxDiv.Int64()
+
+	return buyTax, sellTax
 
 }
