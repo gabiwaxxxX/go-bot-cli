@@ -61,6 +61,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
 
+	fmt.Printf("Elipse time before auth : %v \n", time.Now().Sub(t0))
 	auth := CreateAuthWithNative(client, path, nativeCoin, chainID)
 
 	var amountIn *big.Int
