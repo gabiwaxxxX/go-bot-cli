@@ -59,9 +59,13 @@ func QuerryClient(pairToken listing.PairTokenAdvanced) (*ethclient.Client, *big.
 	return client, chainID
 }
 
-func BuildPath(pair listing.PairTokenAdvanced) []common.Address {
-	path := []common.Address{common.HexToAddress(pair.TokenIn.Address), common.HexToAddress(pair.TokenOut.Address)}
-	return path
+func BuildPathDir(pair listing.PairTokenAdvanced, direction string) []common.Address {
+	if direction == "in" {
+		return []common.Address{common.HexToAddress(pair.TokenIn.Address), common.HexToAddress(pair.TokenOut.Address)}
+	} else {
+		return []common.Address{common.HexToAddress(pair.TokenOut.Address), common.HexToAddress(pair.TokenIn.Address)}
+	}
+
 }
 
 func CreateAuthWithNative(client *ethclient.Client, path []common.Address, nativeCoin string, chainID *big.Int) *bind.TransactOpts {
@@ -112,8 +116,8 @@ func CreateAuth(client *ethclient.Client, chainID *big.Int) *bind.TransactOpts {
 	return auth
 }
 
-func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int, tax int64) *big.Int {
-	path := BuildPath(pair)
+func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int64, direction string) *big.Int {
+	path := BuildPathDir(pair, direction)
 	client, _ := QuerryClient(pair)
 
 	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
@@ -127,17 +131,32 @@ func GetAmountOutMin(pair listing.PairTokenAdvanced, value *big.Int, tax int64) 
 	}
 
 	// reduce tax + 5% from amountOutMin
-	fmt.Printf("amounts[1] %v", amounts[1])
 
 	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[1], big.NewInt(100-(tax+5))), big.NewInt(100))
-
-	fmt.Printf("amountOutMin %v", amountOutMin)
 
 	return amountOutMin
 
 }
 
-func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced) *big.Int {
+func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, direction string) *big.Int {
+	path := BuildPathDir(pair, direction)
+	client, _ := QuerryClient(pair)
+
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
+	if err != nil {
+		log.Fatal("error creating router: ", err.Error())
+	}
+
+	amounts, err := router.GetAmountsOut(nil, value, path)
+	if err != nil {
+		log.Fatal("error getting amounts out: ", err.Error())
+	}
+
+	return amounts[1]
+
+}
+
+func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced, direction string) *big.Int {
 
 	bind.WaitMined(context.Background(), client, tx)
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
@@ -149,22 +168,43 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 		log.Printf("Transaction has been mined")
 		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		for _, logD := range receipt.Logs {
-			if logD.Address.String() == pairInfo.TokenOut.Address {
-				// eventTransfer := erc20.Erc20Transfer{}
-				_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(pairInfo.TokenOut.Address), client)
-				if err != nil {
-					log.Fatal("error creating erc20 filterer: ", err.Error())
-				}
-				eventTransfer, err := _Erc20.ParseTransfer(*logD)
-				if err != nil {
-					log.Printf("error parsing transfer event ... continue")
-					continue
-				}
-				if eventTransfer.To == commonF.GetUserInfo().FromAddress {
-					return eventTransfer.Value
-				}
+			if direction == "out" {
+				nativeCoin := listing.GetNativeTokenForChain(pairInfo.ChainName)
+				if logD.Address.String() == nativeCoin {
+					// eventTransfer := erc20.Erc20Transfer{}
+					_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(nativeCoin), client)
+					if err != nil {
+						log.Fatal("error creating erc20 filterer: ", err.Error())
+					}
+					eventTransfer, err := _Erc20.ParseTransfer(*logD)
+					if err != nil {
+						log.Printf("error parsing transfer event ... continue")
+						continue
+					}
+					if eventTransfer.To == commonF.GetUserInfo().FromAddress {
+						return eventTransfer.Value
+					}
 
+				}
+			} else {
+				if logD.Address.String() == pairInfo.TokenOut.Address {
+					// eventTransfer := erc20.Erc20Transfer{}
+					_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(pairInfo.TokenOut.Address), client)
+					if err != nil {
+						log.Fatal("error creating erc20 filterer: ", err.Error())
+					}
+					eventTransfer, err := _Erc20.ParseTransfer(*logD)
+					if err != nil {
+						log.Printf("error parsing transfer event ... continue")
+						continue
+					}
+					if eventTransfer.To == commonF.GetUserInfo().FromAddress {
+						return eventTransfer.Value
+					}
+
+				}
 			}
+
 		}
 
 	} else {
@@ -285,4 +325,30 @@ func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin st
 	}
 	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
 	return floatAmount
+}
+
+func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
+	fmt.Println("tracking gains")
+
+	for ok := true; ok; ok = true {
+		if amounts.amountIn.floatAmount > 0 {
+			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountIn.bigAmount, "out")
+
+			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(amounts.amountIn.floatAmount)), big.NewFloat(1)), big.NewFloat(100))
+			fmt.Println("gain: ", gain_not_string)
+			gainPercentage := gain_not_string.String()
+			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ", gainPercentage, "%")
+
+			if gain_not_string.Cmp(big.NewFloat(100)) > 1 {
+				fmt.Println("gains are more than 100%, selling half")
+				SellTokenHalf(amounts, pairInfoToken)
+			}
+			time.Sleep(time.Second * 1)
+		} else {
+			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountIn.bigAmount, "out")
+			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ")
+			time.Sleep(time.Second * 1)
+		}
+	}
+
 }
