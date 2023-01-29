@@ -3,7 +3,6 @@ package listing
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io/ioutil"
 	"log"
 	"math/big"
@@ -34,7 +33,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		fmt.Println(wss)
+		log.Println(wss)
 		log.Fatalf("error creating client _ LBP: %s", err.Error())
 	}
 	defer client.Close()
@@ -47,7 +46,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 	poolCreated := make(chan *CopperProxyV2.CopperProxyV2PoolCreated)
 	sub, err := filterInstance.WatchPoolCreated(nil, poolCreated, nil)
 	if err != nil {
-		fmt.Println(contractAddressString)
+		log.Println(contractAddressString)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
 	defer sub.Unsubscribe()

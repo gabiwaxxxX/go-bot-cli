@@ -1,7 +1,6 @@
 package listing
 
 import (
-	"fmt"
 	"log"
 	"sync"
 )
@@ -17,7 +16,7 @@ func ActiveListing() {
 	pairTokens := make(chan PairTokenAdvanced)
 	go WaitingForLiquidityAdded(pairTokens)
 	for _, chain := range activeListingChainList {
-		fmt.Println("Active listing for chain: ", chain)
+		log.Println("Active listing for chain: ", chain)
 		rpcURL, err := GetWSConnection(chain)
 		if err != nil {
 			log.Fatal("Error get rpc url: ", err)

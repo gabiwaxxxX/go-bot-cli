@@ -28,7 +28,7 @@ type DexData []struct {
 }
 
 func ImportNewData() {
-	fmt.Println("What type of data do you want to import?")
+	log.Println("What type of data do you want to import?")
 	color.Red("1. New blockchain data")
 	color.Yellow("2. New token list")
 	color.Green("3. New dex data")
@@ -46,14 +46,14 @@ func ImportNewData() {
 	case 4:
 		ManageChainList()
 	default:
-		fmt.Println("Invalid choice")
+		log.Println("Invalid choice")
 
 	}
 }
 
 func ManageChainList() {
 
-	fmt.Println("What do you want to do?")
+	log.Println("What do you want to do?")
 	color.Red("1. Add a new chain")
 	color.Yellow("2. Remove a chain")
 	color.Green("3. Go back")
@@ -67,7 +67,7 @@ func ManageChainList() {
 	case 3:
 		ImportNewData()
 	default:
-		fmt.Println("Invalid choice")
+		log.Println("Invalid choice")
 	}
 }
 
@@ -82,20 +82,20 @@ func AddNewChain() {
 	defer activeListing.Close()
 	scanner := bufio.NewScanner(activeListing)
 	activeChains := []string{}
-	fmt.Println("Current active chains:")
+	log.Println("Current active chains:")
 	for scanner.Scan() {
 		line := scanner.Text()
 		activeChains = append(activeChains, line)
-		fmt.Println(line)
+		log.Println(line)
 	}
 	availableChains := getAvailableChains()
-	fmt.Println("Available chains:")
+	log.Println("Available chains:")
 	for _, chain := range availableChains {
-		fmt.Println(chain)
+		log.Println(chain)
 	}
 
 	for true {
-		fmt.Println("Enter the name of the chain you want to add")
+		log.Println("Enter the name of the chain you want to add")
 		var chainName string
 		fmt.Scanln(&chainName)
 		// check if the chain is available
@@ -108,7 +108,7 @@ func AddNewChain() {
 		//check if the chain is already active
 		for _, chain := range activeChains {
 			if chain == chainName {
-				fmt.Println("Chain already active")
+				log.Println("Chain already active")
 				chainAvailable = false
 			}
 		}
@@ -126,13 +126,13 @@ func AddNewChain() {
 			if _, err = activeListing.WriteString("\n" + chainName); err != nil {
 				log.Fatalf("error writing to file: %s", err.Error())
 			}
-			fmt.Println("Chain added successfully")
+			log.Println("Chain added successfully")
 		} else {
-			fmt.Println("Chain not available")
+			log.Println("Chain not available")
 		}
-		fmt.Println("Do you want to add another chain?")
-		fmt.Println("1. Yes")
-		fmt.Println("2. No")
+		log.Println("Do you want to add another chain?")
+		log.Println("1. Yes")
+		log.Println("2. No")
 		var choice int
 		fmt.Scanln(&choice)
 		if choice == 2 {
@@ -154,16 +154,16 @@ func RemoveChain() {
 	defer activeListing.Close()
 	availableChains := getAvailableChains()
 	scanner := bufio.NewScanner(activeListing)
-	fmt.Println("Current active chains:")
+	log.Println("Current active chains:")
 	activeChains := []string{}
 	for scanner.Scan() {
 		line := scanner.Text()
 		activeChains = append(activeChains, line)
-		fmt.Println(line)
+		log.Println(line)
 	}
 	for true {
 
-		fmt.Println("Enter the name of the chain you want to remove")
+		log.Println("Enter the name of the chain you want to remove")
 		var chainName string
 		fmt.Scanln(&chainName)
 		// check if the chain is available
@@ -200,13 +200,13 @@ func RemoveChain() {
 				log.Fatalf("error writing to file: %s", err.Error())
 			}
 
-			fmt.Println("Chain removed successfully")
+			log.Println("Chain removed successfully")
 		} else {
-			fmt.Println("Chain not available")
+			log.Println("Chain not available")
 		}
-		fmt.Println("Do you want to remove another chain?")
-		fmt.Println("1. Yes")
-		fmt.Println("2. No")
+		log.Println("Do you want to remove another chain?")
+		log.Println("1. Yes")
+		log.Println("2. No")
 		var choice int
 		fmt.Scanln(&choice)
 		if choice == 2 {
@@ -220,7 +220,7 @@ func ImportNewBlockchainData() {}
 func ImportNewTokenList() {}
 
 func ImportNewDexData() {
-	fmt.Println("Importing new dex data for what chain?")
+	log.Println("Importing new dex data for what chain?")
 	var chainName string
 	fmt.Scanln(&chainName)
 

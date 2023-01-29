@@ -2,7 +2,6 @@ package listing
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"math/big"
 	"sync"
@@ -34,7 +33,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	}()
 
 	if err := clientM.Ping(context.TODO(), nil); err != nil {
-		fmt.Errorf("Error connecting to MongoDB", err)
+		log.Fatal("Error connecting to MongoDB", err)
 	}
 
 	contractAddress := common.HexToAddress(contractAddressString)
@@ -44,7 +43,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		fmt.Println(wss)
+		log.Println(wss)
 		log.Fatalf("error creating client _ listing V2: %s", err.Error())
 	}
 	defer client.Close()
@@ -57,7 +56,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	pairCreated := make(chan *UniswapV2Factory.UniswapV2FactoryPairCreated)
 	sub, err := filter.WatchPairCreated(nil, pairCreated, nil, nil)
 	if err != nil {
-		fmt.Println(contractAddressString)
+		log.Println(contractAddressString)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
 	defer sub.Unsubscribe()
@@ -74,9 +73,9 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 		select {
 		// case err := <-sub.Err():
 		// 	log.Printf("error in sub V2 Pair Created : %s", err.Error())
-		// 	// fmt.Println("err : ", err)
-		// 	// fmt.Println("wss : ", wss)
-		// 	// fmt.Println("client : ", client)
+		// 	// log.Println("err : ", err)
+		// 	// log.Println("wss : ", wss)
+		// 	// log.Println("client : ", client)
 		// 	NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens)
 		// 	// continue
 
@@ -214,7 +213,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	}()
 
 	if err := clientM.Ping(context.TODO(), nil); err != nil {
-		fmt.Errorf("Error connecting to MongoDB", err)
+		log.Fatal("Error connecting to MongoDB", err)
 	}
 
 	pairCreatedCollectionV3 := clientM.Database("mydb").Collection("PairCreatedV3")
@@ -375,7 +374,7 @@ func StartForOldPairs() {
 	}()
 
 	if err := clientM.Ping(context.TODO(), nil); err != nil {
-		fmt.Errorf("Error connecting to MongoDB", err)
+		log.Fatal("Error connecting to MongoDB", err)
 	}
 	activeListingChainList := GetActiveListingChainList()
 
@@ -431,7 +430,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 	}()
 
 	if err := clientM.Ping(context.TODO(), nil); err != nil {
-		fmt.Errorf("Error connecting to MongoDB", err)
+		log.Fatal("Error connecting to MongoDB", err)
 	}
 
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
@@ -447,7 +446,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		fmt.Println(wss)
+		log.Println(wss)
 		log.Fatalf("error creating client: _ adding Liquidity %s", err.Error())
 	}
 	defer client.Close()

@@ -83,7 +83,7 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 
 	result, err := client.CallContract(ctx, msg, nil)
 	if err != nil {
-		log.Println("Got an error calling ", err)
+		log.Fatal("Got an error calling ", err)
 		return FunctionOutputsInt{}, err
 	}
 	// log.Println("result", result)

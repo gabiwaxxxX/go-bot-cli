@@ -2,7 +2,6 @@ package listing
 
 import (
 	"encoding/json"
-	"fmt"
 	"io/ioutil"
 	"log"
 	"math/big"
@@ -29,7 +28,7 @@ func ExtractStableCoin(chainName string) (Token, error) {
 	pathFile := "commonData/listing/data/stableCoin.json"
 	jsonFile, err := os.Open(pathFile)
 	if err != nil {
-		fmt.Printf("error opening file: %s", err.Error())
+		log.Printf("error opening file: %s", err.Error())
 		return Token{}, err
 	}
 	defer jsonFile.Close()

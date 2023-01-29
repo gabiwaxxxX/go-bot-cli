@@ -77,8 +77,8 @@ func CreateAuthWithNative(client *ethclient.Client, path []common.Address, nativ
 	if path[0].String() == nativeCoin {
 		// ask for eth value to send
 		availableFunds := GetUserAvailableFundsForNativeToken(client, nativeCoin)
-		fmt.Printf("You have  %.5f of Native Coin \n", availableFunds)
-		fmt.Println("How much Native Coin do you want to send?")
+		log.Printf("You have  %.5f of Native Coin \n", availableFunds)
+		log.Println("How much Native Coin do you want to send?")
 		var ethValue float64
 		fmt.Scanln(&ethValue)
 		ethValue = ethValue * 1000000000000000000
@@ -171,7 +171,7 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 
 	if receipt.Status == 1 {
 		log.Printf("Transaction has been mined")
-		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		for _, logD := range receipt.Logs {
 			if direction == "out" {
 				nativeCoin := listing.GetNativeTokenForChain(pairInfo.ChainName)
@@ -213,9 +213,9 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 		}
 
 	} else {
-		fmt.Println("Transaction has been rejected")
-		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
-		fmt.Printf("Transaction logs: %v\n", receipt.Logs)
+		log.Println("Transaction has been rejected")
+		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
+		log.Printf("Transaction logs: %v\n", receipt.Logs)
 		return big.NewInt(0)
 	}
 	return big.NewInt(0)
@@ -231,17 +231,17 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 
 	if receipt.Status == 1 {
 		log.Printf("Transaction has been mined")
-		fmt.Printf("Transaction receipt: %v\n", receipt.TxHash)
+		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 
 	} else {
-		fmt.Println("Transaction has been rejected")
-		fmt.Printf("Transaction logs: %v\n", receipt.Logs)
+		log.Println("Transaction has been rejected")
+		log.Printf("Transaction logs: %v\n", receipt.Logs)
 	}
 }
 
 func ApproveSpenderToken(pairSpotted listing.PairTokenAdvanced) {
 
-	fmt.Println("approving spender")
+	log.Println("approving spender")
 
 	client, chainID := QuerryClient(pairSpotted)
 	defer client.Close()
@@ -333,25 +333,25 @@ func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin st
 }
 
 func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
-	fmt.Println("tracking gains")
+	log.Println("tracking gains")
 
 	for ok := true; ok; ok = true {
 		if amounts.amountIn.floatAmount > 0 {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
 			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
-			fmt.Println("gain: ", gain_not_string)
+			log.Println("gain: ", gain_not_string)
 			gainPercentage := gain_not_string.String()
-			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
+			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
 
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
-				fmt.Println("gains are more than 100%, selling half")
+				log.Println("gains are more than 100%, selling half")
 				SellTokenHalf(amounts, pairInfoToken)
 			}
 			time.Sleep(time.Second * 1)
 		} else {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
-			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ")
+			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ")
 			time.Sleep(time.Second * 1)
 		}
 	}
