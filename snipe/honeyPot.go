@@ -2,11 +2,10 @@ package snipe
 
 import (
 	"context"
-	"fmt"
 	"io/ioutil"
+	"log"
 	"math/big"
 	"strings"
-	"time"
 
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -26,7 +25,7 @@ type FunctionOutputsInt struct {
 
 func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvanced) (FunctionOutputsInt, error) {
 	amount := big.NewInt(10000000000000000)
-	time1 := time.Now()
+	// time1 := time.Now()
 	ctx := context.Background()
 	client, _ := QuerryClient(concernedPair)
 	defer client.Close()
@@ -34,7 +33,7 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 	var targetContractAddress common.Address
 	honeyPotCheckerFile, err := ioutil.ReadFile("./commonData/SC/Vyper_contract/Vyper_contract_1.json")
 	if err != nil {
-		fmt.Println("Error while reading HoneyPotCheck.json", "err", err)
+		log.Println("Error while reading HoneyPotCheck.json", "err", err)
 		return FunctionOutputsInt{}, err
 	}
 	switch concernedPair.ChainName {
@@ -59,19 +58,19 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 
 	honeyPotCheckerABI, err := abi.JSON(strings.NewReader(string(honeyPotCheckerFile)))
 	if err != nil {
-		fmt.Println("Error while reading abi", "err", err)
+		log.Println("Error while reading abi", "err", err)
 		return FunctionOutputsInt{}, err
 	}
 
 	method := honeyPotCheckerABI.Methods["honeyCheck"]
 	input, err := honeyPotCheckerABI.Pack(method.Name, buyToken, targetToken, routerContractAddress)
 	if err != nil {
-		fmt.Println("Error while packing input", "err", err)
+		log.Println("Error while packing input", "err", err)
 		return FunctionOutputsInt{}, err
 	}
 
 	if err != nil {
-		fmt.Println("Error while packing input", "err", err)
+		log.Println("Error while packing input", "err", err)
 		return FunctionOutputsInt{}, err
 	}
 
@@ -84,14 +83,14 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 
 	result, err := client.CallContract(ctx, msg, nil)
 	if err != nil {
-		fmt.Println("Got an error calling ", err)
+		log.Println("Got an error calling ", err)
 		return FunctionOutputsInt{}, err
 	}
-	// fmt.Println("result", result)
+	// log.Println("result", result)
 	decoded, err := honeyPotCheckerABI.Unpack(method.Name, result)
 	if err != nil {
 
-		fmt.Println("Error while unpacking result", "err", err)
+		log.Println("Error while unpacking result", "err", err)
 	}
 
 	var params FunctionOutputsInt = decoded[0].(struct {
@@ -111,11 +110,11 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 	outputs.SellCost = params.SellCost
 	outputs.Amounts = params.Amounts
 
-	fmt.Println("buyGasCost", outputs.BuyCost, "units")
-	fmt.Println("sellGasCost", outputs.SellCost, "units")
-	fmt.Println("==========================")
-	time2 := time.Now()
-	fmt.Println("time", time2.Sub(time1))
+	// log.Println("buyGasCost", outputs.BuyCost, "units")
+	// log.Println("sellGasCost", outputs.SellCost, "units")
+	// log.Println("==========================")
+	// time2 := time.Now()
+	// log.Println("time", time2.Sub(time1))
 
 	return outputs, nil
 
@@ -125,7 +124,7 @@ func GetOnlyBuyTaxesAndSellTaxes(concernedPair listing.PairTokenAdvanced) (int64
 	amount := big.NewInt(10000000000000000)
 	outputs, err := SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
 	if err != nil {
-		fmt.Println("Error while getting taxes", "err", err)
+		log.Fatal("Error while getting taxes", "err", err)
 		return 0, 0
 	}
 
@@ -134,13 +133,13 @@ func GetOnlyBuyTaxesAndSellTaxes(concernedPair listing.PairTokenAdvanced) (int64
 	buyTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.BuyResult), new(big.Float).SetInt(outputs.Amounts[1]))
 	buyTaxDiv.Sub(one, buyTaxDiv)
 	buyTaxDiv.Mul(buyTaxDiv, big.NewFloat(100))
-	fmt.Println("buyTax ! ", buyTaxDiv, "%")
+	log.Println("buyTax ! ", buyTaxDiv, "%")
 
 	sellTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.SellResult), new(big.Float).SetInt(amount))
 	sellTaxDiv.Sub(one, sellTaxDiv)
 	sellTaxDiv.Mul(sellTaxDiv, big.NewFloat(100))
 	sellTaxDiv.Sub(sellTaxDiv, buyTaxDiv)
-	fmt.Println("sellTax ! ", sellTaxDiv, "%")
+	log.Println("sellTax ! ", sellTaxDiv, "%")
 
 	buyTax, _ := buyTaxDiv.Int64()
 	sellTax, _ := sellTaxDiv.Int64()

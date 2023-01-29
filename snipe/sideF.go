@@ -147,10 +147,15 @@ func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, dire
 		log.Fatal("error creating router: ", err.Error())
 	}
 
+	// log.Printf("Getting amount out for %s", value.String())
+	// log.Printf("Path: %s", path)
+
 	amounts, err := router.GetAmountsOut(nil, value, path)
 	if err != nil {
 		log.Fatal("error getting amounts out: ", err.Error())
 	}
+
+	// log.Printf("Expected amount out: %s", amounts[1].String())
 
 	return amounts[1]
 
@@ -181,7 +186,7 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 						log.Printf("error parsing transfer event ... continue")
 						continue
 					}
-					if eventTransfer.To == commonF.GetUserInfo().FromAddress {
+					if eventTransfer.To.String() == "0x0000000000000000000000000000000000000000" {
 						return eventTransfer.Value
 					}
 
@@ -300,7 +305,7 @@ func ChekLiquidityForInToken(pairSpotted listing.PairTokenAdvanced) bool {
 
 	//need at least 0.5 tokenIn to create a pair
 	one := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(pairSpotted.TokenIn.Decimals)), nil)
-	one = new(big.Int).Div(one, big.NewInt(2))
+	one = new(big.Int).Div(one, big.NewInt(4))
 	return balance.Cmp(one) != 1
 
 }
@@ -332,20 +337,20 @@ func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 
 	for ok := true; ok; ok = true {
 		if amounts.amountIn.floatAmount > 0 {
-			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountIn.bigAmount, "out")
-
-			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(amounts.amountIn.floatAmount)), big.NewFloat(1)), big.NewFloat(100))
+			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
+			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
+			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
 			fmt.Println("gain: ", gain_not_string)
 			gainPercentage := gain_not_string.String()
-			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ", gainPercentage, "%")
+			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
 
-			if gain_not_string.Cmp(big.NewFloat(100)) > 1 {
+			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				fmt.Println("gains are more than 100%, selling half")
 				SellTokenHalf(amounts, pairInfoToken)
 			}
 			time.Sleep(time.Second * 1)
 		} else {
-			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountIn.bigAmount, "out")
+			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
 			fmt.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ")
 			time.Sleep(time.Second * 1)
 		}

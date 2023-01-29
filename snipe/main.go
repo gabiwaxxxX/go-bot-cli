@@ -47,10 +47,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	}
 
 	// check if pair is HP and simulate taxes
-	buyTax, sellTax := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
-
-	fmt.Printf("Buy tax is %v \n", buyTax)
-	fmt.Printf("Sell tax is %v \n", sellTax)
+	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -66,7 +63,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
 
-	fmt.Printf("Elipse time before auth : %v \n", time.Now().Sub(t0))
+	log.Printf("Elipse time before auth : %v \n", time.Now().Sub(t0))
 	auth := CreateAuthWithNative(client, path, nativeCoin, chainID)
 
 	var amountIn *big.Int
@@ -78,8 +75,8 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	} else {
 		availableFunds := GetUserAvailableFundsForSpecificToken(client, concernedPair)
-		fmt.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
-		fmt.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
+		log.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
+		log.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
 		var tokenInValue float64
 		fmt.Scanln(&tokenInValue)
 		tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
@@ -108,13 +105,14 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
 	amounts.amountOut.bigAmount = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
 	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
-	fmt.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
+	log.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
 	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
 		ApproveSpenderToken(concernedPair)
 	}
+	TrackGains(amounts, concernedPair)
 
 }
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
@@ -170,8 +168,8 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 			amounts.amountIn.floatAmount += floatAmount
 		} else {
 			availableFunds := GetUserAvailableFundsForSpecificToken(client, concernedPair)
-			fmt.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
-			fmt.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
+			log.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
+			log.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
 			var tokenInValue float64
 			fmt.Scanln(&tokenInValue)
 			tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
@@ -203,7 +201,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
 		amounts.amountOut.floatAmount += floatAmount
 
-		fmt.Println("Do you want to buy more ? (y/n)")
+		log.Println("Do you want to buy more ? (y/n)")
 		var answer string
 		fmt.Scanln(&answer)
 		if answer == "n" {
@@ -211,7 +209,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		}
 
 	}
-	fmt.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
+	log.Printf("You used a total amount of %s : %.5f | You bought %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, concernedPair.TokenOut.Symbol, amounts.amountOut.floatAmount)
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
 	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
