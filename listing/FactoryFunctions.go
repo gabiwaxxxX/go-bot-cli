@@ -236,6 +236,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	poolCreated := make(chan *UniswapV3Factory.UniswapV3FactoryPoolCreated)
 	sub, err := filter.WatchPoolCreated(nil, poolCreated, nil, nil, nil)
 	if err != nil {
+		log.Print("wss@ ", wss)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
 	defer sub.Unsubscribe()
