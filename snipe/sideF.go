@@ -334,7 +334,7 @@ func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin st
 
 func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	log.Println("tracking gains")
-
+	// go readInput(amountIn, path)
 	for ok := true; ok; ok = true {
 		if amounts.amountIn.floatAmount > 0 {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
@@ -358,3 +358,35 @@ func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	}
 
 }
+
+// func readInput(amountInted float64, path []common.Address) {
+// 	reader := bufio.NewReader(os.Stdin)
+// 	for {
+// 		input, _, err := reader.ReadLine()
+// 		if err != nil {
+// 			fmt.Printf("could not process input %v\n", input)
+// 		}
+// 		var amountIn float64
+// 		if strings.Contains(string(input), "buy") {
+// 			amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
+// 			Buy(amountIn, []common.Address{path[1], path[0]})
+// 			TrackGains(amountIn+amountInted, path)
+// 		}
+// 		switch string(input) {
+// 		case "sell":
+// 			fmt.Println("selling your amount of tokens")
+// 			SellTokens(path)
+// 		case "s":
+// 			fmt.Println("selling your amount of tokens fast ")
+// 			SellTokensExpress(path)
+// 		case "S":
+// 			fmt.Println("selling your amount of tokens fast ")
+// 			SellTokensExpress(path)
+// 		case "half":
+// 			fmt.Println("half your amount of tokens")
+// 			SellHalfTokens(path)
+// 			TrackGains(0, path)
+
+// 		}
+// 	}
+// }
