@@ -67,7 +67,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 
 			tx, _, err := client.TransactionByHash(context.Background(), event.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", err)
+				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
 			}
 
 			message, err := tx.AsMessage(signer, nil)

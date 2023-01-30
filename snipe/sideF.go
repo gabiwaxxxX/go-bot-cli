@@ -1,10 +1,12 @@
 package snipe
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"log"
 	"math/big"
+	"os"
 	"time"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
@@ -334,14 +336,14 @@ func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin st
 
 func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	log.Println("tracking gains")
-	// go readInput(amountIn, path)
+	go readInput(amounts, pairInfoToken)
 	for ok := true; ok; ok = true {
 		if amounts.amountIn.floatAmount > 0 {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
 			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
-			gainPercentage := gain_not_string.String()
-			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
+			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
+			log.Printf("%.5f ========> %.5f ======  gains %.2f %%", amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
 
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				log.Println("gains are more than 100%, selling half")
@@ -352,41 +354,41 @@ func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
 
-			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat, " ======  gains ")
+			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat, " ======  gains ")
+			log.Printf("%.5f ========> %.5f ======  gains ", amounts.amountIn.floatAmount, expectedAmountOutFloat)
+
 			time.Sleep(time.Second * 1)
 		}
 	}
 
 }
+func readInput(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
+	reader := bufio.NewReader(os.Stdin)
+	for {
+		input, _, err := reader.ReadLine()
+		if err != nil {
+			fmt.Printf("could not process input %v\n", input)
+		}
+		// var amountIn float64
+		// if strings.Contains(string(input), "buy") {
+		// 	amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
+		// 	Buy(amountIn, []common.Address{path[1], path[0]})
+		// 	TrackGains(amountIn+amountInted, path)
+		// }
+		switch string(input) {
+		case "sell":
+			fmt.Println("selling your amount of tokens")
+			SellToken(amounts, pairInfoToken, 100)
+		// case "s":
+		// 	fmt.Println("selling your amount of tokens fast ")
+		// 	SellTokensExpress(path)
+		// case "S":
+		// 	fmt.Println("selling your amount of tokens fast ")
+		// 	SellTokensExpress(path)
+		case "half":
+			fmt.Println("half your amount of tokens")
+			SellToken(amounts, pairInfoToken, 50)
 
-// func readInput(amountInted float64, path []common.Address) {
-// 	reader := bufio.NewReader(os.Stdin)
-// 	for {
-// 		input, _, err := reader.ReadLine()
-// 		if err != nil {
-// 			fmt.Printf("could not process input %v\n", input)
-// 		}
-// 		var amountIn float64
-// 		if strings.Contains(string(input), "buy") {
-// 			amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
-// 			Buy(amountIn, []common.Address{path[1], path[0]})
-// 			TrackGains(amountIn+amountInted, path)
-// 		}
-// 		switch string(input) {
-// 		case "sell":
-// 			fmt.Println("selling your amount of tokens")
-// 			SellTokens(path)
-// 		case "s":
-// 			fmt.Println("selling your amount of tokens fast ")
-// 			SellTokensExpress(path)
-// 		case "S":
-// 			fmt.Println("selling your amount of tokens fast ")
-// 			SellTokensExpress(path)
-// 		case "half":
-// 			fmt.Println("half your amount of tokens")
-// 			SellHalfTokens(path)
-// 			TrackGains(0, path)
-
-// 		}
-// 	}
-// }
+		}
+	}
+}

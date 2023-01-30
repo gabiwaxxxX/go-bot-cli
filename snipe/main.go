@@ -275,7 +275,8 @@ func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percent
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
-
-	TrackGains(amounts, pairInfoToken)
+	if percentage != 100 {
+		TrackGains(amounts, pairInfoToken)
+	}
 
 }

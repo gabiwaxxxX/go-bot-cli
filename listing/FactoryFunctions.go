@@ -84,7 +84,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", err)
+				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+
 			}
 
 			message, err := tx.AsMessage(signer, nil)
@@ -224,7 +225,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		log.Fatalf("error creating client: _ Listing V3 %s", err.Error())
+		log.Fatalf("error creating client: %s _ Listing V3 %s", wss, err.Error())
 	}
 
 	defer client.Close()
@@ -258,7 +259,8 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", err)
+				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+
 			}
 			// log.Printf("TX Hash: %s\n", tx.Hash().Hex())
 			// log.Printf("Pending?: %v\n", isPending)
@@ -484,7 +486,8 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 			tx, _, err := client.TransactionByHash(context.Background(), mint.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", err)
+				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+
 			}
 			message, err := tx.AsMessage(signer, nil)
 			if err != nil {
