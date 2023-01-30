@@ -218,8 +218,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 }
 
-// sell half of my token for inputed token
-func SellTokenHalf(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
+func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percentage int64) {
 	t0 := time.Now()
 
 	// check if pair is HP and simulate taxes
@@ -242,34 +241,37 @@ func SellTokenHalf(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	auth := CreateAuth(client, chainID)
 
 	// half of my token
-	halfAmountIn := new(big.Int).Div(amounts.amountIn.bigAmount, big.NewInt(2))
+	amountIn := new(big.Int).Div(amounts.amountIn.bigAmount, big.NewInt(percentage))
+	// amountIn := amounts.amountIn.bigAmount
 
-	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, halfAmountIn)
+	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, amountIn)
 
-	halfFloatAmount := amounts.amountIn.floatAmount / 2
-	amounts.amountIn.floatAmount -= halfFloatAmount
+	//floatAmount should be the percentage of amounts.amountIn.floatAmount
+	floatAmount := amounts.amountIn.floatAmount * (float64(percentage) / 100)
 
-	amountOutMin := GetAmountOutMinDir(pairInfoToken, halfAmountIn, sellTax, "out")
+	amounts.amountIn.floatAmount -= floatAmount
+
+	amountOutMin := GetAmountOutMinDir(pairInfoToken, amountIn, sellTax, "out")
 	// amountOutMin := big.NewInt(0)
 	var tx *types.Transaction
 	if path[1].String() == nativeCoin {
-		tx, err = router.SwapExactTokensForETHSupportingFeeOnTransferTokens(auth, halfAmountIn, amountOutMin, path, to, deadline)
+		tx, err = router.SwapExactTokensForETHSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
 		if err != nil {
 			log.Fatal(err)
 		}
 	} else {
-		tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, halfAmountIn, amountOutMin, path, to, deadline)
+		tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
 		if err != nil {
 			log.Fatal(err)
 		}
 	}
 
 	// utils.AwaitToConfirmTx(tx)
-	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
+	log.Printf("Time to process before sending : %v", time.Since(t0))
 
 	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "out"))
-	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountIn.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
-	amounts.amountIn.floatAmount -= floatAmount
+	floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountIn.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
+	amounts.amountIn.floatAmount -= floatAmountIn
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))

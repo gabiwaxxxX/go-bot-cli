@@ -340,18 +340,18 @@ func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
 			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
-			log.Println("gain: ", gain_not_string)
 			gainPercentage := gain_not_string.String()
-			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
+			log.Printf("%5.f ========> %5.f ======  gains %s %%", amounts.amountIn.floatAmount, expectedAmountOutFloat, gainPercentage)
 
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				log.Println("gains are more than 100%, selling half")
-				SellTokenHalf(amounts, pairInfoToken)
+				SellToken(amounts, pairInfoToken, 50)
 			}
 			time.Sleep(time.Second * 1)
 		} else {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
-			log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOut.String(), " ======  gains ")
+			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
+			log.Printf("%5.f ========> %5.f ======  gains ", amounts.amountIn.floatAmount, expectedAmountOutFloat)
 			time.Sleep(time.Second * 1)
 		}
 	}
