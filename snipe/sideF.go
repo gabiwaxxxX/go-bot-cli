@@ -360,6 +360,48 @@ func TrackGains(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			time.Sleep(time.Second * 1)
 		}
 	}
+}
+
+type TrackingInfo struct {
+	Amounts       Amounts
+	PairInfoToken listing.PairTokenAdvanced
+}
+
+func TrackGainsWhitChan(TrackingInfoC chan TrackingInfo) {
+
+	for {
+		select {
+		case TrackingInfo := <-TrackingInfoC:
+			go readInput(TrackingInfo.Amounts, TrackingInfo.PairInfoToken)
+			for ok := true; ok; ok = true {
+				if TrackingInfo.Amounts.amountIn.floatAmount > 0 {
+					expectedAmountOut := CheckExpectedAmountOut(TrackingInfo.PairInfoToken, TrackingInfo.Amounts.amountOut.bigAmount, "out")
+					expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(TrackingInfo.PairInfoToken.TokenIn.Decimals)), nil)))
+					gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(TrackingInfo.Amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
+					// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
+					log.Printf("%.5f ========> %.5f ======  gains %.2f %%", TrackingInfo.Amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
+
+					if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
+						log.Println("gains are more than 100%, selling half")
+						SellToken(TrackingInfo.Amounts, TrackingInfo.PairInfoToken, 50)
+					}
+					time.Sleep(time.Second * 1)
+				} else {
+					expectedAmountOut := CheckExpectedAmountOut(TrackingInfo.PairInfoToken, TrackingInfo.Amounts.amountOut.bigAmount, "out")
+					expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(TrackingInfo.PairInfoToken.TokenIn.Decimals)), nil)))
+
+					// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat, " ======  gains ")
+					log.Printf("%.5f ========> %.5f ======  gains ", TrackingInfo.Amounts.amountIn.floatAmount, expectedAmountOutFloat)
+
+					time.Sleep(time.Second * 1)
+
+				}
+			}
+		default:
+			time.Sleep(time.Second * 1)
+
+		}
+	}
 
 }
 func readInput(amounts Amounts, pairInfoToken listing.PairTokenAdvanced) {

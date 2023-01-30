@@ -241,15 +241,15 @@ func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percent
 	auth := CreateAuth(client, chainID)
 
 	// half of my token
-	amountIn := new(big.Int).Div(amounts.amountIn.bigAmount, big.NewInt(percentage))
+	amountIn := new(big.Int).Mul(amounts.amountOut.bigAmount, new(big.Int).Div(big.NewInt(percentage), big.NewInt(100)))
 	// amountIn := amounts.amountIn.bigAmount
 
-	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, amountIn)
+	amounts.amountOut.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, amountIn)
 
 	//floatAmount should be the percentage of amounts.amountIn.floatAmount
-	floatAmount := amounts.amountIn.floatAmount * (float64(percentage) / 100)
+	floatAmount := amounts.amountOut.floatAmount * (float64(percentage) / 100)
 
-	amounts.amountIn.floatAmount -= floatAmount
+	amounts.amountOut.floatAmount -= floatAmount
 
 	amountOutMin := GetAmountOutMinDir(pairInfoToken, amountIn, sellTax, "out")
 	// amountOutMin := big.NewInt(0)
