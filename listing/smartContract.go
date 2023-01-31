@@ -70,27 +70,37 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 
 		body, err := io.ReadAll(resp.Body)
 		log.Println(string(body))
-		log.Fatalln("Cannot get response: ", err)
+		log.Println("Cannot get response: ", err)
+		return EtherscanResponse{}
+
 	}
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Fatalln("Cannot read body: ", err)
+		log.Println("Cannot read body: ", err)
+		return EtherscanResponse{}
+
 	}
 
 	var etherscan_response EtherscanResponse
 	err = json.Unmarshal(body, &etherscan_response)
 	if err != nil {
-		log.Fatal("Cannot unmarshal json: ", err)
+		log.Println("Cannot unmarshal json: ", err)
+		return EtherscanResponse{}
+
 	}
 
 	if etherscan_response.Message == "NOTOK" {
-		log.Fatal("Error: ", etherscan_response.Result[0].Abi)
+		log.Println("Error: ", etherscan_response.Result[0].Abi)
+		return EtherscanResponse{}
+
 	}
 	if etherscan_response.Result[0].Abi == "Contract source code not verified" {
 		color.Set(color.FgRed)
 		log.Println("Contract not verified")
 		color.Unset()
+		return EtherscanResponse{}
+
 	} else {
 		color.Set(color.FgGreen)
 		log.Println("Contract verified")
@@ -108,14 +118,14 @@ func GetExplorerInfoFromChain(chain string) (string, string, error) {
 	pathFile := "./commonData/listing/explorerApiKey.json"
 	file, err := os.Open(pathFile)
 	if err != nil {
-		log.Fatal("Cannot open file: ", pathFile, " ", err)
+		log.Println("Cannot open file: ", pathFile, " ", err)
 	}
 	defer file.Close()
 
 	var blockExplorerInfo BlockExplorerInfo
 	err = json.NewDecoder(file).Decode(&blockExplorerInfo)
 	if err != nil {
-		log.Fatal("Cannot decode json: ", err)
+		log.Println("Cannot decode json: ", err)
 	}
 
 	for _, v := range blockExplorerInfo {
