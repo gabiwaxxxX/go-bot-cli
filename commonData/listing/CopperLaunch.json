@@ -3,12 +3,14 @@
         "chainName": "ARBITRUM",
         "chainId": 42161,
         "balacerURL": "https://app.balancer.fi/#/arbitrum/trade",
-        "balancerPoolAddress": "0x22D15E202538e90d6fDaE5044A4D6a28453aA4C5"
+        "balancerPoolAddress": "0x22D15E202538e90d6fDaE5044A4D6a28453aA4C5",
+        "chart": "https://www.geckoterminal.com/arbitrum/pools/"
     },
     {
         "chainName": "ETH",
         "chainId": 1,
         "balacerURL": "https://app.balancer.fi/#/ethereum/trade",
-        "balancerPoolAddress": "0x9A74cBFf3f36FF1E433Ef88D0ec1cdCD1eb79AFa"
+        "balancerPoolAddress": "0x9A74cBFf3f36FF1E433Ef88D0ec1cdCD1eb79AFa",
+        "chart": "https://www.geckoterminal.com/ethereum/pools/"
     }
 ]

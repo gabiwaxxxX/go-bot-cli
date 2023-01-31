@@ -1,6 +1,7 @@
 package listing
 
 import (
+	"context"
 	"log"
 	"math/big"
 	"sync"
@@ -8,6 +9,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV3Pool"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/Vault"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
 )
 
@@ -262,4 +264,38 @@ func IsLiqAdded(pairToken PairTokenAdvanced) bool {
 		return false
 	}
 
+}
+
+func GetLPBPoolBalance(txHash string) *Vault.VaultPoolBalanceChanged {
+
+	rpcURL, err := GetWSConnection("ethereum")
+	if err != nil {
+		log.Fatal("error getting rpc url: ", err.Error())
+	}
+
+	_vaultFilter, err := Vault.NewVaultFilterer(common.HexToAddress("0x5f18C75AbDAe578b483E5F43f12a39cF75b973a9"), nil)
+	if err != nil {
+		log.Println("error creating filterer: ", err.Error())
+	}
+
+	client, err := commonF.GetClient(rpcURL)
+	if err != nil {
+		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
+	}
+	defer client.Close()
+	tx, err := client.TransactionReceipt(context.Background(), common.HexToHash(txHash))
+	if err != nil {
+		log.Fatalf("error getting tx: %s", err.Error())
+	}
+
+	for _, v := range tx.Logs {
+		if v.Topics[0] == common.HexToHash("0xe5ce249087ce04f05a957192435400fd97868dba0e6a4b4c049abf8af80dae78") {
+			vaultPoolBalanceChanged, err := _vaultFilter.ParsePoolBalanceChanged(*v)
+			if err != nil {
+				log.Println("error parsing pool balance changed: ", err.Error())
+			}
+			return vaultPoolBalanceChanged
+		}
+	}
+	return nil
 }

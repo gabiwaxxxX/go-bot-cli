@@ -94,12 +94,16 @@ func NewLBP(chainName, wss, contractAddressString string) {
 				newLPBSpotted.TokenOut = <-tokenOutChan
 			}
 
-			if newLPBSpotted.TokenOut.Address == event.Tokens[0].String() {
-				newLPBSpotted.TokenOutReserve = big.NewFloat(0).SetInt(event.Weights[0])
-				newLPBSpotted.TokenInReserve = big.NewFloat(0).SetInt(event.Weights[1])
+			// get pool balance
+
+			poolInitBalance := GetLPBPoolBalance(event.Raw.TxHash.String())
+
+			if newLPBSpotted.TokenOut.Address == poolInitBalance.Tokens[0].String() {
+				newLPBSpotted.TokenOutReserve = big.NewFloat(0).SetInt(poolInitBalance.Deltas[0])
+				newLPBSpotted.TokenInReserve = big.NewFloat(0).SetInt(poolInitBalance.Deltas[1])
 			} else {
-				newLPBSpotted.TokenOutReserve = big.NewFloat(0).SetInt(event.Weights[1])
-				newLPBSpotted.TokenInReserve = big.NewFloat(0).SetInt(event.Weights[0])
+				newLPBSpotted.TokenOutReserve = big.NewFloat(0).SetInt(poolInitBalance.Deltas[1])
+				newLPBSpotted.TokenInReserve = big.NewFloat(0).SetInt(poolInitBalance.Deltas[0])
 			}
 
 			if (newLPBSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 1) || (newLPBSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 1) {
@@ -129,13 +133,10 @@ func NewLBP(chainName, wss, contractAddressString string) {
 			log.Println("=================================NEW LPB SPOTTED===========" + chainName + "====================")
 			log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newLPBSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 			log.Println("Pool Address : ", newLPBSpotted.PairAddress)
-			log.Println("Pool Name : ", event.Name)
-			log.Println("Pool Symbol : ", event.Symbol)
 			log.Println("Token In :", newLPBSpotted.TokenIn.Name, "(", newLPBSpotted.TokenIn.Symbol, ")")
 			log.Println("Token Out :", newLPBSpotted.TokenOut.Name, "(", newLPBSpotted.TokenOut.Symbol, ")", "(", newLPBSpotted.TokenOut.Address, ")")
 			log.Println("Token In Reserve :", newLPBSpotted.TokenInReserve)
 			log.Println("Token Out Reserve :", newLPBSpotted.TokenOutReserve)
-			log.Println("Can be traded ? ", event.SwapEnabledOnStart)
 			log.Printf("Time to process: %v", t1.Sub(t0))
 
 		}

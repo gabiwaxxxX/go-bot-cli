@@ -60,7 +60,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenName, err = tokenERC20.Name(nil)
 		if err != nil {
-			log.Println("error getting token name: ", err, tokenAddress)
+			log.Println("error getting token name: ", err, rpcURL, tokenAddress)
 			tokenName = "unknown_name"
 		}
 	}()
@@ -69,7 +69,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenSymbol, err = tokenERC20.Symbol(nil)
 		if err != nil {
-			log.Println("error getting token symbol", err, tokenAddress)
+			log.Println("error getting token symbol", err, rpcURL, tokenAddress)
 			tokenSymbol = "unknown_symbol"
 		}
 	}()
@@ -78,7 +78,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		tokenDecimals, err = tokenERC20.Decimals(nil)
 		if err != nil {
-			log.Println("error getting token decimals", err, tokenAddress)
+			log.Println("error getting token decimals", err, rpcURL, tokenAddress)
 			tokenDecimals = 0
 		}
 
@@ -88,7 +88,7 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 		defer wg.Done()
 		totalSupplyInt, err = tokenERC20.TotalSupply(nil)
 		if err != nil {
-			log.Println("error getting token total supply", err, tokenAddress)
+			log.Println("error getting token total supply", err, rpcURL, tokenAddress)
 			totalSupplyInt = big.NewInt(0)
 		}
 

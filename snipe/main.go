@@ -48,6 +48,9 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	// check if pair is HP and simulate taxes
 	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
+	if buyTax < -1 {
+		buyTax = 15
+	}
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -112,7 +115,10 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
 		ApproveSpenderToken(concernedPair)
 	}
-	TrackGains(amounts, concernedPair)
+	// wg := sync.WaitGroup{}
+	// wg.Add(1)
+	TrackGains(&amounts, concernedPair)
+	// wg.Wait()
 
 }
 func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
@@ -139,6 +145,9 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 	// check if pair is HP and simulate taxes
 	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
+	if buyTax < -1 {
+		buyTax = 15
+	}
 
 	client, chainID := QuerryClient(concernedPair)
 	defer client.Close()
@@ -216,13 +225,18 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		ApproveSpenderToken(concernedPair)
 	}
 
+	go TrackGains(&amounts, concernedPair)
+
 }
 
-func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percentage int64) {
+func SellToken(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, percentage int64) {
 	t0 := time.Now()
 
 	// check if pair is HP and simulate taxes
 	_, sellTax := GetOnlyBuyTaxesAndSellTaxes(pairInfoToken)
+	if sellTax > 100 {
+		sellTax = 15
+	}
 
 	client, chainID := QuerryClient(pairInfoToken)
 	defer client.Close()
@@ -242,14 +256,10 @@ func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percent
 
 	// half of my token
 	amountIn := new(big.Int).Mul(amounts.amountOut.bigAmount, new(big.Int).Div(big.NewInt(percentage), big.NewInt(100)))
+
 	// amountIn := amounts.amountIn.bigAmount
 
-	amounts.amountOut.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, amountIn)
-
 	//floatAmount should be the percentage of amounts.amountIn.floatAmount
-	floatAmount := amounts.amountOut.floatAmount * (float64(percentage) / 100)
-
-	amounts.amountOut.floatAmount -= floatAmount
 
 	amountOutMin := GetAmountOutMinDir(pairInfoToken, amountIn, sellTax, "out")
 	// amountOutMin := big.NewInt(0)
@@ -269,14 +279,26 @@ func SellToken(amounts Amounts, pairInfoToken listing.PairTokenAdvanced, percent
 	// utils.AwaitToConfirmTx(tx)
 	log.Printf("Time to process before sending : %v", time.Since(t0))
 
-	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "out"))
-	floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountIn.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
+	// fmt.Println("BEFORE", amounts.amountIn.bigAmount, amounts.amountIn.floatAmount)
+
+	gotAmountOut := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "out")
+
+	// log.Println("you just received", gotAmountOut, "of", pairInfoToken.TokenIn.Symbol, "for", amountIn, "of", pairInfoToken.TokenOut.Symbol, "(", percentage, "% of your tokens)")
+
+	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, gotAmountOut)
+	floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(gotAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
 	amounts.amountIn.floatAmount -= floatAmountIn
+
+	amounts.amountOut.bigAmount = new(big.Int).Sub(amounts.amountOut.bigAmount, amountIn)
+	floatAmount := amounts.amountOut.floatAmount * (float64(percentage) / 100)
+	amounts.amountOut.floatAmount -= floatAmount
+
+	// fmt.Println("AFTER", amounts.amountIn.bigAmount, amounts.amountIn.floatAmount)
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
-	if percentage != 100 {
-		TrackGains(amounts, pairInfoToken)
-	}
+	// if percentage != 100 {
+	// 	TrackGains(amounts, pairInfoToken)
+	// }
 
 }
