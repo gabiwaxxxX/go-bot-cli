@@ -161,7 +161,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
 
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
-				log.Println("=======================" + chainName + "====" + dexName + "========================")
+				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s", newPairSpotted.TokenIn.Symbol)
@@ -175,7 +175,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				_, err = waitingForLiqCollection.InsertOne(context.TODO(), newPairSpotted)
 
 			} else {
-				log.Println("=======================" + chainName + "====" + dexName + "========================")
+				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s | %.5f (%.2f $)", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve, newPairSpotted.ValueReserveIn)
@@ -328,7 +328,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			newPairSpotted.From = message.From().Hex()
 
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
-			log.Println("=======================" + chainName + "==V3========" + dexName + "================")
+			log.Println("\n=======================" + chainName + "==V3========" + dexName + "================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
@@ -535,7 +535,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			}
 			t1 := time.Now()
 			links := GetSwapLinkChartAndInfo(pairToken)
-			log.Println("=======================" + pairToken.ChainName + "======" + dexName + "======================")
+			log.Println("\n=======================" + pairToken.ChainName + "======" + dexName + "======================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), pairToken.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair address:    %s", pairToken.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f (%.2f $)", pairToken.TokenIn.Symbol, pairToken.TokenInReserve, pairToken.ValueReserveIn)

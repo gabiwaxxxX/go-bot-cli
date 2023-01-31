@@ -47,12 +47,14 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 
 	api_key, URL, err := GetExplorerInfoFromChain(chain) //ftm
 	if err != nil {
-		log.Fatal("Cannot get explorer info: ", err)
+		log.Println("Can't get explorer API: ", err)
+		return EtherscanResponse{}
 	}
 	base, err := url.Parse(URL)
 
 	if err != nil {
-		log.Fatalln("Cannot parse URL: ", err)
+		log.Println("Cannot parse URL: ", err)
+		return EtherscanResponse{}
 	}
 
 	params := url.Values{}
