@@ -86,6 +86,7 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 	err = json.Unmarshal(body, &etherscan_response)
 	if err != nil {
 		log.Println("Cannot unmarshal json: ", err)
+
 		return EtherscanResponse{}
 
 	}

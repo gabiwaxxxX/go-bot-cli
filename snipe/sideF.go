@@ -54,6 +54,7 @@ func QuerryClient(pairToken listing.PairTokenAdvanced) (*ethclient.Client, *big.
 	if err != nil {
 		log.Printf("error creating client Swap: %s", err.Error())
 	}
+
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
 		log.Fatal("NetworkID ", err)
@@ -121,6 +122,7 @@ func CreateAuth(client *ethclient.Client, chainID *big.Int) *bind.TransactOpts {
 func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int64, direction string) *big.Int {
 	path := BuildPathDir(pair, direction)
 	client, _ := QuerryClient(pair)
+	defer client.Close()
 
 	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
 	if err != nil {
@@ -143,6 +145,7 @@ func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int6
 func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, direction string) *big.Int {
 	path := BuildPathDir(pair, direction)
 	client, _ := QuerryClient(pair)
+	defer client.Close()
 
 	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
 	if err != nil {
