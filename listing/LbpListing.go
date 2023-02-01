@@ -11,8 +11,11 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/fatih/color"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/CopperProxyV2"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 // polygon, arbitrum and mainnet
@@ -22,13 +25,28 @@ type LBP struct {
 	ChainID             int    `json:"chainId"`
 	BalacerURL          string `json:"balacerURL"`
 	BalancerPoolAddress string `json:"balancerPoolAddress"`
+	BalancerChart       string `json:"chart"`
 }
 
-func NewLBP(chainName, wss, contractAddressString string) {
+func NewLBP(wss string, lpbInfo LBP) {
 
-	contractAddress := common.HexToAddress(contractAddressString)
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
 
-	nativeCoinAddress := GetNativeTokenForChain(chainName)
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		log.Fatal("Error connecting to MongoDB", err)
+	}
+
+	contractAddress := common.HexToAddress(lpbInfo.BalancerPoolAddress)
+
+	nativeCoinAddress := GetNativeTokenForChain(lpbInfo.ChainName)
 
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
@@ -46,7 +64,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 	poolCreated := make(chan *CopperProxyV2.CopperProxyV2PoolCreated)
 	sub, err := filterInstance.WatchPoolCreated(nil, poolCreated, nil)
 	if err != nil {
-		log.Println(contractAddressString)
+		log.Println(lpbInfo.BalancerPoolAddress)
 		log.Fatalf("error subcribe to event: %s", err.Error())
 	}
 	defer sub.Unsubscribe()
@@ -57,11 +75,13 @@ func NewLBP(chainName, wss, contractAddressString string) {
 	}
 	signer := types.NewLondonSigner(chainID)
 
+	LpbCollection := clientM.Database("mydb").Collection("LPB")
+
 	for {
 		select {
 		case err := <-sub.Err():
 			log.Printf("error in subcription: %s", err.Error())
-			NewLBP(chainName, wss, contractAddressString)
+			NewLBP(wss, lpbInfo)
 		case event := <-poolCreated:
 			t0 := time.Now()
 
@@ -76,11 +96,11 @@ func NewLBP(chainName, wss, contractAddressString string) {
 			}
 
 			var newLPBSpotted PairTokenAdvanced
-			newLPBSpotted.ChainName = chainName
-			newLPBSpotted.FactoryAddress = contractAddressString
+			newLPBSpotted.ChainName = lpbInfo.ChainName
+			newLPBSpotted.FactoryAddress = lpbInfo.BalancerPoolAddress
 			newLPBSpotted.PairAddress = event.Pool.String()
 
-			tokenIn, tokenToScan := GetTokenToScan(chainName, event.Tokens[0].String(), event.Tokens[1].String())
+			tokenIn, tokenToScan := GetTokenToScan(lpbInfo.ChainName, event.Tokens[0].String(), event.Tokens[1].String())
 			newLPBSpotted.TokenIn = tokenIn
 
 			tokenOutChan := make(chan Token, 1)
@@ -90,7 +110,7 @@ func NewLBP(chainName, wss, contractAddressString string) {
 				continue
 
 			} else {
-				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
+				go ExtractTokenInfo(tokenToScan, lpbInfo.ChainName, tokenOutChan)
 				newLPBSpotted.TokenOut = <-tokenOutChan
 			}
 
@@ -120,24 +140,31 @@ func NewLBP(chainName, wss, contractAddressString string) {
 
 			var userBalanceFin *big.Float
 			var valueUserBalace *big.Float
-			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newLPBSpotted.TokenIn.Address, chainName, nativeCoinAddress)
+			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newLPBSpotted.TokenIn.Address, lpbInfo.ChainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newLPBSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newLPBSpotted.TokenIn.Decimals)), nil)
-				// 4 digit after the comma
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 				valueUserBalace = big.NewFloat(0).Mul(userBalanceFin, big.NewFloat(newLPBSpotted.PriceTokenIn))
 			}
 
 			t1 := time.Now()
 
-			log.Println("=================================NEW LPB SPOTTED===========" + chainName + "====================")
+			// in yellow
+			color.Set(color.BgHiYellow, color.Bold)
+
+			log.Println("=================================NEW LPB SPOTTED===========" + lpbInfo.ChainName + "====================")
 			log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newLPBSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 			log.Println("Pool Address : ", newLPBSpotted.PairAddress)
 			log.Println("Token In :", newLPBSpotted.TokenIn.Name, "(", newLPBSpotted.TokenIn.Symbol, ")")
 			log.Println("Token Out :", newLPBSpotted.TokenOut.Name, "(", newLPBSpotted.TokenOut.Symbol, ")", "(", newLPBSpotted.TokenOut.Address, ")")
 			log.Println("Token In Reserve :", newLPBSpotted.TokenInReserve)
 			log.Println("Token Out Reserve :", newLPBSpotted.TokenOutReserve)
+			log.Println("Chart :", lpbInfo.BalancerChart, newLPBSpotted.PairAddress)
+
 			log.Printf("Time to process: %v", t1.Sub(t0))
+			color.Unset()
+
+			_, err = LpbCollection.InsertOne(context.TODO(), newLPBSpotted)
 
 		}
 	}

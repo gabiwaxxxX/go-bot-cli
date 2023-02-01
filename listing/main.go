@@ -37,7 +37,7 @@ func ActiveListing() {
 		if err != nil {
 			log.Fatal("Error get rpc url: ", err)
 		}
-		go NewLBP(lpb.ChainName, rpcURL, lpb.BalancerPoolAddress)
+		go NewLBP(rpcURL, lpb)
 
 	}
 
