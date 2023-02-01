@@ -221,6 +221,7 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 		log.Println("Transaction has been rejected")
 		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		log.Printf("Transaction logs: %v\n", receipt.Logs)
+
 		return big.NewInt(0)
 	}
 	return big.NewInt(0)
@@ -355,6 +356,14 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				log.Println("gains are more than 100%, selling half")
 				SellToken(amounts, pairInfoToken, 50)
+			}
+			if gain_not_string.Cmp(big.NewFloat(-98)) == -1 {
+				isRugged := ChekLiquidityForInToken(pairInfoToken)
+				if isRugged {
+					log.Printf("Got rugged sorry sir ...")
+					break
+				}
+
 			}
 			time.Sleep(time.Second * 1)
 		}

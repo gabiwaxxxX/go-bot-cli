@@ -164,7 +164,7 @@ func NewLBP(wss string, lpbInfo LBP) {
 			log.Printf("Time to process: %v", t1.Sub(t0))
 			color.Unset()
 
-			_, err = LpbCollection.InsertOne(context.TODO(), newLPBSpotted)
+			LpbCollection.InsertOne(context.TODO(), newLPBSpotted)
 
 		}
 	}

@@ -172,7 +172,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				log.Println("Waiting for liquidity to be added")
 				color.Unset()
 				pairTokens <- newPairSpotted
-				_, err = waitingForLiqCollection.InsertOne(context.TODO(), newPairSpotted)
+				waitingForLiqCollection.InsertOne(context.TODO(), newPairSpotted)
 
 			} else {
 				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
@@ -192,7 +192,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 			}
-			_, err = pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
+			pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
 
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 		}
@@ -338,7 +338,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("Chart :          %s", links.Chart)
 			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 
-			_, err = pairCreatedCollectionV3.InsertOne(context.TODO(), newPairSpotted)
+			pairCreatedCollectionV3.InsertOne(context.TODO(), newPairSpotted)
 
 			if tx.To() != nil {
 				liquidity := tx.To().String()

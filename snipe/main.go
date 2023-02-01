@@ -285,13 +285,16 @@ func SellToken(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, percen
 
 	// log.Println("you just received", gotAmountOut, "of", pairInfoToken.TokenIn.Symbol, "for", amountIn, "of", pairInfoToken.TokenOut.Symbol, "(", percentage, "% of your tokens)")
 
-	amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, gotAmountOut)
-	floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(gotAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
-	amounts.amountIn.floatAmount -= floatAmountIn
-
-	amounts.amountOut.bigAmount = new(big.Int).Sub(amounts.amountOut.bigAmount, amountIn)
-	floatAmount := amounts.amountOut.floatAmount * (float64(percentage) / 100)
-	amounts.amountOut.floatAmount -= floatAmount
+	if gotAmountOut.Cmp(big.NewInt(0)) != 0 {
+		amounts.amountIn.bigAmount = new(big.Int).Sub(amounts.amountIn.bigAmount, gotAmountOut)
+		floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(gotAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
+		amounts.amountIn.floatAmount -= floatAmountIn
+		amounts.amountOut.bigAmount = new(big.Int).Sub(amounts.amountOut.bigAmount, amountIn)
+		floatAmount := amounts.amountOut.floatAmount * (float64(percentage) / 100)
+		amounts.amountOut.floatAmount -= floatAmount
+	} else {
+		log.Fatal("You got an error selling")
+	}
 
 	// fmt.Println("AFTER", amounts.amountIn.bigAmount, amounts.amountIn.floatAmount)
 
