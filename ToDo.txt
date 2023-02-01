@@ -23,7 +23,7 @@ https://api.etherscan.io/api?action=getsourcecode&address=0x82Ffe222C34755a4968e
 
 
 Address
-0x81644ed3217a996008b4603f9ba7af5a0fbb54c0
+0x81644ed3217a996008b4603f9ba7af5a0fbb54c0<
 Name
 Mint (index_topic_1 address sender, uint256 amount0, uint256 amount1)View Source
 
@@ -67,3 +67,7 @@ do not work
 Error on hp buy and sell tax => USDC : 0x7eBFd3423D18f57ECe3c381A32F36f125DbBdE64
 
 ERR max amount !!!!!!!!!!!!!
+
+scam if wallet touch the LP address 
+
+Pandasale suite => claime and dump 
