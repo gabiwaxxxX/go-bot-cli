@@ -171,12 +171,28 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 	bind.WaitMined(context.Background(), client, tx)
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
 	if err != nil {
-		log.Fatal("not founded", err)
-	}
+		log.Println("not founded ", err)
+		transaction, p, err := client.TransactionByHash(context.Background(), tx.Hash())
+		if err != nil {
+			log.Println("not founded ", err)
+		}
+		if p {
+			AwaitToConfirmTxAndAmounts(transaction, client, pairInfo, direction)
+		} else {
+			receipt2, err := client.TransactionReceipt(context.Background(), transaction.Hash())
+			if err != nil {
+				log.Println("not founded ", err)
+			}
+			return GetAmountsFromReceipt(client, receipt2, pairInfo, direction)
 
+		}
+	}
+	return GetAmountsFromReceipt(client, receipt, pairInfo, direction)
+
+}
+
+func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pairInfo listing.PairTokenAdvanced, direction string) *big.Int {
 	if receipt.Status == 1 {
-		log.Printf("Transaction has been mined")
-		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		for _, logD := range receipt.Logs {
 			if direction == "out" {
 				nativeCoin := listing.GetNativeTokenForChain(pairInfo.ChainName)
@@ -216,7 +232,6 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 			}
 
 		}
-
 	} else {
 		log.Println("Transaction has been rejected")
 		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
@@ -230,9 +245,16 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 
 	bind.WaitMined(context.Background(), client, tx)
+	log.Printf("Transaction has been mined", tx.Hash())
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
+	// var txT
 	if err != nil {
-		log.Fatal("not founded", err)
+		log.Printf("not founded", err)
+		receipt = nil
+		// txT,_, err = client.TransactionByHash(context.Background(), tx.Hash())
+		// if err != nil {
+		// 	log.Fatal("not founded", err)
+		// }
 	}
 
 	if receipt.Status == 1 {
