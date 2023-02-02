@@ -159,7 +159,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			t1 := time.Now()
 
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
-			ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
+			// ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
