@@ -2,6 +2,7 @@ package listing
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"math/big"
 	"sync"
@@ -159,14 +160,14 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			t1 := time.Now()
 
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
-			// ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s", newPairSpotted.TokenIn.Symbol)
-				log.Printf("TokenOut:        %s | %s ", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol)
+				log.Printf("TokenOut:        %s | %s | %v holders", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, ScrapNbrOfHolders(chainName, newPairSpotted.TokenOut.Address))
+
 				log.Printf("TokenOut Info :  %s", links.TokenInfo)
 				QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 				color.Set(color.FgRed, color.Bold)
@@ -180,7 +181,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 				log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 				log.Printf("TokenIn:         %s | %.5f (%.2f $)", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve, newPairSpotted.ValueReserveIn)
-				log.Printf("TokenOut:        %s | %s | %.5f", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+				log.Printf("TokenOut:        %s | %s | %.5f | %v holders", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve, ScrapNbrOfHolders(chainName, newPairSpotted.TokenOut.Address))
 				log.Printf("TokenOut Info :  %s", links.TokenInfo)
 				log.Printf("Swap :           %s", links.SwapLink)
 				log.Printf("Chart :          %s", links.Chart)
@@ -195,6 +196,20 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			}
 			pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
 
+			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
+			fmt.Println()
+			for key, _ := range txsUniqueMethod {
+				if key == "Remove Liquidity..." {
+					//print in red
+					color.Set(color.FgRed, color.Bold)
+					fmt.Print("| ", key)
+					color.Unset()
+				} else {
+					fmt.Print("| ", key)
+				}
+			}
+			fmt.Println()
+			fmt.Println()
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 		}
 	}
@@ -333,11 +348,26 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
-			log.Printf("TokenOut:        %s | %s | %.5f", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve)
+			log.Printf("TokenOut:        %s | %s | %.5f | %v holders", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve, ScrapNbrOfHolders(chainName, newPairSpotted.TokenOut.Address))
+
 			log.Printf("TokenOut Info :  %s", links.TokenInfo)
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
+			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
+			fmt.Println()
+			for key, _ := range txsUniqueMethod {
+				if key == "Remove Liquidity..." {
+					//print in red
+					color.Set(color.FgRed, color.Bold)
+					fmt.Print("| ", key)
+					color.Unset()
+				} else {
+					fmt.Print("| ", key)
+				}
+			}
+			fmt.Println()
+			fmt.Println()
 
 			pairCreatedCollectionV3.InsertOne(context.TODO(), newPairSpotted)
 
@@ -535,16 +565,31 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
 			}
 			t1 := time.Now()
+
 			links := GetSwapLinkChartAndInfo(pairToken)
 			log.Println("\n=======================" + pairToken.ChainName + "======" + dexName + "======================")
 			log.Printf("From:            %v | %s => %.5f |", message.From().Hex(), pairToken.TokenIn.Symbol, userBalanceFin)
 			log.Printf("Pair address:    %s", pairToken.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f (%.2f $)", pairToken.TokenIn.Symbol, pairToken.TokenInReserve, pairToken.ValueReserveIn)
-			log.Printf("TokenOut:        %s | %s | %.5f", pairToken.TokenOut.Name, pairToken.TokenOut.Symbol, pairToken.TokenOutReserve)
+			log.Printf("TokenOut:        %s | %s | %.5f | %v holders", pairToken.TokenOut.Name, pairToken.TokenOut.Symbol, pairToken.TokenOutReserve, ScrapNbrOfHolders(pairToken.ChainName, pairToken.TokenOut.Address))
 			log.Printf("TokenOut Info :  %s", links.TokenInfo)
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
+			txsUniqueMethod := ScrapEtherscanOwnerWallet(pairToken.ChainName, message.From().Hex())
+			fmt.Println()
+			for key, _ := range txsUniqueMethod {
+				if key == "Remove Liquidity..." {
+					//print in red
+					color.Set(color.FgRed, color.Bold)
+					fmt.Print("| ", key)
+					color.Unset()
+				} else {
+					fmt.Print("| ", key)
+				}
+			}
+			fmt.Println()
+			fmt.Println()
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 		}
 		break
