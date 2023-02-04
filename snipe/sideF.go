@@ -128,10 +128,10 @@ func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int6
 	if err != nil {
 		log.Fatal("error creating router: ", err.Error())
 	}
-
+	// log.Printf("Getting amount out for 1 %s", value.String())
 	amounts, err := router.GetAmountsOut(nil, value, path)
 	if err != nil {
-		log.Fatal("error getting amounts out: ", err.Error())
+		log.Fatal("error getting amounts out 1: ", err.Error())
 	}
 
 	// reduce tax + 5% from amountOutMin
@@ -152,12 +152,12 @@ func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, dire
 		log.Fatal("error creating router: ", err.Error())
 	}
 
-	// log.Printf("Getting amount out for %s", value.String())
+	// log.Printf("Getting amount out for 2%s", value.String())
 	// log.Printf("Path: %s", path)
 
 	amounts, err := router.GetAmountsOut(nil, value, path)
 	if err != nil {
-		log.Fatal("error getting amounts out: ", err.Error())
+		log.Fatal("error getting amounts out 2: ", err.Error())
 	}
 
 	// log.Printf("Expected amount out: %s", amounts[1].String())
@@ -375,6 +375,10 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
 			log.Printf("%.5f ========> %.5f ======  gains %.2f %%\n", amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
 
+			// if gain_not_string.Cmp(big.NewFloat(10)) == 1 {
+			// 	log.Println("gains are more than 10 %, selling half ... testing ")
+			// 	SellToken(amounts, pairInfoToken, 50)
+			// }
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				log.Println("gains are more than 100%, selling half")
 				SellToken(amounts, pairInfoToken, 50)

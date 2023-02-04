@@ -199,7 +199,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 			fmt.Println()
 			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
 					//print in red
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)
@@ -357,7 +357,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 			fmt.Println()
 			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
 					//print in red
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)
@@ -579,7 +579,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(pairToken.ChainName, message.From().Hex())
 			fmt.Println()
 			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
 					//print in red
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)

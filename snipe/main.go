@@ -254,8 +254,15 @@ func SellToken(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, percen
 
 	auth := CreateAuth(client, chainID)
 
+	// fmt.Println("SELLING : ", amounts.amountOut.bigAmount)
+
 	// half of my token
-	amountIn := new(big.Int).Mul(amounts.amountOut.bigAmount, new(big.Int).Div(big.NewInt(percentage), big.NewInt(100)))
+
+	bigFloatPercentatge := new(big.Float).Quo(new(big.Float).SetInt(big.NewInt(percentage)), new(big.Float).SetInt(big.NewInt(100)))
+	amountInFloat := new(big.Float).Mul(new(big.Float).SetInt(amounts.amountOut.bigAmount), bigFloatPercentatge)
+	amountIn, _ := amountInFloat.Int(nil)
+
+	// not working return 0
 
 	// amountIn := amounts.amountIn.bigAmount
 
