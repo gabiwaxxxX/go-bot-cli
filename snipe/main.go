@@ -47,7 +47,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	}
 
 	// check if pair is HP and simulate taxes
-	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
+	buyTax, sellTax := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
 	if buyTax < -1 {
 		buyTax = 15
 	}
@@ -117,7 +117,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	}
 	// wg := sync.WaitGroup{}
 	// wg.Add(1)
-	TrackGains(&amounts, concernedPair)
+	TrackGains(&amounts, concernedPair, sellTax)
 	// wg.Wait()
 
 }
@@ -144,7 +144,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 	}
 
 	// check if pair is HP and simulate taxes
-	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
+	buyTax, sellTax := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
 	if buyTax < -1 {
 		buyTax = 15
 	}
@@ -225,7 +225,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 		ApproveSpenderToken(concernedPair)
 	}
 
-	go TrackGains(&amounts, concernedPair)
+	go TrackGains(&amounts, concernedPair, sellTax)
 
 }
 
@@ -311,4 +311,80 @@ func SellToken(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, percen
 	// 	TrackGains(amounts, pairInfoToken)
 	// }
 
+}
+
+func Buy(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, amountIn float64) {
+	// t0 := time.Now()
+
+	// check if pair is HP and simulate taxes
+	buyTax, _ := GetOnlyBuyTaxesAndSellTaxes(pairInfoToken)
+	if buyTax > 100 {
+		buyTax = 15
+	}
+
+	client, chainID := QuerryClient(pairInfoToken)
+	defer client.Close()
+
+	path := BuildPathDir(pairInfoToken, "in")
+	to := commonF.GetUserInfo().FromAddress
+	deadline := big.NewInt(time.Now().Add(5 * time.Minute).Unix())
+
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pairInfoToken.RouterAddress), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	nativeCoin := listing.GetNativeTokenForChain(pairInfoToken.ChainName)
+
+	auth := CreateAuth(client, chainID)
+
+	// fmt.Println("BUYING : ", amounts.amountIn.bigAmount)
+
+	// half of my token
+
+	amountInFloat := new(big.Float).Mul(new(big.Float).SetFloat64(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
+	amountInBig, _ := amountInFloat.Int(nil)
+
+	// not working return 0
+
+	// amountIn := amounts.amountIn.bigAmount
+
+	//floatAmount should be the percentage of amounts.amountIn.floatAmount
+
+	amountOutMin := GetAmountOutMinDir(pairInfoToken, amountInBig, buyTax, "in")
+	// amountOutMin := big.NewInt(0)
+	var tx *types.Transaction
+	if path[0].String() == nativeCoin {
+		auth.Value = amountInBig
+		tx, err = router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+	} else {
+		tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountInBig, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+
+	// utils.AwaitToConfirmTx(tx)
+
+	gotAmountOut := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "in")
+
+	// log.Println("you just received", gotAmountOut, "of", pairInfoToken.TokenIn.Symbol, "for", amountIn, "of", pairInfoToken.TokenOut.Symbol, "(", percentage, "% of your tokens)")
+
+	if gotAmountOut.Cmp(big.NewInt(0)) != 0 {
+		amounts.amountIn.bigAmount = new(big.Int).Add(amounts.amountIn.bigAmount, amountInBig)
+		floatAmountIn, _ := new(big.Float).Quo(new(big.Float).SetInt(amountInBig), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil))).Float64()
+		amounts.amountIn.floatAmount += floatAmountIn
+		amounts.amountOut.bigAmount = new(big.Int).Add(amounts.amountOut.bigAmount, gotAmountOut)
+		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenOut.Decimals)), nil))).Float64()
+
+		amounts.amountOut.floatAmount += floatAmount
+	} else {
+		log.Fatal("You got an error buying")
+	}
+
+	// t1 := time.Now()
+	// log.Printf("Time to process: %v", t1.Sub(t0))
 }

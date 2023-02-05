@@ -7,6 +7,8 @@ import (
 	"log"
 	"math/big"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
@@ -360,9 +362,11 @@ func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin st
 	return floatAmount
 }
 
-func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
+func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, sellTax int64) {
 	log.Println("tracking gains")
 	go readInput(amounts, pairInfoToken)
+	bigFloatPercentatge := new(big.Float).Quo(new(big.Float).SetInt(big.NewInt(sellTax)), new(big.Float).SetInt(big.NewInt(100)))
+
 	for ok := true; ok; ok = true {
 		if amounts.amountOut.bigAmount.Cmp(big.NewInt(0)) == 0 {
 			log.Println("amount out is 0")
@@ -370,7 +374,13 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 		}
 		if amounts.amountIn.floatAmount > 0 {
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
+			// expectedAmountOut - sellTax %
+			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(sellTax)), big.NewInt(100)))
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
+			// expectedAmountOutFloat - sellTax %
+			fmt.Println("expectedAmountOutFloat", expectedAmountOutFloat)
+			expectedAmountOutFloat = new(big.Float).Sub(expectedAmountOutFloat, new(big.Float).Mul(expectedAmountOutFloat, bigFloatPercentatge))
+			fmt.Println("expectedAmountOutFloat - sellTax %", expectedAmountOutFloat)
 			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
 			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
 			log.Printf("%.5f ========> %.5f ======  gains %.2f %%\n", amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
@@ -397,7 +407,9 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 			realisedGains := -amounts.amountIn.floatAmount
 
 			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
+			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(sellTax)), big.NewInt(100)))
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
+			expectedAmountOutFloat = new(big.Float).Sub(expectedAmountOutFloat, new(big.Float).Mul(expectedAmountOutFloat, bigFloatPercentatge))
 
 			log.Printf("Realised gains : %.5f of %v \n", realisedGains, pairInfoToken.TokenIn.Symbol)
 			log.Printf("Unrealised gains : %.5f ======  gains\n", expectedAmountOutFloat)
@@ -413,12 +425,11 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 		if err != nil {
 			fmt.Printf("could not process input %v\n", input)
 		}
-		// var amountIn float64
-		// if strings.Contains(string(input), "buy") {
-		// 	amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
-		// 	Buy(amountIn, []common.Address{path[1], path[0]})
-		// 	TrackGains(amountIn+amountInted, path)
-		// }
+		var amountIn float64
+		if strings.Contains(string(input), "buy") {
+			amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
+			Buy(amounts, pairInfoToken, amountIn)
+		}
 		switch string(input) {
 		case "sell":
 			fmt.Println("selling your amount of tokens")
@@ -436,3 +447,29 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 		}
 	}
 }
+
+// func FindingOptimalIn(amounts Amounts, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
+// 	// auth, amountIn, amountOutMin, path, to, deadline
+// 	client, _ := QuerryClient(concernedPair)
+// 	defer client.Close()
+
+// 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+
+// 	routerCaller, err := UniswapV2Router.NewUniswapV2RouterCaller(common.HexToAddress(concernedPair.RouterAddress), client)
+// 	if err != nil {
+// 		log.Fatal(err)
+// 	}
+
+// 	amountOutMin := GetAmountOutMinDir(concernedPair, amounts.amountIn.bigAmount, buyTax, "in")
+// 	// amountOutMin := big.NewInt(0)
+// 	if path[0].String() == nativeCoin {
+// 		err := routerCaller.contract.Call(nil, &out, "swapExactETHForTokensSupportingFeeOnTransferTokens", auth, amountOutMin, path, to, deadline)
+
+// 		if err != nil {
+// 			return *new(*big.Int), err
+// 		}
+// 	} else {
+
+// 	}
+
+// }
