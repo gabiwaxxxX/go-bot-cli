@@ -88,6 +88,9 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
 
 	}
+	opt := FindingOptimalIn(amountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
+	log.Printf("optimal amountIn : %v \n", opt)
+
 	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
 	// amountOutMin := big.NewInt(0)
 	var tx *types.Transaction

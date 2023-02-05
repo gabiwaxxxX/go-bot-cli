@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ethereum/go-ethereum"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -378,9 +380,9 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, sellT
 			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(sellTax)), big.NewInt(100)))
 			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
 			// expectedAmountOutFloat - sellTax %
-			fmt.Println("expectedAmountOutFloat", expectedAmountOutFloat)
+			// fmt.Println("expectedAmountOutFloat", expectedAmountOutFloat)
 			expectedAmountOutFloat = new(big.Float).Sub(expectedAmountOutFloat, new(big.Float).Mul(expectedAmountOutFloat, bigFloatPercentatge))
-			fmt.Println("expectedAmountOutFloat - sellTax %", expectedAmountOutFloat)
+			// fmt.Println("expectedAmountOutFloat - sellTax %", expectedAmountOutFloat)
 			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
 			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
 			log.Printf("%.5f ========> %.5f ======  gains %.2f %%\n", amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
@@ -448,28 +450,103 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	}
 }
 
-// func FindingOptimalIn(amounts Amounts, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
-// 	// auth, amountIn, amountOutMin, path, to, deadline
-// 	client, _ := QuerryClient(concernedPair)
-// 	defer client.Close()
+func FindingOptimalIn(previousAmountIn, amountIn *big.Int, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
+	// auth, amountIn, amountOutMin, path, to, deadline
 
-// 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+	if previousAmountIn.Cmp(amountIn) == 1 {
+		// check if amountIn is more than previousAmountIn - 10%
+		prevAmountIn := new(big.Int).Sub(previousAmountIn, new(big.Int).Div(new(big.Int).Mul(previousAmountIn, big.NewInt(10)), big.NewInt(100)))
+		if amountIn.Cmp(prevAmountIn) == 1 {
+			return amountIn
+		}
+	}
 
-// 	routerCaller, err := UniswapV2Router.NewUniswapV2RouterCaller(common.HexToAddress(concernedPair.RouterAddress), client)
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
+	ctx := context.Background()
+	client, _ := QuerryClient(concernedPair)
+	defer client.Close()
 
-// 	amountOutMin := GetAmountOutMinDir(concernedPair, amounts.amountIn.bigAmount, buyTax, "in")
-// 	// amountOutMin := big.NewInt(0)
-// 	if path[0].String() == nativeCoin {
-// 		err := routerCaller.contract.Call(nil, &out, "swapExactETHForTokensSupportingFeeOnTransferTokens", auth, amountOutMin, path, to, deadline)
+	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
 
-// 		if err != nil {
-// 			return *new(*big.Int), err
-// 		}
-// 	} else {
+	abiRouter, err := abi.JSON(strings.NewReader(UniswapV2Router.UniswapV2RouterABI))
+	if err != nil {
+		log.Printf("could not parse abi %v", err)
 
-// 	}
+	}
 
-// }
+	// to := common.HexToAddress(concernedPair.RouterAddress)
+
+	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
+	// amountOutMin := big.NewInt(0)
+	if path[0].String() == nativeCoin {
+		value := amountIn
+		method, err := abiRouter.MethodById(common.Hex2Bytes("0xb6f9de95"))
+		if err != nil {
+			log.Printf("could not parse method %v", err)
+		}
+		data, err := method.Inputs.Pack(amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Printf("could not pack data %v", err)
+		}
+
+		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+			From:  auth.From,
+			To:    &to,
+			Value: value,
+			Data:  data,
+		})
+		if err != nil {
+			log.Printf("could not estimate gas %v", err)
+			if previousAmountIn.Cmp(amountIn) == 0 {
+				amountIn = new(big.Int).Div(amountIn, big.NewInt(2))
+				FindingOptimalIn(previousAmountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
+			} else {
+				newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
+				FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+			}
+
+		}
+		log.Printf("estimated gas %v", estimatedGas)
+		if previousAmountIn.Cmp(amountIn) == 0 {
+			return amountIn
+		} else {
+			// amountIn = mean(amountIn, previousAmountIn)
+			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
+			return FindingOptimalIn(previousAmountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+		}
+	} else {
+		method, err := abiRouter.MethodById(common.Hex2Bytes("0x5c11d795"))
+		if err != nil {
+			log.Printf("could not parse method %v", err)
+		}
+		data, err := method.Inputs.Pack(amountIn, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Printf("could not pack data %v", err)
+		}
+
+		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+			From: auth.From,
+			To:   &to,
+			Data: data,
+		})
+		if err != nil {
+			log.Printf("could not estimate gas %v", err)
+			if previousAmountIn.Cmp(amountIn) == 0 {
+				amountIn = new(big.Int).Div(amountIn, big.NewInt(2))
+				FindingOptimalIn(previousAmountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
+			} else {
+				newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
+				FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+			}
+		}
+		log.Printf("estimated gas %v", estimatedGas)
+		if previousAmountIn.Cmp(amountIn) == 0 {
+			return amountIn
+		} else {
+			// amountIn = mean(amountIn, previousAmountIn)
+			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
+			return FindingOptimalIn(previousAmountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+		}
+
+	}
+
+}
