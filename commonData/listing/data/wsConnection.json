@@ -8,6 +8,7 @@
     {
         "chainName": "ETH",
         "rpcUrls": [
+            "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob",
             "wss://mainnet.infura.io/ws/v3/79a1ea72b2224925998fa4982751f236",
             "wss://api.zmok.io/mainnet/lm3mvejuxurds53q"
         ]

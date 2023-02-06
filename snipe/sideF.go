@@ -450,103 +450,215 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 	}
 }
 
-func FindingOptimalIn(previousAmountIn, amountIn *big.Int, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
-	// auth, amountIn, amountOutMin, path, to, deadline
+// func FindingOptimalIn(previousAmountIn, amountIn *big.Int, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
+// 	// auth, amountIn, amountOutMin, path, to, deadline
 
-	if previousAmountIn.Cmp(amountIn) == 1 {
-		// check if amountIn is more than previousAmountIn - 10%
-		prevAmountIn := new(big.Int).Sub(previousAmountIn, new(big.Int).Div(new(big.Int).Mul(previousAmountIn, big.NewInt(10)), big.NewInt(100)))
-		if amountIn.Cmp(prevAmountIn) == 1 {
-			return amountIn
-		}
-	}
+// 	if previousAmountIn.Cmp(amountIn) == 1 {
+// 		// check if amountIn is more than previousAmountIn - 10%
+// 		prevAmountIn := new(big.Int).Sub(previousAmountIn, new(big.Int).Div(new(big.Int).Mul(previousAmountIn, big.NewInt(10)), big.NewInt(100)))
+// 		if amountIn.Cmp(prevAmountIn) == 1 {
+// 			return amountIn
+// 		}
+// 	}
 
+// 	ctx := context.Background()
+// 	client, _ := QuerryClient(concernedPair)
+// 	defer client.Close()
+
+// 	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+
+// 	abiRouter, err := abi.JSON(strings.NewReader(UniswapV2Router.UniswapV2RouterABI))
+// 	if err != nil {
+// 		log.Printf("could not parse abi %v", err)
+
+// 	}
+
+// 	// to := common.HexToAddress(concernedPair.RouterAddress)
+
+// 	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
+// 	// amountOutMin := big.NewInt(0)
+// 	if path[0].String() == nativeCoin {
+// 		value := amountIn
+// 		method, err := abiRouter.MethodById(common.Hex2Bytes("b6f9de95"))
+// 		if err != nil {
+// 			log.Printf("could not parse method %v", err)
+// 		}
+// 		data, err := method.Inputs.Pack(amountOutMin, path, to, deadline)
+// 		if err != nil {
+// 			log.Printf("could not pack data %v", err)
+// 		}
+
+// 		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+// 			From:  auth.From,
+// 			To:    &to,
+// 			Value: value,
+// 			Data:  data,
+// 		})
+// 		if err != nil {
+// 			log.Printf("could not estimate gas %v", err)
+// 			newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
+// 			FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+
+// 		}
+// 		log.Printf("estimated gas %v", estimatedGas)
+// 		if previousAmountIn.Cmp(amountIn) == 0 {
+// 			return amountIn
+// 		} else {
+// 			// amountIn = mean(amountIn, previousAmountIn)
+// 			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
+// 			// previousAmountIn = amountIn
+// 			return FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+// 		}
+// 	} else {
+// 		method, err := abiRouter.MethodById(common.Hex2Bytes("5c11d795"))
+// 		if err != nil {
+// 			log.Printf("could not parse method %v", err)
+// 		}
+// 		data, err := method.Inputs.Pack(amountIn, amountOutMin, path, to, deadline)
+// 		if err != nil {
+// 			log.Printf("could not pack data %v", err)
+// 		}
+
+// 		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+// 			From: auth.From,
+// 			To:   &to,
+// 			Data: data,
+// 		})
+// 		if err != nil {
+// 			log.Printf("could not estimate gas %v", err)
+// 			if previousAmountIn.Cmp(amountIn) == 0 {
+// 				amountIn = new(big.Int).Div(amountIn, big.NewInt(2))
+// 				FindingOptimalIn(previousAmountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
+// 			} else {
+// 				newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
+// 				FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+// 			}
+// 		}
+// 		log.Printf("estimated gas %v", estimatedGas)
+// 		if previousAmountIn.Cmp(amountIn) == 0 {
+// 			return amountIn
+// 		} else {
+// 			// amountIn = mean(amountIn, previousAmountIn)
+// 			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
+// 			return FindingOptimalIn(previousAmountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+// 		}
+
+// 	}
+
+// }
+
+func FindingOptimalIn(amountIn *big.Int, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
 	ctx := context.Background()
 	client, _ := QuerryClient(concernedPair)
 	defer client.Close()
 
-	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
-
 	abiRouter, err := abi.JSON(strings.NewReader(UniswapV2Router.UniswapV2RouterABI))
 	if err != nil {
 		log.Printf("could not parse abi %v", err)
-
 	}
 
-	// to := common.HexToAddress(concernedPair.RouterAddress)
+	method1, err := abiRouter.MethodById(common.Hex2Bytes("b6f9de95"))
+	if err != nil {
+		log.Printf("could not parse method %v", err)
+	}
+	method2, err := abiRouter.MethodById(common.Hex2Bytes("5c11d795"))
+	if err != nil {
+		log.Printf("could not parse method %v", err)
+	}
+	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+
+	// Lower and upper bounds for binary search
+	lowerBound := big.NewInt(0)
+	upperBound := amountIn
 
 	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
-	// amountOutMin := big.NewInt(0)
+
 	if path[0].String() == nativeCoin {
+		//test if the amountIn is enough to buy the token
 		value := amountIn
-		method, err := abiRouter.MethodById(common.Hex2Bytes("0xb6f9de95"))
-		if err != nil {
-			log.Printf("could not parse method %v", err)
-		}
-		data, err := method.Inputs.Pack(amountOutMin, path, to, deadline)
+		data, err := method1.Inputs.Pack(amountOutMin, path, to, deadline)
 		if err != nil {
 			log.Printf("could not pack data %v", err)
 		}
 
-		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+		_, err = client.EstimateGas(ctx, ethereum.CallMsg{
 			From:  auth.From,
 			To:    &to,
 			Value: value,
 			Data:  data,
 		})
-		if err != nil {
-			log.Printf("could not estimate gas %v", err)
-			if previousAmountIn.Cmp(amountIn) == 0 {
-				amountIn = new(big.Int).Div(amountIn, big.NewInt(2))
-				FindingOptimalIn(previousAmountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
-			} else {
-				newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
-				FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+		if err == nil {
+			return amountIn
+		}
+		for lowerBound.Cmp(upperBound) < 0 {
+			// Calculate the middle value of lowerBound and upperBound
+			mid := new(big.Int).Add(lowerBound, upperBound)
+			mid.Div(mid, big.NewInt(2))
+
+			amountOutMin := GetAmountOutMinDir(concernedPair, mid, buyTax, "in")
+			value := mid
+			data, err := method1.Inputs.Pack(amountOutMin, path, to, deadline)
+			if err != nil {
+				log.Printf("could not pack data %v", err)
 			}
 
-		}
-		log.Printf("estimated gas %v", estimatedGas)
-		if previousAmountIn.Cmp(amountIn) == 0 {
-			return amountIn
-		} else {
-			// amountIn = mean(amountIn, previousAmountIn)
-			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
-			return FindingOptimalIn(previousAmountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+			estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+				From:  auth.From,
+				To:    &to,
+				Value: value,
+				Data:  data,
+			})
+			if err != nil {
+				log.Printf("could not estimate gas %v", err)
+				upperBound = mid
+				continue
+			}
+			log.Printf("estimated gas %v", estimatedGas)
+			lowerBound = mid
 		}
 	} else {
-		method, err := abiRouter.MethodById(common.Hex2Bytes("0x5c11d795"))
-		if err != nil {
-			log.Printf("could not parse method %v", err)
-		}
-		data, err := method.Inputs.Pack(amountIn, amountOutMin, path, to, deadline)
+
+		//test if the amountIn is enough to buy the token
+		data, err := method2.Inputs.Pack(amountIn, amountOutMin, path, to, deadline)
 		if err != nil {
 			log.Printf("could not pack data %v", err)
 		}
 
-		estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+		_, err = client.EstimateGas(ctx, ethereum.CallMsg{
 			From: auth.From,
 			To:   &to,
 			Data: data,
 		})
-		if err != nil {
-			log.Printf("could not estimate gas %v", err)
-			if previousAmountIn.Cmp(amountIn) == 0 {
-				amountIn = new(big.Int).Div(amountIn, big.NewInt(2))
-				FindingOptimalIn(previousAmountIn, amountIn, buyTax, concernedPair, auth, path, to, deadline)
-			} else {
-				newAmountIn := new(big.Int).Div(amountIn, big.NewInt(2))
-				FindingOptimalIn(amountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
-			}
-		}
-		log.Printf("estimated gas %v", estimatedGas)
-		if previousAmountIn.Cmp(amountIn) == 0 {
+		if err == nil {
 			return amountIn
-		} else {
-			// amountIn = mean(amountIn, previousAmountIn)
-			newAmountIn := new(big.Int).Div(new(big.Int).Add(amountIn, previousAmountIn), big.NewInt(2))
-			return FindingOptimalIn(previousAmountIn, newAmountIn, buyTax, concernedPair, auth, path, to, deadline)
+		}
+		for lowerBound.Cmp(upperBound) < 0 {
+			// Calculate the middle value of lowerBound and upperBound
+			mid := new(big.Int).Add(lowerBound, upperBound)
+			mid.Div(mid, big.NewInt(2))
+
+			amountOutMin := GetAmountOutMinDir(concernedPair, mid, buyTax, "in")
+			data, err := method2.Inputs.Pack(mid, amountOutMin, path, to, deadline)
+
+			if err != nil {
+				log.Printf("could not pack data %v", err)
+			}
+
+			estimatedGas, err := client.EstimateGas(ctx, ethereum.CallMsg{
+				From: auth.From,
+				To:   &to,
+				Data: data,
+			})
+			if err != nil {
+				log.Printf("could not estimate gas %v", err)
+				upperBound = mid
+				continue
+			}
+			log.Printf("estimated gas %v", estimatedGas)
+			lowerBound = mid
 		}
 
 	}
 
+	return lowerBound
 }
