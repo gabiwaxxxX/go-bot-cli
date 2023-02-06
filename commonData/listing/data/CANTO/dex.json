@@ -7,10 +7,10 @@
             "AMM": "https://cybercanto.pro/#/swap?inputCurrency=0x&outputCurrency=0x"
         },
         {
-            "name": "cybercanto",
+            "name": "cantoSwap",
             "factory": "0x6eE19E5e5F1018c26bDa107cB2CCd9dA461A698c",
-            "router": "0xe6e35e2affe85642eee4a534d4370a689554133c",
-            "AMM": "https://cybercanto.pro/#/swap?inputCurrency=0x&outputCurrency=0x"
+            "router": "0xe6e35e2AFfE85642eeE4a534d4370A689554133c",
+            "AMM": "https://www.cantoswap.fi/#/swap?inputCurrency=0x&outputCurrency=0x"
         }
     ]
 }
