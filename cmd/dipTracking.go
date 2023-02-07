@@ -4,8 +4,9 @@ Copyright © 2023 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"fmt"
+	"os"
 
+	"github.com/gabiwaxxxX/bot-cli/discord"
 	"github.com/spf13/cobra"
 )
 
@@ -20,7 +21,10 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("dipTracking called")
+		if _, err := os.Stat("./ids.txt"); os.IsNotExist(err) {
+			os.Create("./ids.txt")
+		}
+		discord.MyBotDiscord()
 	},
 }
 
