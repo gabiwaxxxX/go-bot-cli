@@ -130,7 +130,7 @@ func GetOnlyBuyTaxesAndSellTaxes(concernedPair listing.PairTokenAdvanced) (int64
 
 	one := big.NewFloat(1)
 
-	buyTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.BuyResult), new(big.Float).SetInt(outputs.Amounts[1]))
+	buyTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.BuyResult), new(big.Float).SetInt(outputs.Amounts[len(outputs.Amounts)-1]))
 	buyTaxDiv.Sub(one, buyTaxDiv)
 	buyTaxDiv.Mul(buyTaxDiv, big.NewFloat(100))
 	log.Printf("buyTaxDiv %.5f", buyTaxDiv)
