@@ -54,6 +54,7 @@ func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
 		}
 		return pairFounded
 	}
+
 	return pair
 }
 
@@ -141,6 +142,21 @@ func QuerryFactoryOf(client *ethclient.Client, chainName, lpAddress string) list
 
 func GetLpInfo(pairAddress, chainName, factoryAddress, token0Address, token1Address string) listing.PairTokenAdvanced {
 
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		log.Fatal("Error connecting to MongoDB", err)
+	}
+	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
+
 	var newUnknowPair listing.PairTokenAdvanced
 	newUnknowPair.FactoryAddress = factoryAddress
 	newUnknowPair.RouterAddress = listing.GetRouterFromFactory(factoryAddress, chainName)
@@ -188,6 +204,7 @@ func GetLpInfo(pairAddress, chainName, factoryAddress, token0Address, token1Addr
 			newUnknowPair.TokenOutReserve = big.NewFloat(0).Quo(newUnknowPair.TokenOutReserve, toDivOut)
 		}
 	}
+	pairCreatedCollection.InsertOne(context.TODO(), newUnknowPair)
 
 	return newUnknowPair
 

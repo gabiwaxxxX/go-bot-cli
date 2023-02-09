@@ -32,7 +32,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	var amounts Amounts
 
 	concernedPair := QuerryPair(pairAddress)
-	log.Printf("===================%s======================\n", concernedPair.ChainName)
+	log.Printf("============%s=======%s======================\n", concernedPair.TokenOut.Symbol, concernedPair.ChainName)
 
 	// TODO: check if pair is empty and build it from scratch
 	// if (concernedPair == listing.PairTokenAdvanced{}) {
@@ -139,7 +139,7 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 	concernedPair := QuerryPair(pairAddress)
 
-	log.Printf("===================%s======================\n", concernedPair.ChainName)
+	log.Printf("============%s=======%s======================\n", concernedPair.TokenOut.Symbol, concernedPair.ChainName)
 	// if (concernedPair == listing.PairTokenAdvanced{}) {
 
 	// }

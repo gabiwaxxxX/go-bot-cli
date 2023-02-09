@@ -56,11 +56,11 @@
     {
         "chainName": "MATIC",
         "rpcUrls": [
+            "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI",
             "wss://ws-matic-mainnet.chainstacklabs.com",
             "wss://rpc-mainnet.matic.network",
             "wss://rpc-mainnet.matic.quiknode.pro",
-            "wss://rpc-mainnet.maticvigil.com/ws",
-            "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI"
+            "wss://rpc-mainnet.maticvigil.com/ws"
         ]
     },
     {
