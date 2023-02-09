@@ -61,11 +61,6 @@ do not work
 
 
 
-2023/01/31 23:47:57 buyTaxDiv -98488772847089922.81599
-2023/01/31 23:47:57 sellTaxDiv 98488772847089971.40625
-
-Error on hp buy and sell tax => USDC : 0x7eBFd3423D18f57ECe3c381A32F36f125DbBdE64
-
 ERR max amount !!!!!!!!!!!!!
 
 scam if wallet touch the LP address 

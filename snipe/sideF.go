@@ -331,7 +331,7 @@ func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, dire
 
 }
 
-func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced, direction string) *big.Int {
+func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced, direction string) (*big.Int, *big.Int) {
 
 	bind.WaitMined(context.Background(), client, tx)
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
@@ -356,8 +356,19 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 
 }
 
-func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pairInfo listing.PairTokenAdvanced, direction string) *big.Int {
+func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pairInfo listing.PairTokenAdvanced, direction string) (*big.Int, *big.Int) {
+
 	if receipt.Status == 1 {
+
+		//gas usage * gas price
+		gasUsed := big.NewInt(int64(receipt.GasUsed))
+		tx, _, err := client.TransactionByHash(context.Background(), receipt.TxHash)
+		if err != nil {
+			log.Fatal("error getting transaction: ", err.Error())
+		}
+		gasPrice := tx.GasPrice()
+		gasUsed.Mul(gasUsed, gasPrice)
+		log.Printf("Gas used: %s", gasUsed.String())
 		for _, logD := range receipt.Logs {
 			if direction == "out" {
 				nativeCoin := listing.GetNativeTokenForChain(pairInfo.ChainName)
@@ -373,7 +384,7 @@ func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pai
 						continue
 					}
 					if eventTransfer.To.String() == "0x0000000000000000000000000000000000000000" {
-						return eventTransfer.Value
+						return eventTransfer.Value, gasUsed
 					}
 
 				}
@@ -390,7 +401,7 @@ func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pai
 						continue
 					}
 					if eventTransfer.To == commonF.GetUserInfo().FromAddress {
-						return eventTransfer.Value
+						return eventTransfer.Value, gasUsed
 					}
 
 				}
@@ -402,9 +413,9 @@ func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pai
 		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		log.Printf("Transaction logs: %v\n", receipt.Logs)
 
-		return big.NewInt(0)
+		return big.NewInt(0), big.NewInt(0)
 	}
-	return big.NewInt(0)
+	return big.NewInt(0), big.NewInt(0)
 }
 
 func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {

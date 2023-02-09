@@ -114,7 +114,14 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	// utils.AwaitToConfirmTx(tx)
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-	amounts.amountOut.bigAmount = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+	amounts.amountOut.bigAmount, _ = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+	// if tokenIn != nativeCoin {
+	// gets the equivalent amount of tokenIn used to pay gas
+	// add it to the amountIn
+	// amountIn = amountIn.Add(amountIn, gasPaid)
+	// } else {
+	// amountIn = amountIn.Add(amountIn, gasPaid)
+	// }
 	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
 	log.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
 
@@ -214,7 +221,8 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 		// utils.AwaitToConfirmTx(tx)
 		log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-		amounts.amountOut.bigAmount = new(big.Int).Add(amounts.amountOut.bigAmount, AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in"))
+		amountsOut, _ := AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+		amounts.amountOut.bigAmount = new(big.Int).Add(amounts.amountOut.bigAmount, amountsOut)
 		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
 		amounts.amountOut.floatAmount += floatAmount
 
@@ -296,7 +304,7 @@ func SellToken(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, percen
 
 	// fmt.Println("BEFORE", amounts.amountIn.bigAmount, amounts.amountIn.floatAmount)
 
-	gotAmountOut := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "out")
+	gotAmountOut, _ := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "out")
 
 	// log.Println("you just received", gotAmountOut, "of", pairInfoToken.TokenIn.Symbol, "for", amountIn, "of", pairInfoToken.TokenOut.Symbol, "(", percentage, "% of your tokens)")
 
@@ -377,7 +385,7 @@ func Buy(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, amountIn flo
 
 	// utils.AwaitToConfirmTx(tx)
 
-	gotAmountOut := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "in")
+	gotAmountOut, _ := AwaitToConfirmTxAndAmounts(tx, client, pairInfoToken, "in")
 
 	// log.Println("you just received", gotAmountOut, "of", pairInfoToken.TokenIn.Symbol, "for", amountIn, "of", pairInfoToken.TokenOut.Symbol, "(", percentage, "% of your tokens)")
 
