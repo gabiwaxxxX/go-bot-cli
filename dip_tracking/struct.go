@@ -3,24 +3,7 @@ package dip_tracking
 import "time"
 
 type ResultPage struct {
-	Data []struct {
-		// The fields in the JSON response will go here.
-		Id         string `json:"id"`
-		Attributes struct {
-			// The fields in the JSON response will go here.
-			Address               string `json:"address"`
-			Name                  string `json:"name"`
-			Swap_count_24h        int    `json:"swap_count_24h"`
-			Price_percent_changes struct {
-				// The fields in the JSON response will go here.
-				Last_5m  string `json:"last_5m"`
-				Last_1h  string `json:"last_1h"`
-				Last_6h  string `json:"last_6h"`
-				Last_24h string `json:"last_24h"`
-			} `json:"price_percent_changes"`
-			Reserve_in_usd string `json:"reserve_in_usd"`
-		} `json:"attributes"`
-	} `json:"data"`
+	Data []Data `json:"data"`
 
 	Links struct {
 		Next string `json:"next"`
@@ -78,59 +61,13 @@ type Result2Page struct {
 
 type DexScreenPair struct {
 	Pairs []struct {
-		// ChainID     string   `json:"chainId"`
-		// DexID       string   `json:"dexId"`
-		// URL         string   `json:"url"`
-		// PairAddress string   `json:"pairAddress"`
-		// Labels      []string `json:"labels"`
-		// BaseToken   struct {
-		// 	Address string `json:"address"`
-		// 	Name    string `json:"name"`
-		// 	Symbol  string `json:"symbol"`
-		// } `json:"baseToken"`
-		// QuoteToken struct {
-		// 	Address string `json:"address"`
-		// 	Name    string `json:"name"`
-		// 	Symbol  string `json:"symbol"`
-		// } `json:"quoteToken"`
-		// PriceNative string `json:"priceNative"`
-		// PriceUsd    string `json:"priceUsd"`
-		// Txns        struct {
-		// 	H24 struct {
-		// 		Buys  int `json:"buys"`
-		// 		Sells int `json:"sells"`
-		// 	} `json:"h24"`
-		// 	H6 struct {
-		// 		Buys  int `json:"buys"`
-		// 		Sells int `json:"sells"`
-		// 	} `json:"h6"`
-		// 	H1 struct {
-		// 		Buys  int `json:"buys"`
-		// 		Sells int `json:"sells"`
-		// 	} `json:"h1"`
-		// 	M5 struct {
-		// 		Buys  int `json:"buys"`
-		// 		Sells int `json:"sells"`
-		// 	} `json:"m5"`
-		// } `json:"txns"`
-		// Volume struct {
-		// 	H24 float64 `json:"h24"`
-		// 	H6  float64 `json:"h6"`
-		// 	H1  int     `json:"h1"`
-		// 	M5  int     `json:"m5"`
-		// } `json:"volume"`
 		PriceChange struct {
 			Last_5m  float64 `json:"m5"`
 			Last_1h  float64 `json:"h1"`
 			Last_6h  float64 `json:"h6"`
 			Last_24h float64 `json:"h24"`
 		} `json:"priceChange"`
-		// Liquidity struct {
-		// 	Usd   float64 `json:"usd"`
-		// 	Base  int     `json:"base"`
-		// 	Quote float64 `json:"quote"`
-		// } `json:"liquidity"`
-		// Fdv           float64 `json:"fdv"`
+
 		PairCreatedAt int64 `json:"pairCreatedAt"`
 	} `json:"pairs"`
 }

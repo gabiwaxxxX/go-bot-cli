@@ -34,11 +34,6 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	concernedPair := QuerryPair(pairAddress)
 	log.Printf("============%s=======%s======================\n", concernedPair.TokenOut.Symbol, concernedPair.ChainName)
 
-	// TODO: check if pair is empty and build it from scratch
-	// if (concernedPair == listing.PairTokenAdvanced{}) {
-
-	// }
-
 	// checkj if pair is rug
 	isRugged := ChekLiquidityForInToken(concernedPair)
 	if isRugged {
@@ -77,7 +72,8 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(auth.Value), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
 
 	} else {
-		availableFunds := GetUserAvailableFundsForSpecificToken(client, concernedPair)
+		availableFunds := GetUserAvailableFundsForSpecificToken(client, path)
+
 		log.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
 		log.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
 		var tokenInValue float64
@@ -114,7 +110,8 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 
 	// utils.AwaitToConfirmTx(tx)
 	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-	amounts.amountOut.bigAmount, _ = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+	var gasTax *big.Int
+	amounts.amountOut.bigAmount, gasTax = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
 	// if tokenIn != nativeCoin {
 	// gets the equivalent amount of tokenIn used to pay gas
 	// add it to the amountIn
@@ -124,6 +121,7 @@ func CallSwapTokenForTokensWithFee(pairAddress string) {
 	// }
 	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
 	log.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
+	log.Printf("Gas tax paid : %s \n", gasTax)
 
 	t1 := time.Now()
 	log.Printf("Time to process: %v", t1.Sub(t0))
@@ -191,7 +189,8 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 			floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(auth.Value), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
 			amounts.amountIn.floatAmount += floatAmount
 		} else {
-			availableFunds := GetUserAvailableFundsForSpecificToken(client, concernedPair)
+			availableFunds := GetUserAvailableFundsForSpecificToken(client, path)
+
 			log.Printf("You have %s of %.5f \n", concernedPair.TokenIn.Symbol, availableFunds)
 			log.Printf("How much %s do you want to use ? \n", concernedPair.TokenIn.Symbol)
 			var tokenInValue float64
@@ -221,10 +220,14 @@ func CallSwapTokenForTokensWithFeeMultiple(pairAddress string) {
 
 		// utils.AwaitToConfirmTx(tx)
 		log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
-		amountsOut, _ := AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+		var gasPaid *big.Int
+		amountsOut, gasPaid := AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
 		amounts.amountOut.bigAmount = new(big.Int).Add(amounts.amountOut.bigAmount, amountsOut)
 		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
 		amounts.amountOut.floatAmount += floatAmount
+		log.Printf("You bought %s of %.5f \n", concernedPair.TokenOut.Symbol, floatAmount)
+		log.Printf("You paid %s of %.5f \n", concernedPair.TokenIn.Symbol, amounts.amountIn.floatAmount)
+		log.Printf("Gas tax paid : %s \n", gasPaid)
 
 		log.Println("Do you want to buy more ? (y/n)")
 		var answer string
@@ -403,4 +406,108 @@ func Buy(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, amountIn flo
 
 	// t1 := time.Now()
 	// log.Printf("Time to process: %v", t1.Sub(t0))
+}
+
+func CallSwapTokenForTokensWithFeeSpe(pairAddress, tokenIn string) {
+	t0 := time.Now()
+	var amounts Amounts
+
+	concernedPair := QuerryPair(pairAddress)
+	log.Printf("============%s=======%s======================\n", concernedPair.TokenOut.Symbol, concernedPair.ChainName)
+
+	isRugged := ChekLiquidityForInToken(concernedPair)
+	if isRugged {
+		log.Printf("Pair %s is rugged", concernedPair.PairAddress)
+		return
+	}
+
+	// check if pair is HP and simulate taxes
+	buyTax, sellTax := GetOnlyBuyTaxesAndSellTaxes(concernedPair)
+	if buyTax < -1 {
+		buyTax = 15
+	}
+
+	client, chainID := QuerryClient(concernedPair)
+	defer client.Close()
+	to := commonF.GetUserInfo().FromAddress
+	deadline := big.NewInt(time.Now().Add(5 * time.Minute).Unix())
+
+	path := BuildPathDirWithIn(concernedPair, tokenIn, "in")
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(concernedPair.RouterAddress), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+
+	log.Printf("Elipse time before auth : %v \n", time.Now().Sub(t0))
+	auth := CreateAuthWithNative(client, path, nativeCoin, chainID)
+	var amountIn *big.Int
+
+	if path[0].String() == nativeCoin {
+		amountIn = auth.Value
+		amounts.amountIn.bigAmount = auth.Value
+		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(auth.Value), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(18)), nil))).Float64()
+
+	} else {
+		availableFunds := GetUserAvailableFundsForSpecificToken(client, path)
+		log.Printf("You have %s of %.5f \n", tokenIn, availableFunds)
+		log.Printf("How much %s do you want to use ? \n", tokenIn)
+		var tokenInValue float64
+		fmt.Scanln(&tokenInValue)
+		tokenInValue = tokenInValue * math.Pow10(concernedPair.TokenIn.Decimals)
+		amountIn = big.NewInt(int64(tokenInValue))
+		amounts.amountIn.bigAmount = amountIn
+		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
+
+	}
+	opt := FindingOptimalIn(amountIn, buyTax, concernedPair, auth, path, to, deadline)
+	log.Printf("optimal amountIn : %v \n", opt)
+	if opt != amountIn {
+		amountIn = opt
+		amounts.amountIn.bigAmount = amountIn
+		amounts.amountIn.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amountIn), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenIn.Decimals)), nil))).Float64()
+	}
+
+	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
+	// amountOutMin := big.NewInt(0)
+	var tx *types.Transaction
+	if path[0].String() == nativeCoin {
+		tx, err = router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+	} else {
+		tx, err = router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, amountIn, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+	}
+
+	// utils.AwaitToConfirmTx(tx)
+	log.Printf("Time to process before sending : %v", time.Now().Sub(t0))
+	var gasTax *big.Int
+	amounts.amountOut.bigAmount, gasTax = AwaitToConfirmTxAndAmounts(tx, client, concernedPair, "in")
+	// if tokenIn != nativeCoin {
+	// gets the equivalent amount of tokenIn used to pay gas
+	// add it to the amountIn
+	// amountIn = amountIn.Add(amountIn, gasPaid)
+	// } else {
+	// amountIn = amountIn.Add(amountIn, gasPaid)
+	// }
+	amounts.amountOut.floatAmount, _ = new(big.Float).Quo(new(big.Float).SetInt(amounts.amountOut.bigAmount), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(concernedPair.TokenOut.Decimals)), nil))).Float64()
+	log.Printf("You used a total amount of %s : %.5f | You bought  %.5f of %s \n", tokenIn, amounts.amountIn.floatAmount, amounts.amountOut.floatAmount, concernedPair.TokenOut.Symbol)
+	log.Printf("Gas tax paid : %s \n", gasTax)
+
+	t1 := time.Now()
+	log.Printf("Time to process: %v", t1.Sub(t0))
+	if CheckIfApproveIsNeeded(concernedPair, amounts.amountOut.bigAmount) {
+		ApproveSpenderToken(concernedPair)
+	}
+	// wg := sync.WaitGroup{}
+	// wg.Add(1)
+	TrackGains(&amounts, concernedPair, sellTax)
+	// wg.Wait()
+
 }

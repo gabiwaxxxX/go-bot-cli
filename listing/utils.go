@@ -92,6 +92,45 @@ func GetAllKnownTokens(chainName string) []Token {
 
 }
 
+func GetUniqueToken(chainName, tokenName string) string {
+
+	//open json file
+	pathFolder := "./commonData/listing/data/" + chainName + "/token.list/"
+
+	// get all files in the folder
+	files, err := ioutil.ReadDir(pathFolder)
+	if err != nil {
+		log.Fatal("error reading folder: ", err.Error())
+	}
+
+	// loop through all files
+	var knownTokenList KnownTokenList
+	var tokenList []Token
+
+	for _, f := range files {
+		// open the file
+		file, err := os.Open(pathFolder + f.Name())
+		if err != nil {
+			log.Fatalf("error opening file: %s", err.Error())
+		}
+		defer file.Close()
+
+		// read the file
+		byteValue, _ := ioutil.ReadAll(file)
+		json.Unmarshal([]byte(byteValue), &knownTokenList)
+		tokenList = append(tokenList, knownTokenList.Tokens...)
+	}
+
+	for _, token := range tokenList {
+		if strings.ToLower(token.Symbol) == strings.ToLower(tokenName) {
+			return token.Address
+		}
+	}
+
+	return ""
+
+}
+
 func GetNativeTokenForChain(chainName string) string {
 	//open json file
 	pathFile := "./commonData/listing/data/" + "/ChainToNative.json"

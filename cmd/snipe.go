@@ -20,8 +20,14 @@ This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		isMultiple, _ := cmd.Flags().GetBool("multiple")
+		in, _ := cmd.Flags().GetString("in")
+		if in != "" {
+			snipe.CallSwapTokenForTokensWithFeeSpe(args[0], in)
+			return
+		}
 		// notHP, _ := cmd.Flags().GetBool("honey")
 		// fmt.Println("isMultiple", isMultiple)
+
 		if isMultiple {
 			snipe.CallSwapTokenForTokensWithFeeMultiple(args[0])
 		} else {
@@ -33,6 +39,8 @@ to quickly create a Cobra application.`,
 func init() {
 	rootCmd.AddCommand(snipeCmd)
 	snipeCmd.Flags().BoolP("multiple", "m", false, "If you want to buy multiple times")
+	snipeCmd.Flags().String("in", "", "Help message for toggle")
+
 	// snipeCmd.Flags().BoolP("honeypot", "h", true, "If you want to test honey pot")
 
 	// Here you will define your flags and configuration settings.

@@ -4,10 +4,12 @@ package dip_tracking
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/ioutil"
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,7 +22,12 @@ import (
 // Define the API endpoint URL.
 const url2 = "https://app.geckoterminal.com/api/p1/pools?include=dex%2Cdex.network%2Cpool_metric%2Ctokens&include_network_metrics=true"
 
+//https://app.geckoterminal.com/api/p1/pools?include=dex%2Cdex.network%2Cpool_metric%2Ctokens&include_network_metrics=true&page=1
+
 const url1 = "https://app.geckoterminal.com/api/p1/search?"
+
+//https://app.geckoterminal.com/api/p1/pools?include=dex%252Cdex.network%252Cpool_metric%252Ctokens&include_network_metrics=true&page=1
+//https://app.geckoterminal.com/api/p1/pools?include=dex%2Cdex.network%2Cpool_metric%2Ctokens&include_network_metrics=true&page=1
 
 // Define a struct to represent a page of results from the API.
 
@@ -30,46 +37,74 @@ func DipTracking(s *discordgo.Session) {
 	// Set the initial page number to 1.
 
 	// Create a loop each 30 s to check the API
+	base, err := url.Parse(url2)
+	if err != nil {
+		log.Println("Cannot parse URL: ", err)
+	}
+
 	for {
 
 		pageNum := 1
 
+		// int to string
+		// strconv.Itoa(pageNum)
+
 		// Create a new HTTP client.
-		client := &http.Client{}
-
-		// Continuously make requests to the API and scrape the results.
-		// Querry the first page.
-		req, err := http.NewRequest("GET", fmt.Sprintf("%s&page=%d", url2, pageNum), nil)
+		params := url.Values{}
+		params.Add("page", strconv.Itoa(pageNum))
+		unescaped, _ := url.QueryUnescape("dex%2Cdex.network%2Cpool_metric%2Ctokens")
+		params.Add("include", unescaped)
+		params.Add("include_network_metrics", "true")
+		base.RawQuery = params.Encode()
+		resp, err := http.Get(base.String())
+		log.Println("base.String()", base.String())
 		if err != nil {
-			panic(err)
+			log.Println("Oh no! Got: ")
+			body, err := io.ReadAll(resp.Body)
+			log.Println(string(body))
+			log.Println("Cannot get response: ", err)
 		}
 
-		// Execute the request and get the response.
-		resp, err := client.Do(req)
+		body, err := ioutil.ReadAll(resp.Body)
 		if err != nil {
-			// Handle the error.
-			panic(err)
+			log.Println("Cannot read body: ", err)
+			log.Fatal(err)
+
 		}
-		defer resp.Body.Close()
+		// defer resp.Body.Close()
 
 		// Decode the response into a ResultPage struct.
-		var resultPage ResultPage
-		if err := json.NewDecoder(resp.Body).Decode(&resultPage); err != nil {
-			panic(err)
-		}
 
+		var resultPage ResultPage
+		fmt.Println("resp.Body", string(body))
+		json.Unmarshal(body, &resultPage)
+		if err != nil {
+			log.Println("Cannot unmarshal json: ", err)
+
+		}
 		// check the number on the last page
+
+		file, err := os.Open("./response.json")
+		if err != nil {
+			log.Fatalf("error opening file: %s", err.Error())
+		}
+		defer file.Close()
+
+		// var resultPage ResultPage
+		// // read the file
+		// byteValue, _ := ioutil.ReadAll(file)
+		// err = json.Unmarshal([]byte(byteValue), &resultPage)
+
+		// // fmt.Println("resp.Body", resp.Body)
+		// // err = json.Unmarshal(body, &resultPage)
+		// if err != nil {
+		// 	log.Println("Cannot unmarshal json: ", err)
+
+		// }
 		lastPage := extractLastPage(resultPage.Links.Last.Href)
 
 		for _, result := range resultPage.Data {
 
-			//check if change in price is negative
-			// fmt.Println("result.Attributes.Price_percent_changes.Last_24h[0:1]", result.Attributes.Price_percent_changes.Last_24h[0:1])
-			// fmt.Println("result.Attributes.Price_percent_changes.Last_24h", result.Attributes.Price_percent_changes.Last_24h)
-			// fmt.Println("result.Attributes.Price_percent_changes.Last_6h[0:1]", result.Attributes.Price_percent_changes.Last_6h[0:1])
-			// fmt.Println("result.Attributes.Price_percent_changes.Last_6h", result.Attributes.Price_percent_changes.Last_6h)
-
-			// fmt.Println("transformPercent(result.Attributes.Price_percent_changes.Last_24h)", transformPercent(result.Attributes.Price_percent_changes.Last_24h))
 			if result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_6h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_1h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_5m {
 				continue
 			}
@@ -83,17 +118,6 @@ func DipTracking(s *discordgo.Session) {
 					if reserve_in_usd > 50000 {
 						//make a short presentation of the trading pair
 						fmt.Println("==========================")
-
-						// s.ChannelMessageSend(chanID, "Name: "+result.Attributes.Name)
-						// s.ChannelMessageSend(chanID, "Address: "+result.Attributes.Address)
-						// s.ChannelMessageSend(chanID, "24h: "+result.Attributes.Price_percent_changes.Last_24h)
-						// s.ChannelMessageSend(chanID, "6h: "+result.Attributes.Price_percent_changes.Last_6h)
-						// s.ChannelMessageSend(chanID, "1h: "+result.Attributes.Price_percent_changes.Last_1h)
-						// s.ChannelMessageSend(chanID, "30m: "+result.Attributes.Price_percent_changes.Last_30m)
-						// s.ChannelMessageSend(chanID, "5m: "+result.Attributes.Price_percent_changes.Last_5m)
-						// s.ChannelMessageSend(chanID, "15m: "+result.Attributes.Price_percent_changes.Last_15m)
-						// s.ChannelMessageSend(chanID, "Reserve in USD: "+result.Attributes.Reserve_in_usd)
-						// s.ChannelMessageSend(chanID, "Swap count 24h: "+strconv.Itoa(result.Attributes.Swap_count_24h))
 
 						var priceDiff PriceDifferencies = PriceDifferencies{
 							PriceChange24h: []float64{0, 0},
@@ -115,7 +139,7 @@ func DipTracking(s *discordgo.Session) {
 		wg.Add(lastPage - 1)
 
 		for i := 2; i <= lastPage; i++ {
-			go callingCurrentAPIPage(s, i, &wg, client)
+			go callingCurrentAPIPage(s, i, &wg)
 		}
 		wg.Wait()
 		// get the current time
@@ -127,28 +151,41 @@ func DipTracking(s *discordgo.Session) {
 
 }
 
-func callingCurrentAPIPage(s *discordgo.Session, page int, wg *sync.WaitGroup, client *http.Client) {
-	// Querry the next page.
-	req, err := http.NewRequest("GET", fmt.Sprintf("%s&page=%d", url2, page), nil)
+func callingCurrentAPIPage(s *discordgo.Session, pageNum int, wg *sync.WaitGroup) {
+
+	base, err := url.Parse(url2)
 	if err != nil {
-		panic(err)
+		log.Println("Cannot parse URL: ", err)
 	}
 
-	// Execute the request and get the response.
-	resp, err := client.Do(req)
+	params := url.Values{}
+	params.Add("page", strconv.Itoa(pageNum))
+	unescaped, _ := url.QueryUnescape("dex%2Cdex.network%2Cpool_metric%2Ctokens")
+	params.Add("include", unescaped)
+	params.Add("include_network_metrics", "true")
+	base.RawQuery = params.Encode()
+	resp, err := http.Get(base.String())
+
 	if err != nil {
-		// Handle the error.
-		panic(err)
+		log.Println("Oh no! Got: ")
+
+		body, err := io.ReadAll(resp.Body)
+		log.Println(string(body))
+		log.Println("Cannot get response: ", err)
 	}
-	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Println("Cannot read body: ", err)
+
+	}
 
 	// Decode the response into a ResultPage struct.
 	var resultPage ResultPage
-	err = json.NewDecoder(resp.Body).Decode(&resultPage)
+	err = json.Unmarshal(body, &resultPage)
 	if err != nil {
-		// Handle the error.
+		log.Println("Cannot unmarshal json: ", err)
 
-		panic(err)
 	}
 
 	// Loop through the results in the current page.
@@ -411,7 +448,7 @@ func extractLastPage(urlt string) int {
 	u, err := url.Parse(urlt)
 	if err != nil {
 		// Handle the error
-		fmt.Println(err)
+		fmt.Println("got an erre", err)
 		return 0
 	}
 
@@ -419,10 +456,11 @@ func extractLastPage(urlt string) int {
 	page := u.Query().Get("page")
 
 	// Print the page value
-	// fmt.Println(page)
+	fmt.Println(page)
 
 	//transform to int
 	pageInt, _ := strconv.Atoi(page)
+
 	return pageInt
 }
 
@@ -500,40 +538,6 @@ func GetPairCreatedAt(pairAddr string, priceDiff PriceDifferencies) (int64, Pric
 	return resultPage.Pairs[0].PairCreatedAt / 1000, priceDiff
 }
 
-// func GetPairDetails(pairAddr string) DexScreenPair {
-// 	url := "https://api.dexscreener.com/latest/dex/search?"
-// 	https://io.dexscreener.com/dex/pair-details/arbitrum/0x0c1cf6883efa1b496b01f654e247b9b419873054?tokenAddress=0x6c2c06790b3e3e3c38e12ee22f8183b37a13ee55é
-
-// 	client := &http.Client{}
-
-// 	req, err := http.NewRequest("GET", fmt.Sprintf("%sq=%s", url, pairAddr), nil)
-// 	if err != nil {
-// 		// Handle the error.
-// 		panic(err)
-
-// 	}
-// 	fmt.Println(req)
-
-// 	// Execute the request and get the response.
-// 	resp, err := client.Do(req)
-// 	if err != nil {
-// 		// Handle the error.
-// 		panic(err)
-
-// 	}
-
-// 	defer resp.Body.Close()
-
-// 	// Decode the response into a ResultPage struct.
-// 	var resultPage DexScreenPair
-// 	if err := json.NewDecoder(resp.Body).Decode(&resultPage); err != nil {
-// 		// Handle the error.
-// 		panic(err)
-// 	}
-
-// 	return resultPage
-// }
-
 func StringToFlaot64(s string) float64 {
 	f, err := strconv.ParseFloat(s, 64)
 	if err != nil {
@@ -541,38 +545,3 @@ func StringToFlaot64(s string) float64 {
 	}
 	return f
 }
-
-//https://www.dextools.io/shared/data/pair?address=0x7351002531e660361dd7db7a154a6a0e58f82b77&chain=ether
-
-// func GetPairDetails(pairAddr string) {
-// 	url := "https://www.dextools.io/shared/data/pair?"
-
-// 	client := &http.Client{}
-
-// 	req, err := http.NewRequest("GET", fmt.Sprintf("%saddress=%s&chain=ether", url, pairAddr), nil)
-// 	if err != nil {
-// 		// Handle the error.
-// 		panic(err)
-
-// 	}
-// 	// fmt.Println(req)
-
-// 	// Execute the request and get the response.
-// 	resp, err := client.Do(req)
-// 	if err != nil {
-// 		// Handle the error.
-// 		panic(err)
-
-// 	}
-
-// 	defer resp.Body.Close()
-
-// 	// Decode the response into a ResultPage struct.
-// 	var resultPage DexToolsPair
-// 	if err := json.NewDecoder(resp.Body).Decode(&resultPage); err != nil {
-// 		// Handle the error.
-// 		panic(err)
-// 	}
-
-// 	return resultPage
-// }
