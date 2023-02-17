@@ -68,10 +68,9 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 	var table *goquery.Selection
 
 	if chain == "ETH" {
-		table = doc.Find("#transactions > div > div.table-responsive > table")
+		table = doc.Find("#ContentPlaceHolder1_divTransactions > div.table-responsive > table > tbody")
 	} else {
 		table = doc.Find("#paywall_mask > table > tbody")
-
 	}
 
 	var txsMethod []string
