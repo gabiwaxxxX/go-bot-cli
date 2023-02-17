@@ -65,38 +65,22 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 		log.Fatal(err)
 	}
 
-	table := doc.Find("#paywall_mask > table > tbody")
+	var table *goquery.Selection
+
+	if chain == "ETH" {
+		table = doc.Find("#transactions > div > div.table-responsive > table")
+	} else {
+		table = doc.Find("#paywall_mask > table > tbody")
+
+	}
+
 	var txsMethod []string
 	table.Find("tr").Each(func(i int, s *goquery.Selection) {
 
 		s.Find("td").Each(func(i int, s *goquery.Selection) {
 			switch i {
 			case 2:
-				// log.Println("Method : ", s.Text())
 				txsMethod = append(txsMethod, s.Text())
-				// case 6:
-				// 	log.Println("From : ", s.Text())
-				// case 8:
-				// 	log.Println("To : ", s.Text())
-				// case 7:
-				// 	log.Println("Direction : ", s.Text())
-				// case 1:
-				// 	log.Println("Tx Has : ", s.Text())
-				// case 3:
-				// 	log.Println("Block : ", s.Text())
-				// case 4:
-				// 	log.Println("Time : ", s.Text())
-				// case 5:
-				// 	log.Println("Age : ", s.Text())
-				// case 9:
-				// 	if s.Text() != "0 Ether" {
-				// 		log.Println("Value : ", s.Text())
-				// 	}
-				// case 10:
-				// 	log.Println("Gas : ", s.Text())
-				// case 11:
-				// 	log.Println("Gas Price : ", s.Text())
-
 			}
 
 		})

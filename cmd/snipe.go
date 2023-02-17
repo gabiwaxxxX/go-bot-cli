@@ -19,20 +19,21 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		isMultiple, _ := cmd.Flags().GetBool("multiple")
-		in, _ := cmd.Flags().GetString("in")
-		if in != "" {
-			snipe.CallSwapTokenForTokensWithFeeSpe(args[0], in)
-			return
-		}
-		// notHP, _ := cmd.Flags().GetBool("honey")
-		// fmt.Println("isMultiple", isMultiple)
+		// isMultiple, _ := cmd.Flags().GetBool("multiple")
+		// in, _ := cmd.Flags().GetString("in")
+		// if in != "" {
+		// 	snipe.CallSwapTokenForTokensWithFeeSpe(args[0], in)
+		// 	return
+		// }
+		// // notHP, _ := cmd.Flags().GetBool("honey")
+		// // fmt.Println("isMultiple", isMultiple)
 
-		if isMultiple {
-			snipe.CallSwapTokenForTokensWithFeeMultiple(args[0])
-		} else {
-			snipe.CallSwapTokenForTokensWithFee(args[0])
-		}
+		// if isMultiple {
+		// 	snipe.CallSwapTokenForTokensWithFeeMultiple(args[0])
+		// } else {
+		// 	snipe.CallSwapTokenForTokensWithFee(args[0])
+		// }
+		snipe.BuyFromStart(args[0])
 	},
 }
 

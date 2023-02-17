@@ -109,6 +109,49 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 }
 
+func GetTokenInfos(client *ethclient.Client, chainName string, address string) Token {
+
+	tokenAddress := common.HexToAddress(address)
+
+	tokenERC20, err := erc20.NewErc20(tokenAddress, client)
+	if err != nil {
+		log.Fatalf("error connections to contract: %s", err.Error())
+	}
+	var tokenSymbol string
+	var tokenDecimals uint8
+	wg := sync.WaitGroup{}
+	wg.Add(2)
+
+	go func() {
+		defer wg.Done()
+		tokenSymbol, err = tokenERC20.Symbol(nil)
+		if err != nil {
+			log.Println("error getting token symbol infos ", err, tokenAddress)
+			tokenSymbol = "unknown_symbol"
+		}
+	}()
+
+	go func() {
+		defer wg.Done()
+		tokenDecimals, err = tokenERC20.Decimals(nil)
+		if err != nil {
+			log.Println("error getting token decimals", err, tokenAddress)
+			tokenDecimals = 0
+		}
+
+	}()
+
+	wg.Wait()
+
+	token := Token{
+		Address:  address,
+		Symbol:   tokenSymbol,
+		Decimals: commonF.Uint8ToInt(tokenDecimals),
+	}
+	return token
+
+}
+
 func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoin string) *big.Int {
 	ctx := context.Background()
 	rpcURL, err := GetWSConnection(chainName)

@@ -11,7 +11,6 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/gabiwaxxxX/bot-cli/commonF"
-	"github.com/gabiwaxxxX/bot-cli/listing"
 )
 
 type FunctionOutputsInt struct {
@@ -23,20 +22,48 @@ type FunctionOutputsInt struct {
 	Amounts      []*big.Int "json:\"amounts\""
 }
 
-func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvanced) (FunctionOutputsInt, error) {
+func GetOnlyBuyTaxesAndSellTaxes(snipeI SnipeStructure) (int64, int64) {
+	amount := big.NewInt(10000000000000000)
+	outputs, err := SimulateHoneyPotAndGetInternalTaxes3(snipeI)
+	if err != nil {
+		log.Fatal("Error while getting taxes", "err", err)
+		return 0, 0
+	}
+
+	one := big.NewFloat(1)
+
+	buyTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.BuyResult), new(big.Float).SetInt(outputs.Amounts[len(outputs.Amounts)-1]))
+	buyTaxDiv.Sub(one, buyTaxDiv)
+	buyTaxDiv.Mul(buyTaxDiv, big.NewFloat(100))
+	log.Printf("buyTaxDiv %.5f", buyTaxDiv)
+
+	sellTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.SellResult), new(big.Float).SetInt(amount))
+	sellTaxDiv.Sub(one, sellTaxDiv)
+	sellTaxDiv.Mul(sellTaxDiv, big.NewFloat(100))
+	sellTaxDiv.Sub(sellTaxDiv, buyTaxDiv)
+	log.Printf("sellTaxDiv %.5f", sellTaxDiv)
+
+	buyTax, _ := buyTaxDiv.Int64()
+	sellTax, _ := sellTaxDiv.Int64()
+
+	return buyTax, sellTax
+
+}
+
+func SimulateHoneyPotAndGetInternalTaxes3(snipeI SnipeStructure) (FunctionOutputsInt, error) {
 	amount := big.NewInt(10000000000000000)
 	// time1 := time.Now()
 	ctx := context.Background()
-	client, _ := QuerryClient(concernedPair)
+	client, _ := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
-	routerContractAddress := common.HexToAddress(concernedPair.RouterAddress)
+	routerContractAddress := common.HexToAddress(snipeI.RouterAddress)
 	var targetContractAddress common.Address
 	honeyPotCheckerFile, err := ioutil.ReadFile("./commonData/SC/Vyper_contract/Vyper_contract_1.json")
 	if err != nil {
 		log.Println("Error while reading HoneyPotCheck.json", "err", err)
 		return FunctionOutputsInt{}, err
 	}
-	switch concernedPair.ChainName {
+	switch snipeI.ChainName {
 	case "BSC":
 		targetContractAddress = common.HexToAddress("0x5834cC0D87Ac7FeCE6eB28c4a881A7EFa08c5A22")
 	case "ETH":
@@ -53,8 +80,8 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 		targetContractAddress = common.HexToAddress("0x5a9fa3ab3f0747830a8b1b8813514bf5ca5dd97d")
 
 	}
-	targetToken := common.HexToAddress(concernedPair.TokenOut.Address)
-	buyToken := common.HexToAddress(concernedPair.TokenIn.Address)
+	targetToken := common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-1].Address)
+	buyToken := common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-2].Address)
 
 	honeyPotCheckerABI, err := abi.JSON(strings.NewReader(string(honeyPotCheckerFile)))
 	if err != nil {
@@ -117,33 +144,5 @@ func SimulateHoneyPotAndGetInternalTaxes3(concernedPair listing.PairTokenAdvance
 	// log.Println("time", time2.Sub(time1))
 
 	return outputs, nil
-
-}
-
-func GetOnlyBuyTaxesAndSellTaxes(concernedPair listing.PairTokenAdvanced) (int64, int64) {
-	amount := big.NewInt(10000000000000000)
-	outputs, err := SimulateHoneyPotAndGetInternalTaxes3(concernedPair)
-	if err != nil {
-		log.Fatal("Error while getting taxes", "err", err)
-		return 0, 0
-	}
-
-	one := big.NewFloat(1)
-
-	buyTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.BuyResult), new(big.Float).SetInt(outputs.Amounts[len(outputs.Amounts)-1]))
-	buyTaxDiv.Sub(one, buyTaxDiv)
-	buyTaxDiv.Mul(buyTaxDiv, big.NewFloat(100))
-	log.Printf("buyTaxDiv %.5f", buyTaxDiv)
-
-	sellTaxDiv := new(big.Float).Quo(new(big.Float).SetInt(outputs.SellResult), new(big.Float).SetInt(amount))
-	sellTaxDiv.Sub(one, sellTaxDiv)
-	sellTaxDiv.Mul(sellTaxDiv, big.NewFloat(100))
-	sellTaxDiv.Sub(sellTaxDiv, buyTaxDiv)
-	log.Printf("sellTaxDiv %.5f", sellTaxDiv)
-
-	buyTax, _ := buyTaxDiv.Int64()
-	sellTax, _ := sellTaxDiv.Int64()
-
-	return buyTax, sellTax
 
 }

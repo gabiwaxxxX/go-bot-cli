@@ -8,8 +8,8 @@
     {
         "chainName": "ETH",
         "rpcUrls": [
-            "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob",
             "wss://mainnet.infura.io/ws/v3/79a1ea72b2224925998fa4982751f236",
+            "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob",
             "wss://api.zmok.io/mainnet/lm3mvejuxurds53q"
         ]
     },
@@ -27,8 +27,8 @@
         "chainName": "ARBITRUM",
         "rpcUrls": [
             "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_",
-            "wss://rpc.ankr.com/arbitrum/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
             "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
+            "wss://rpc.ankr.com/arbitrum/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
             "wss://warmhearted-wandering-aura.arbitrum-mainnet.discover.quiknode.pro/1b15c4a3c165b1342d0b57543f6afe5f5da39216/",
             "wss://arb1.arbitrum.io/ws",
             "wss://arb1.arbitrum.io/feed"

@@ -15,12 +15,10 @@ import (
 	"github.com/gabiwaxxxX/bot-cli/listing"
 )
 
-func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int64, direction string) *big.Int {
-	path := BuildPathDir(pair, direction)
-	client, _ := QuerryClient(pair)
-	defer client.Close()
+func GetAmountOutMinDirS(client *ethclient.Client, snipeI SnipeStructure, value *big.Int, tax int64, direction string) *big.Int {
+	path := BuildPathDirS(snipeI, direction)
 
-	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
 	if err != nil {
 		log.Fatal("error creating router: ", err.Error())
 	}
@@ -31,19 +29,19 @@ func GetAmountOutMinDir(pair listing.PairTokenAdvanced, value *big.Int, tax int6
 	}
 
 	// reduce tax + 5% from amountOutMin
+	log.Println("amounts")
 
-	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[1], big.NewInt(100-(tax+5))), big.NewInt(100))
+	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[len(amounts)-1], big.NewInt(100-(tax+5))), big.NewInt(100))
 
 	return amountOutMin
 
 }
-
-func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, direction string) *big.Int {
-	path := BuildPathDir(pair, direction)
-	client, _ := QuerryClient(pair)
+func CheckExpectedAmountOutS(snipeI SnipeStructure, direction string) *big.Int {
+	path := BuildPathDirS(snipeI, direction)
+	client, _ := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
 
-	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(pair.RouterAddress), client)
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
 	if err != nil {
 		log.Fatal("error creating router: ", err.Error())
 	}
@@ -51,18 +49,18 @@ func CheckExpectedAmountOut(pair listing.PairTokenAdvanced, value *big.Int, dire
 	// log.Printf("Getting amount out for 2%s", value.String())
 	// log.Printf("Path: %s", path)
 
-	amounts, err := router.GetAmountsOut(nil, value, path)
+	amounts, err := router.GetAmountsOut(nil, snipeI.Amounts.amountOut.bigAmount, path)
 	if err != nil {
 		log.Fatal("error getting amounts out 2: ", err.Error())
 	}
 
 	// log.Printf("Expected amount out: %s", amounts[1].String())
 
-	return amounts[1]
+	return amounts[len(amounts)-1]
 
 }
 
-func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client, pairInfo listing.PairTokenAdvanced, direction string) (*big.Int, *big.Int) {
+func AwaitToConfirmTxAndAmountsS(tx *types.Transaction, client *ethclient.Client, snipeI SnipeStructure, direction string) (*big.Int, *big.Int) {
 
 	bind.WaitMined(context.Background(), client, tx)
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
@@ -73,21 +71,21 @@ func AwaitToConfirmTxAndAmounts(tx *types.Transaction, client *ethclient.Client,
 			log.Println("not founded ", err)
 		}
 		if p {
-			AwaitToConfirmTxAndAmounts(transaction, client, pairInfo, direction)
+			AwaitToConfirmTxAndAmountsS(transaction, client, snipeI, direction)
 		} else {
 			receipt2, err := client.TransactionReceipt(context.Background(), transaction.Hash())
 			if err != nil {
 				log.Println("not founded ", err)
 			}
-			return GetAmountsFromReceipt(client, receipt2, pairInfo, direction)
+			return GetAmountsFromReceiptS(client, receipt2, snipeI, direction)
 
 		}
 	}
-	return GetAmountsFromReceipt(client, receipt, pairInfo, direction)
+	return GetAmountsFromReceiptS(client, receipt, snipeI, direction)
 
 }
 
-func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pairInfo listing.PairTokenAdvanced, direction string) (*big.Int, *big.Int) {
+func GetAmountsFromReceiptS(client *ethclient.Client, receipt *types.Receipt, snipeI SnipeStructure, direction string) (*big.Int, *big.Int) {
 
 	if receipt.Status == 1 {
 
@@ -103,27 +101,45 @@ func GetAmountsFromReceipt(client *ethclient.Client, receipt *types.Receipt, pai
 		log.Printf("Gas used: %s", gasUsed.String())
 		for _, logD := range receipt.Logs {
 			if direction == "out" {
-				nativeCoin := listing.GetNativeTokenForChain(pairInfo.ChainName)
-				if logD.Address.String() == nativeCoin {
-					// eventTransfer := erc20.Erc20Transfer{}
-					_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(nativeCoin), client)
-					if err != nil {
-						log.Fatal("error creating erc20 filterer: ", err.Error())
-					}
-					eventTransfer, err := _Erc20.ParseTransfer(*logD)
-					if err != nil {
-						log.Printf("error parsing transfer event ... continue")
-						continue
-					}
-					if eventTransfer.To.String() == "0x0000000000000000000000000000000000000000" {
-						return eventTransfer.Value, gasUsed
-					}
+				nativeCoin := listing.GetNativeTokenForChain(snipeI.ChainName)
+				if snipeI.Tokens[0].Address == nativeCoin {
+					if logD.Address.String() == nativeCoin {
+						// eventTransfer := erc20.Erc20Transfer{}
+						_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(nativeCoin), client)
+						if err != nil {
+							log.Fatal("error creating erc20 filterer: ", err.Error())
+						}
+						eventTransfer, err := _Erc20.ParseTransfer(*logD)
+						if err != nil {
+							log.Printf("error parsing transfer event ... continue")
+							continue
+						}
+						if eventTransfer.To.String() == "0x0000000000000000000000000000000000000000" {
+							return eventTransfer.Value, gasUsed
+						}
 
+					}
+				} else {
+					if logD.Address.String() == snipeI.Tokens[0].Address {
+						// eventTransfer := erc20.Erc20Transfer{}
+						_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(snipeI.Tokens[0].Address), client)
+						if err != nil {
+							log.Fatal("error creating erc20 filterer: ", err.Error())
+						}
+						eventTransfer, err := _Erc20.ParseTransfer(*logD)
+						if err != nil {
+							log.Printf("error parsing transfer event ... continue")
+							continue
+						}
+						if eventTransfer.To == commonF.GetUserInfo().FromAddress {
+							return eventTransfer.Value, gasUsed
+						}
+					}
 				}
 			} else {
-				if logD.Address.String() == pairInfo.TokenOut.Address {
+				if logD.Address.String() == snipeI.Tokens[len(snipeI.Tokens)-1].Address {
 					// eventTransfer := erc20.Erc20Transfer{}
-					_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(pairInfo.TokenOut.Address), client)
+					_Erc20, err := erc20.NewErc20Filterer(common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-1].Address), client)
 					if err != nil {
 						log.Fatal("error creating erc20 filterer: ", err.Error())
 					}
@@ -175,23 +191,23 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 	}
 }
 
-func ApproveSpenderToken(pairSpotted listing.PairTokenAdvanced) {
+func ApproveSpenderTokenS(snipeI SnipeStructure) {
 
 	log.Println("approving spender")
 
-	client, chainID := QuerryClient(pairSpotted)
+	client, chainID := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
 
-	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenOut.Address), client)
+	token, err := erc20.NewErc20(common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-1].Address), client)
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	amount := HexToInt("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
 
-	auth := CreateAuth(client, chainID)
+	auth := CreateAuthS(client, chainID, snipeI)
 
-	tx, err := token.Approve(auth, common.HexToAddress(pairSpotted.RouterAddress), amount)
+	tx, err := token.Approve(auth, common.HexToAddress(snipeI.RouterAddress), amount)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -200,17 +216,17 @@ func ApproveSpenderToken(pairSpotted listing.PairTokenAdvanced) {
 
 }
 
-func CheckIfApproveIsNeeded(pairSpotted listing.PairTokenAdvanced, amount *big.Int) bool {
+func CheckIfApproveIsNeededS(snipeI SnipeStructure, amount *big.Int) bool {
 
-	client, _ := QuerryClient(pairSpotted)
+	client, _ := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
 
-	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenOut.Address), client)
+	token, err := erc20.NewErc20(common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-1].Address), client)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	allowance, err := token.Allowance(nil, commonF.GetUserInfo().FromAddress, common.HexToAddress(pairSpotted.RouterAddress))
+	allowance, err := token.Allowance(nil, commonF.GetUserInfo().FromAddress, common.HexToAddress(snipeI.RouterAddress))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -221,26 +237,26 @@ func CheckIfApproveIsNeeded(pairSpotted listing.PairTokenAdvanced, amount *big.I
 	return false
 }
 
-func ChekLiquidityForInToken(pairSpotted listing.PairTokenAdvanced) bool {
+func ChekLiquidityForInTokenS(snipeI SnipeStructure) bool {
 
-	client, _ := QuerryClient(pairSpotted)
+	client, _ := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
 
 	// get the balance of the pairadress in the tokenIn
-	token, err := erc20.NewErc20(common.HexToAddress(pairSpotted.TokenIn.Address), client)
+	token, err := erc20.NewErc20(common.HexToAddress(snipeI.Tokens[0].Address), client)
 	if err != nil {
 		log.Println("error creating erc20: ", err.Error())
 		return false
 	}
 
-	balance, err := token.BalanceOf(nil, common.HexToAddress(pairSpotted.PairAddress))
+	balance, err := token.BalanceOf(nil, common.HexToAddress(snipeI.PairAddress))
 	if err != nil {
 		log.Println("error getting balance of pair: ", err.Error())
 		return false
 	}
 
 	//need at least 0.5 tokenIn to create a pair
-	one := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(pairSpotted.TokenIn.Decimals)), nil)
+	one := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(snipeI.Tokens[0].Decimals)), nil)
 	one = new(big.Int).Div(one, big.NewInt(10))
 	return balance.Cmp(one) != 1
 
@@ -264,6 +280,32 @@ func GetUserAvailableFundsForSpecificToken(client *ethclient.Client, path []comm
 
 	floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(tokenDecimals)), nil))).Float64()
 	return floatAmount
+}
+
+func GetUserAvailableFundsForInToken(client *ethclient.Client, snipeI SnipeStructure) float64 {
+	nativeCoin := listing.GetNativeTokenForChain(snipeI.ChainName)
+
+	if snipeI.Tokens[0].Address == nativeCoin {
+		return GetUserAvailableFundsForNativeToken(client, nativeCoin)
+	} else {
+		token, err := erc20.NewErc20(common.HexToAddress(snipeI.Tokens[0].Address), client)
+		if err != nil {
+			log.Fatal(err)
+		}
+		balance, err := token.BalanceOf(nil, commonF.GetUserInfo().FromAddress)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		tokenDecimals, err := token.Decimals(nil)
+		if err != nil {
+			log.Fatal(err)
+			tokenDecimals = 0
+		}
+
+		floatAmount, _ := new(big.Float).Quo(new(big.Float).SetInt(balance), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(tokenDecimals)), nil))).Float64()
+		return floatAmount
+	}
 }
 
 func GetUserAvailableFundsForNativeToken(client *ethclient.Client, nativeCoin string) float64 {

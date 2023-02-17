@@ -15,43 +15,36 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
+	"github.com/gabiwaxxxX/bot-cli/commonF"
 	"github.com/gabiwaxxxX/bot-cli/listing"
 )
 
-func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, sellTax int64) {
+func TrackGainsS(snipeI *SnipeStructure) {
 	log.Println("tracking gains")
-	go readInput(amounts, pairInfoToken)
-	bigFloatPercentatge := new(big.Float).Quo(new(big.Float).SetInt(big.NewInt(sellTax)), new(big.Float).SetInt(big.NewInt(100)))
+	go readInputS(snipeI)
 
 	for ok := true; ok; ok = true {
-		if amounts.amountOut.bigAmount.Cmp(big.NewInt(0)) == 0 {
+		if snipeI.Amounts.amountOut.bigAmount.Cmp(big.NewInt(0)) == 0 {
 			log.Println("amount out is 0")
 			break
 		}
-		if amounts.amountIn.floatAmount > 0 {
-			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
+		if snipeI.Amounts.amountIn.floatAmount > 0 {
+			expectedAmountOut := CheckExpectedAmountOutS(*snipeI, "out")
 			// expectedAmountOut - sellTax %
-			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(sellTax)), big.NewInt(100)))
-			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
-			// expectedAmountOutFloat - sellTax %
-			// fmt.Println("expectedAmountOutFloat", expectedAmountOutFloat)
-			expectedAmountOutFloat = new(big.Float).Sub(expectedAmountOutFloat, new(big.Float).Mul(expectedAmountOutFloat, bigFloatPercentatge))
-			// fmt.Println("expectedAmountOutFloat - sellTax %", expectedAmountOutFloat)
-			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
+			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(snipeI.Taxes.SellTax)), big.NewInt(100)))
+			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(snipeI.Tokens[0].Decimals)), nil)))
+			gain_not_string := new(big.Float).Mul(new(big.Float).Sub(new(big.Float).Quo(big.NewFloat(0).SetInt(expectedAmountOut), big.NewFloat(0).SetInt(snipeI.Amounts.amountIn.bigAmount)), big.NewFloat(1)), big.NewFloat(100))
 			// log.Println(amounts.amountIn.floatAmount, "========>", expectedAmountOutFloat.String(), " ======  gains ", gainPercentage, "%")
-			log.Printf("%.5f ========> %.5f ======  gains %.2f %%\n", amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
+			log.Printf("%.5f ========> %.5f ======  gains %.2f %%\n", snipeI.Amounts.amountIn.floatAmount, expectedAmountOutFloat, gain_not_string)
 
-			// if gain_not_string.Cmp(big.NewFloat(10)) == 1 {
-			// 	log.Println("gains are more than 10 %, selling half ... testing ")
-			// 	SellToken(amounts, pairInfoToken, 50)
-			// }
 			if gain_not_string.Cmp(big.NewFloat(100)) == 1 {
 				log.Println("gains are more than 100%, selling half")
-				SellToken(amounts, pairInfoToken, 50)
+				SellTokenS(snipeI, 50)
 			}
 			if gain_not_string.Cmp(big.NewFloat(-98)) == -1 {
-				isRugged := ChekLiquidityForInToken(pairInfoToken)
+				isRugged := ChekLiquidityForInTokenS(*snipeI)
 				if isRugged {
 					log.Printf("Got rugged sorry sir ...")
 					break
@@ -60,22 +53,21 @@ func TrackGains(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced, sellT
 			}
 			time.Sleep(time.Second * 1)
 		}
-		if amounts.amountIn.floatAmount < 0 {
-			realisedGains := -amounts.amountIn.floatAmount
+		if snipeI.Amounts.amountIn.floatAmount < 0 {
+			realisedGains := -snipeI.Amounts.amountIn.floatAmount
 
-			expectedAmountOut := CheckExpectedAmountOut(pairInfoToken, amounts.amountOut.bigAmount, "out")
-			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(sellTax)), big.NewInt(100)))
-			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairInfoToken.TokenIn.Decimals)), nil)))
-			expectedAmountOutFloat = new(big.Float).Sub(expectedAmountOutFloat, new(big.Float).Mul(expectedAmountOutFloat, bigFloatPercentatge))
+			expectedAmountOut := CheckExpectedAmountOutS(*snipeI, "out")
+			expectedAmountOut = new(big.Int).Sub(expectedAmountOut, new(big.Int).Div(new(big.Int).Mul(expectedAmountOut, big.NewInt(snipeI.Taxes.SellTax)), big.NewInt(100)))
+			expectedAmountOutFloat := new(big.Float).Quo(new(big.Float).SetInt(expectedAmountOut), new(big.Float).SetInt(big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(snipeI.Tokens[0].Decimals)), nil)))
 
-			log.Printf("Realised gains : %.5f of %v \n", realisedGains, pairInfoToken.TokenIn.Symbol)
+			log.Printf("Realised gains : %.5f of %v \n", realisedGains, snipeI.Tokens[0].Symbol)
 			log.Printf("Unrealised gains : %.5f ======  gains\n", expectedAmountOutFloat)
 			time.Sleep(time.Second * 1)
 		}
 
 	}
 }
-func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
+func readInputS(snipeI *SnipeStructure) {
 	reader := bufio.NewReader(os.Stdin)
 	for {
 		input, _, err := reader.ReadLine()
@@ -85,12 +77,12 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 		var amountIn float64
 		if strings.Contains(string(input), "buy") {
 			amountIn, _ = strconv.ParseFloat(strings.Split(string(input), " ")[1], 64)
-			Buy(amounts, pairInfoToken, amountIn)
+			BuyS(snipeI, amountIn)
 		}
 		switch string(input) {
 		case "sell":
 			fmt.Println("selling your amount of tokens")
-			SellToken(amounts, pairInfoToken, 100)
+			SellTokenS(snipeI, 100)
 		// case "s":
 		// 	fmt.Println("selling your amount of tokens fast ")
 		// 	SellTokensExpress(path)
@@ -99,17 +91,18 @@ func readInput(amounts *Amounts, pairInfoToken listing.PairTokenAdvanced) {
 		// 	SellTokensExpress(path)
 		case "half":
 			fmt.Println("half your amount of tokens")
-			SellToken(amounts, pairInfoToken, 50)
+			SellTokenS(snipeI, 50)
 
 		}
 	}
 }
 
-func FindingOptimalIn(amountIn *big.Int, buyTax int64, concernedPair listing.PairTokenAdvanced, auth *bind.TransactOpts, path []common.Address, to common.Address, deadline *big.Int) *big.Int {
-	ctx := context.Background()
-	client, _ := QuerryClient(concernedPair)
-	defer client.Close()
+func FindingOptimalInS(client *ethclient.Client, amountIn *big.Int, buyTax int64, snipeI SnipeStructure, auth *bind.TransactOpts) *big.Int {
+	to := commonF.GetUserInfo().FromAddress
+	deadline := big.NewInt(time.Now().Add(5 * time.Minute).Unix())
+	path := BuildPathDirS(snipeI, "in")
 
+	ctx := context.Background()
 	abiRouter, err := abi.JSON(strings.NewReader(UniswapV2Router.UniswapV2RouterABI))
 	if err != nil {
 		log.Printf("could not parse abi %v", err)
@@ -123,13 +116,13 @@ func FindingOptimalIn(amountIn *big.Int, buyTax int64, concernedPair listing.Pai
 	if err != nil {
 		log.Printf("could not parse method %v", err)
 	}
-	nativeCoin := listing.GetNativeTokenForChain(concernedPair.ChainName)
+	nativeCoin := listing.GetNativeTokenForChain(snipeI.ChainName)
 
 	// Lower and upper bounds for binary search
 	lowerBound := big.NewInt(0)
 	upperBound := amountIn
 
-	amountOutMin := GetAmountOutMinDir(concernedPair, amountIn, buyTax, "in")
+	amountOutMin := GetAmountOutMinDirS(client, snipeI, amountIn, buyTax, "in")
 
 	if path[0].String() == nativeCoin {
 		//test if the amountIn is enough to buy the token
@@ -153,7 +146,8 @@ func FindingOptimalIn(amountIn *big.Int, buyTax int64, concernedPair listing.Pai
 			mid := new(big.Int).Add(lowerBound, upperBound)
 			mid.Div(mid, big.NewInt(2))
 
-			amountOutMin := GetAmountOutMinDir(concernedPair, mid, buyTax, "in")
+			amountOutMin := GetAmountOutMinDirS(client, snipeI, mid, buyTax, "in")
+
 			value := mid
 			data, err := method1.Inputs.Pack(amountOutMin, path, to, deadline)
 			if err != nil {
@@ -195,7 +189,8 @@ func FindingOptimalIn(amountIn *big.Int, buyTax int64, concernedPair listing.Pai
 			mid := new(big.Int).Add(lowerBound, upperBound)
 			mid.Div(mid, big.NewInt(2))
 
-			amountOutMin := GetAmountOutMinDir(concernedPair, mid, buyTax, "in")
+			amountOutMin := GetAmountOutMinDirS(client, snipeI, mid, buyTax, "in")
+
 			data, err := method2.Inputs.Pack(mid, amountOutMin, path, to, deadline)
 
 			if err != nil {

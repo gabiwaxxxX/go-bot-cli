@@ -43,7 +43,7 @@ func ExtractPairInfo(address, chainName string, pairInfo chan PairInfo) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
+		log.Fatalf("error creating client: _ extracting Pair Info %s,%s,%s", address, rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(address)
@@ -106,7 +106,7 @@ func ExtractPairInfoL(address, chainName string, pairInfo chan PairInfoL) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
+		log.Fatalf("error creating client: _ extracting Pair L Info %s,%s,%s", address, rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(address)
@@ -231,7 +231,7 @@ func IsLiqAdded(pairToken PairTokenAdvanced) bool {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
+		log.Fatalf("error creating client: _ extracting is Liquid Info %s,%s,%s", pairToken.PairAddress, rpcURL, err.Error())
 	}
 	defer client.Close()
 	pairAddress := common.HexToAddress(pairToken.PairAddress)
@@ -280,7 +280,7 @@ func GetLPBPoolBalance(txHash string) *Vault.VaultPoolBalanceChanged {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Pair Info %s,%s", rpcURL, err.Error())
+		log.Fatalf("error creating client: _ extracting Pool Balance Info %s,%s", rpcURL, err.Error())
 	}
 	defer client.Close()
 	tx, err := client.TransactionReceipt(context.Background(), common.HexToHash(txHash))

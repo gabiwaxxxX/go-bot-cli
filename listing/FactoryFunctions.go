@@ -420,9 +420,11 @@ func StartForOldPairs() {
 	if err = cursor.All(context.TODO(), &results); err != nil {
 		log.Fatal("Error on decoding the document", err)
 	}
+
 	for _, result := range results {
 		if !commonF.ContainsString(activeListingChainList, result.ChainName) {
 			// Delete from results array
+			// log.Println("Not watching chain", result.ChainName)
 			results = RemovePairTokenAdvanced(results, result)
 
 		}

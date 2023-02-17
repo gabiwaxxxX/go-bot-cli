@@ -18,7 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
+func QuerryPairS(pairAddress string) SnipeStructure {
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
@@ -31,6 +31,7 @@ func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
 
 	waitingForLiqCollection := clientM.Database("mydb").Collection("PairCreatedV2")
 	var pair listing.PairTokenAdvanced
+	var snipe SnipeStructure
 	filter := bson.D{{"pairaddress", pairAddress}}
 	err = waitingForLiqCollection.FindOne(ctxM, filter).Decode(&pair)
 	if err != nil {
@@ -42,10 +43,20 @@ func QuerryPair(pairAddress string) listing.PairTokenAdvanced {
 				log.Printf("error inserting pair: %s", err.Error())
 			}
 		}
-		return pairFounded
+
+		snipe.ChainName = pairFounded.ChainName
+		snipe.RouterAddress = pairFounded.RouterAddress
+		snipe.Tokens = []listing.Token{pairFounded.TokenIn, pairFounded.TokenOut}
+		snipe.PairAddress = pairFounded.PairAddress
+		return snipe
 	}
 
-	return pair
+	snipe.ChainName = pair.ChainName
+	snipe.RouterAddress = pair.RouterAddress
+	snipe.Tokens = []listing.Token{pair.TokenIn, pair.TokenOut}
+	snipe.PairAddress = pair.PairAddress
+	return snipe
+
 }
 
 func FindYourLPOnChain(lpAddress string) listing.PairTokenAdvanced {
