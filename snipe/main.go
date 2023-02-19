@@ -163,6 +163,7 @@ func SellTokenS(snipeI *SnipeStructure, percentage int64) {
 	nativeCoin := listing.GetNativeTokenForChain(snipeI.ChainName)
 
 	auth := CreateAuthS(client, chainID, *snipeI)
+	auth.Value = big.NewInt(0)
 
 	// fmt.Println("SELLING : ", amounts.amountOut.bigAmount)
 

@@ -187,7 +187,7 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 
 	} else {
 		log.Println("Transaction has been rejected")
-		log.Printf("Transaction logs: %v\n", receipt.Logs)
+		log.Fatal("Transaction receipt: %v\n", receipt.TxHash)
 	}
 }
 
@@ -206,6 +206,7 @@ func ApproveSpenderTokenS(snipeI SnipeStructure) {
 	amount := HexToInt("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
 
 	auth := CreateAuthS(client, chainID, snipeI)
+	auth.Value = big.NewInt(0)
 
 	tx, err := token.Approve(auth, common.HexToAddress(snipeI.RouterAddress), amount)
 	if err != nil {

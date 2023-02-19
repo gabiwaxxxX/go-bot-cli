@@ -99,7 +99,7 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 
 func ScrapNbrOfHolders(chain, tokenAddress string) int {
 	url := GetTokenInfo(chain, tokenAddress)
-	// log.Println("User infos : ", url)
+	log.Println("User infos : ", url)
 	res := GetHTMl(url)
 	defer res.Body.Close()
 
@@ -110,12 +110,23 @@ func ScrapNbrOfHolders(chain, tokenAddress string) int {
 	}
 
 	// #ContentPlaceHolder1_tr_tokenHolders > div > div.col-md-8 > div > div
-	nbrHolders := doc.Find("#ContentPlaceHolder1_tr_tokenHolders > div > div.col-md-8 > div > div")
+	var nbrHolders *goquery.Selection
+	if chain == "ETH" {
+		nbrHolders = doc.Find("#ContentPlaceHolder1_tr_tokenHolders > div")
+	} else {
+		nbrHolders = doc.Find("#ContentPlaceHolder1_tr_tokenHolders > div > div.col-md-8 > div > div")
+
+	}
 	nbrHoldersText := nbrHolders.Text()
 	// 3 addresses => 3
 	// \n4\n => 4
-	nbrHoldersText = strings.Replace(nbrHoldersText, "\n", "", -1)
 	nbrHoldersText = strings.Replace(nbrHoldersText, " addresses", "", -1)
+	nbrHoldersText = strings.Replace(nbrHoldersText, ",", "", -1)
+
+	nbrHoldersText = strings.Replace(nbrHoldersText, "\n", "", -1)
+
+	nbrHoldersText = strings.Replace(nbrHoldersText, " ", "", -1)
+
 	// make it int
 
 	nbrHoldersInt := 0
