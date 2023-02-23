@@ -24,6 +24,7 @@ import (
 func TrackGainsS(snipeI *SnipeStructure) {
 	log.Println("tracking gains")
 	go readInputS(snipeI)
+	counter := 0
 
 	for ok := true; ok; ok = true {
 		if snipeI.Amounts.amountOut.bigAmount.Cmp(big.NewInt(0)) == 0 {
@@ -64,7 +65,17 @@ func TrackGainsS(snipeI *SnipeStructure) {
 			log.Printf("Unrealised gains : %.5f ======  gains\n", expectedAmountOutFloat)
 			time.Sleep(time.Second * 1)
 		}
+		counter++
+		if counter%60 == 0 {
+			log.Println("checking liquidity")
+			isRugged := ChekLiquidityForInTokenS(*snipeI)
+			if isRugged {
+				log.Printf("Got rugged sorry sir ...")
+				break
+			}
+			snipeI.Taxes.BuyTax, snipeI.Taxes.SellTax = GetOnlyBuyTaxesAndSellTaxes(*snipeI)
 
+		}
 	}
 }
 func readInputS(snipeI *SnipeStructure) {

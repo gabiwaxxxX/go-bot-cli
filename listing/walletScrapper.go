@@ -99,7 +99,7 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 
 func ScrapNbrOfHolders(chain, tokenAddress string) int {
 	url := GetTokenInfo(chain, tokenAddress)
-	log.Println("User infos : ", url)
+	// log.Println("User infos : ", url)
 	res := GetHTMl(url)
 	defer res.Body.Close()
 
