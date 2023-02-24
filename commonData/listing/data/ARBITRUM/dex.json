@@ -53,5 +53,11 @@
         "factory": "",
         "router": "0xdbc473BCca235B2477EE5ce80C22D81E3a2a7d91",
         "AMM": "https://exchange.frostswap.app/#/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
+    },
+        {
+        "name": "STERLING",
+        "factory": "0xF7A23B9A9dCB8d0aff67012565C5844C20C11AFC",
+        "router": "0x0cBD3aEa90538a1Cf3C60B05582b691f6d2b2B01",
+        "AMM": "https://exchange.frostswap.app/#/swap?inputCurrency=0xinputoutputCurrency=0xoutput"
     }
 ]

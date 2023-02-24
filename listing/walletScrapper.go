@@ -68,6 +68,7 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 	var table *goquery.Selection
 
 	if chain == "ETH" {
+		// if chain == "ETH" || chain == "ARBITRUM" {
 		table = doc.Find("#ContentPlaceHolder1_divTransactions > div.table-responsive > table > tbody")
 	} else {
 		table = doc.Find("#paywall_mask > table > tbody")
@@ -111,6 +112,7 @@ func ScrapNbrOfHolders(chain, tokenAddress string) int {
 
 	// #ContentPlaceHolder1_tr_tokenHolders > div > div.col-md-8 > div > div
 	var nbrHolders *goquery.Selection
+	// if chain == "ETH" || chain == "ARBITRUM" {
 	if chain == "ETH" {
 		nbrHolders = doc.Find("#ContentPlaceHolder1_tr_tokenHolders > div")
 	} else {
