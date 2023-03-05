@@ -198,14 +198,21 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 			fmt.Println()
-			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
+					if key == "XNC" {
+						log.Println("XNC")
+					}
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)
 					color.Unset()
 				} else {
-					fmt.Print("| ", key)
+					if f > 1 {
+						fmt.Print("| ", key, " (", f, ")")
+					} else {
+						fmt.Print("| ", key)
+					}
 				}
 			}
 			fmt.Println()
@@ -356,14 +363,21 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From().Hex())
 			fmt.Println()
-			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
+					if key == "XNC" {
+						log.Println("XNC")
+					}
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)
 					color.Unset()
 				} else {
-					fmt.Print("| ", key)
+					if f > 1 {
+						fmt.Print("| ", key, " (", f, ")")
+					} else {
+						fmt.Print("| ", key)
+					}
 				}
 			}
 			fmt.Println()
@@ -580,14 +594,21 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
 			txsUniqueMethod := ScrapEtherscanOwnerWallet(pairToken.ChainName, message.From().Hex())
 			fmt.Println()
-			for key, _ := range txsUniqueMethod {
-				if key == "Remove Liquidity..." || key == "Remove Liquidity" {
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
+					if key == "XNC" {
+						log.Println("XNC")
+					}
 					color.Set(color.FgRed, color.Bold)
 					fmt.Print("| ", key)
 					color.Unset()
 				} else {
-					fmt.Print("| ", key)
+					if f > 1 {
+						fmt.Print("| ", key, " (", f, ")")
+					} else {
+						fmt.Print("| ", key)
+					}
 				}
 			}
 			fmt.Println()
