@@ -23,6 +23,7 @@ type SnipeStructure struct {
 	ChainName     string
 	Taxes         Taxes
 	PairAddress   string
+	FeeTier       int
 }
 
 type Taxes struct {
@@ -33,7 +34,7 @@ type Taxes struct {
 func BuyFromStart(pairAddress string) {
 	t0 := time.Now()
 
-	snipeInstance := QuerryPairS(pairAddress)
+	snipeInstance := QuerryPairS(pairAddress, "V2")
 
 	client, chainID := QuerryClientS(snipeInstance.ChainName)
 	defer client.Close()

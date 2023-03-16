@@ -36,6 +36,7 @@ type PairTokenAdvanced struct {
 	RouterAddress   string
 	ChainName       string
 	From            string
+	FeeTier         int
 }
 
 type KnownTokenList struct {

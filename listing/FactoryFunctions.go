@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"strconv"
 	"sync"
 	"time"
 
@@ -300,6 +301,8 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 			tokenIn, tokenToScan := GetTokenToScan(chainName, t.Token0.String(), t.Token1.String())
 			newPairSpotted.TokenIn = tokenIn
+			FeeTierS := t.Fee.String()
+			newPairSpotted.FeeTier, _ = strconv.Atoi(FeeTierS)
 
 			tokenOutChan := make(chan Token, 1)
 
