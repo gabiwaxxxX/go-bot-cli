@@ -1,12 +1,14 @@
 package snipe
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"math"
 	"math/big"
 	"time"
 
+	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -139,6 +141,44 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	gasPrice, err := client.SuggestGasPrice(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var input []byte
+	if path[0].String() == nativeCoin {
+		tx1, err := router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+		input = tx1.Data()
+	} else {
+		tx1, err := router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
+		if err != nil {
+			log.Fatal(err)
+		}
+		input = tx1.Data()
+	}
+	to1 := common.HexToAddress(snipeI.RouterAddress)
+
+	msg := ethereum.CallMsg{
+		From:     auth.From,
+		To:       &to1,
+		Gas:      0,
+		GasPrice: gasPrice,
+		Value:    snipeI.Amounts.amountIn.bigAmount,
+		Data:     input,
+	}
+
+	estimatedGas, err := client.EstimateGas(context.Background(), msg)
+	if err != nil {
+		log.Fatalf("Failed to estimate gas: %v", err)
+	}
+	// log.Fatalf("Just testing ")
+
+	auth.GasLimit = estimatedGas
 
 	if path[0].String() == nativeCoin {
 		tx, err := router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
