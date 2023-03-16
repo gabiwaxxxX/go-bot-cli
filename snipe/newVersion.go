@@ -146,6 +146,9 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	if err != nil {
 		log.Fatal(err)
 	}
+	auth.GasLimit = 0
+
+	log.Printf("Auth:", auth)
 
 	var input []byte
 	if path[0].String() == nativeCoin {
@@ -176,7 +179,7 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	if err != nil {
 		log.Fatalf("Failed to estimate gas: %v", err)
 	}
-	// log.Fatalf("Just testing ")
+	log.Fatalf("Just testing ")
 
 	auth.GasLimit = estimatedGas
 
@@ -195,4 +198,45 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 
 	}
 
+}
+
+//
+
+func PrepareRawData(functionName string, amountIn *big.Int, amountOutMin *big.Int, path []common.Address, to common.Address, deadline *big.Int) []byte {
+	// Define the input parameter types for both functions
+	// inputParams := abi.Arguments{
+	// 	{
+	// 		Type: abi.Uint256Ty,
+	// 	},
+	// 	{
+	// 		Type: abi.SliceTy,
+	// 	},
+	// 	{
+	// 		Type: abi.AddressTy,
+	// 	},
+	// 	{
+	// 		Type: abi.Uint256Ty,
+	// 	},
+	// }
+
+	var packedData []byte
+	var err error
+
+	switch functionName {
+	case "swapExactETHForTokensSupportingFeeOnTransferTokens":
+		// Pack data for the swapExactETHForTokensSupportingFeeOnTransferTokens function
+		packedData, err = inputParams.Pack(amountOutMin, path, to, deadline)
+	case "swapExactTokensForTokensSupportingFeeOnTransferTokens":
+		// Pack data for the swapExactTokensForTokensSupportingFeeOnTransferTokens function
+		packedData, err = inputParams.Pack(amountIn, amountOutMin, path, to, deadline)
+	default:
+		log.Fatalf("Unsupported function name: %s", functionName)
+	}
+
+	if err != nil {
+		fmt.Println("Error packing data")
+		log.Fatal(err)
+	}
+
+	return packedData
 }

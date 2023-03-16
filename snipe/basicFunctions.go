@@ -54,7 +54,7 @@ func CreateAuthS(client *ethclient.Client, chainID *big.Int, snipeI SnipeStructu
 		log.Fatal(err)
 	}
 
-	auth.GasLimit = 3000000
+	auth.GasLimit = 0
 	auth.GasPrice, err = client.SuggestGasPrice(context.Background())
 	if err != nil {
 		log.Fatal("error getting gas price: ", err.Error())
