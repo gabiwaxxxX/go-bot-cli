@@ -214,7 +214,7 @@ func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
 
 	if allowance.Cmp(amount) == -1 {
 		log.Println("Approving spender")
-		tx, err := token.Approve(auth, common.HexToAddress(snipeI.RouterAddress), amount)
+		tx, err := token.Approve(auth, common.HexToAddress(snipeI.RouterAddress), HexToInt("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"))
 		if err != nil {
 			log.Fatal(err)
 		}

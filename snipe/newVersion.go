@@ -142,11 +142,6 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 
 	CheckBuyTokenAllowance(snipeI, snipeI.Amounts.amountIn.bigAmount)
 
-	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	gasPrice, err := client.SuggestGasPrice(context.Background())
 	if err != nil {
 		log.Fatal(err)
@@ -194,6 +189,10 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 
 	auth.GasLimit = estimatedGas
 
+	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
+	if err != nil {
+		log.Fatal(err)
+	}
 	if path[0].String() == nativeCoin {
 		tx, err := router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
 		if err != nil {
