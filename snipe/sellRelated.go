@@ -48,6 +48,8 @@ func TrackGainsS(snipeI *SnipeStructure) {
 				isRugged := ChekLiquidityForInTokenS(*snipeI)
 				if isRugged {
 					log.Printf("Got rugged sorry sir ...")
+					log.Printf("Trying to rescue you ....")
+					SellTokenS(snipeI, 100)
 					break
 				}
 
@@ -71,6 +73,9 @@ func TrackGainsS(snipeI *SnipeStructure) {
 			isRugged := ChekLiquidityForInTokenS(*snipeI)
 			if isRugged {
 				log.Printf("Got rugged sorry sir ...")
+				log.Printf("Trying to rescue you ....")
+				SellTokenS(snipeI, 100)
+
 				break
 			}
 			snipeI.Taxes.BuyTax, snipeI.Taxes.SellTax = GetOnlyBuyTaxesAndSellTaxes(*snipeI)
