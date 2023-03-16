@@ -6,9 +6,11 @@ import (
 	"log"
 	"math"
 	"math/big"
+	"strings"
 	"time"
 
 	"github.com/ethereum/go-ethereum"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -138,6 +140,8 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	path := BuildPathDirS(snipeI, "in")
 	nativeCoin := listing.GetNativeTokenForChain(snipeI.ChainName)
 
+	CheckBuyTokenAllowance(snipeI, snipeI.Amounts.amountIn.bigAmount)
+
 	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
 	if err != nil {
 		log.Fatal(err)
@@ -147,40 +151,46 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	if err != nil {
 		log.Fatal(err)
 	}
-	auth.GasLimit = 0
+	// auth.GasLimit = 0
 
-	log.Printf("Auth:", auth)
+	// log.Printf("Auth:", auth)
 
 	var input []byte
 	if path[0].String() == nativeCoin {
-		tx1, err := router.SwapExactETHForTokensSupportingFeeOnTransferTokens(auth, amountOutMin, path, to, deadline)
-		if err != nil {
-			log.Fatal(err)
-		}
-		input = tx1.Data()
+		input = PrepareRawData("swapExactETHForTokensSupportingFeeOnTransferTokens", snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
 	} else {
-		tx1, err := router.SwapExactTokensForTokensSupportingFeeOnTransferTokens(auth, snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
-		if err != nil {
-			log.Fatal(err)
-		}
-		input = tx1.Data()
+		input = PrepareRawData("swapExactTokensForTokensSupportingFeeOnTransferTokens", snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
 	}
 	to1 := common.HexToAddress(snipeI.RouterAddress)
 
-	msg := ethereum.CallMsg{
-		From:     auth.From,
-		To:       &to1,
-		Gas:      0,
-		GasPrice: gasPrice,
-		Value:    snipeI.Amounts.amountIn.bigAmount,
-		Data:     input,
+	var msg ethereum.CallMsg
+	if path[0].String() == nativeCoin {
+
+		msg = ethereum.CallMsg{
+			From:     auth.From,
+			To:       &to1,
+			Gas:      0,
+			GasPrice: gasPrice,
+			Value:    snipeI.Amounts.amountIn.bigAmount,
+			Data:     input,
+		}
+	} else {
+		msg = ethereum.CallMsg{
+			From:     auth.From,
+			To:       &to1,
+			Gas:      0,
+			GasPrice: gasPrice,
+			Value:    big.NewInt(0),
+			Data:     input,
+		}
 	}
 
 	estimatedGas, err := client.EstimateGas(context.Background(), msg)
 	if err != nil {
 		log.Fatalf("Failed to estimate gas: %v", err)
 	}
-	log.Fatalf("Just testing ")
+	log.Printf("Estimated gas: %d", estimatedGas)
+	// log.Fatalf("Just testing ")
 
 	auth.GasLimit = estimatedGas
 
@@ -204,32 +214,26 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 //
 
 func PrepareRawData(functionName string, amountIn *big.Int, amountOutMin *big.Int, path []common.Address, to common.Address, deadline *big.Int) []byte {
-	// Define the input parameter types for both functions
-	// inputParams := abi.Arguments{
-	// 	{
-	// 		Type: abi.Uint256Ty,
-	// 	},
-	// 	{
-	// 		Type: abi.SliceTy,
-	// 	},
-	// 	{
-	// 		Type: abi.AddressTy,
-	// 	},
-	// 	{
-	// 		Type: abi.Uint256Ty,
-	// 	},
-	// }
+
+	UniswapV2RouterABI, err := abi.JSON(strings.NewReader(UniswapV2Router.UniswapV2RouterABI))
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	var packedData []byte
-	var err error
+	method, ok := UniswapV2RouterABI.Methods[functionName]
+	if !ok {
+		fmt.Println("Error packing data")
+	}
 
 	switch functionName {
 	case "swapExactETHForTokensSupportingFeeOnTransferTokens":
 		// Pack data for the swapExactETHForTokensSupportingFeeOnTransferTokens function
-		packedData, err = inputParams.Pack(amountOutMin, path, to, deadline)
+
+		packedData, err = UniswapV2RouterABI.Pack(method.Name, amountOutMin, path, to, deadline)
 	case "swapExactTokensForTokensSupportingFeeOnTransferTokens":
 		// Pack data for the swapExactTokensForTokensSupportingFeeOnTransferTokens function
-		packedData, err = inputParams.Pack(amountIn, amountOutMin, path, to, deadline)
+		packedData, err = UniswapV2RouterABI.Pack(method.Name, amountIn, amountOutMin, path, to, deadline)
 	default:
 		log.Fatalf("Unsupported function name: %s", functionName)
 	}

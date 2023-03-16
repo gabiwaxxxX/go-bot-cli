@@ -191,6 +191,40 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 	}
 }
 
+func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
+	log.Println("Checking allowance of token ", snipeI.Tokens[0].Address, " for ", snipeI.RouterAddress)
+
+	client, chainID := QuerryClientS(snipeI.ChainName)
+	defer client.Close()
+
+	token, err := erc20.NewErc20(common.HexToAddress(snipeI.Tokens[0].Address), client)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	auth := CreateAuthS(client, chainID, snipeI)
+	auth.Value = big.NewInt(0)
+
+	allowance, err := token.Allowance(&bind.CallOpts{}, commonF.GetUserInfo().FromAddress, common.HexToAddress(snipeI.RouterAddress))
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Println("Allowance: ", allowance)
+	log.Println("Amount: ", amount)
+
+	if allowance.Cmp(amount) == -1 {
+		log.Println("Approving spender")
+		tx, err := token.Approve(auth, common.HexToAddress(snipeI.RouterAddress), amount)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		AwaitToConfirmTx(tx, client)
+
+	}
+
+}
+
 func ApproveSpenderTokenS(snipeI SnipeStructure) {
 
 	log.Println("approving spender")
