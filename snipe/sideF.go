@@ -192,7 +192,7 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 }
 
 func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
-	log.Println("Checking allowance of token ", snipeI.Tokens[0].Address, " for ", snipeI.RouterAddress)
+	// log.Println("Checking allowance of token ", snipeI.Tokens[0].Address, " for ", snipeI.RouterAddress)
 
 	client, chainID := QuerryClientS(snipeI.ChainName)
 	defer client.Close()
@@ -209,8 +209,8 @@ func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Println("Allowance: ", allowance)
-	log.Println("Amount: ", amount)
+	// log.Println("Allowance: ", allowance)
+	// log.Println("Amount: ", amount)
 
 	if allowance.Cmp(amount) == -1 {
 		log.Println("Approving spender")
