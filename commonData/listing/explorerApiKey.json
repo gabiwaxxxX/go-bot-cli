@@ -10,6 +10,11 @@
         "Explorer_URL": "https://api.arbiscan.io/api"
     },
     {
+        "chainName": "ZKSYNC",
+        "API_KEY": "YYV1RZNEDS41XDJTZKAGGW3AX8WXH9TZTR",
+        "Explorer_URL": "https://api.arbiscan.io/api"
+    },
+    {
         "chainName": "FTM",
         "API_KEY": "MWSP6D34EZMWIMGFYENVWWFUFY76NZBHJT",
         "Explorer_URL": "https://api.ftmscan.com/api"

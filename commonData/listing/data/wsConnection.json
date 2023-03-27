@@ -44,6 +44,12 @@
         ]
     },
     {
+        "chainName": "ZKSYNC",
+        "rpcUrls": [
+            "wss://mainnet.era.zksync.io/ws"
+        ]
+    },
+    {
         "chainName": "FTM",
         "rpcUrls": [
             "wss://fantom-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
