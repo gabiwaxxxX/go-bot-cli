@@ -173,12 +173,21 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
 	// var txT
 	if err != nil {
-		log.Printf("not founded", err)
-		receipt = nil
-		// txT,_, err = client.TransactionByHash(context.Background(), tx.Hash())
-		// if err != nil {
-		// 	log.Fatal("not founded", err)
-		// }
+		log.Printf("not founded from approving", err)
+		transaction, p, err := client.TransactionByHash(context.Background(), tx.Hash())
+		if err != nil {
+			log.Println("not founded ", err)
+		}
+		if p {
+			AwaitToConfirmTx(transaction, client)
+		} else {
+			receipt, err = client.TransactionReceipt(context.Background(), transaction.Hash())
+			if err != nil {
+				log.Println("not founded ", err)
+			}
+
+		}
+
 	}
 
 	if receipt.Status == 1 {
@@ -209,8 +218,6 @@ func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	// log.Println("Allowance: ", allowance)
-	// log.Println("Amount: ", amount)
 
 	if allowance.Cmp(amount) == -1 {
 		log.Println("Approving spender")
@@ -218,6 +225,8 @@ func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
 		if err != nil {
 			log.Fatal(err)
 		}
+		log.Println("Approve tx: ", tx)
+		log.Println("Approve tx: ", tx.Hash().Hex())
 
 		AwaitToConfirmTx(tx, client)
 

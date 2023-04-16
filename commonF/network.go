@@ -17,6 +17,7 @@ func GetClient(rpcURL string) (*ethclient.Client, error) {
 }
 
 func BaseClient(webSocktetURL string) (*rpc.Client, error) {
+	log.Println("Connecting to Ethereum client : ", webSocktetURL)
 	baseClient, err := rpc.Dial(webSocktetURL)
 	if err != nil {
 		log.Fatal("Failed to connect to the Ethereum client:", err)
