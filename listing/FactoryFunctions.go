@@ -26,7 +26,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27016"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -229,7 +229,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27016"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -416,7 +416,7 @@ func StartForOldPairs() {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27016"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -474,7 +474,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27016"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
