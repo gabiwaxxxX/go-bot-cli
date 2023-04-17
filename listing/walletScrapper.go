@@ -19,7 +19,10 @@ func GetHTMl(url string) *http.Response {
 	}
 
 	if res.StatusCode != 200 {
-		log.Fatalf("status code error: %d %s", res.StatusCode, res.Status)
+		log.Printf("status code error: %d %s", res.StatusCode, res.Status)
+		log.Println("url : ", url)
+		return nil
+		// log.Fatalf("status code error: %d %s", res.StatusCode, res.Status)
 	}
 	return res
 
@@ -57,6 +60,9 @@ func ScrapEtherscanOwnerWallet(chain, address string) map[string]int {
 	url := GetFromInfo(chain, address)
 	// log.Println("User infos : ", url)
 	res := GetHTMl(url)
+	if res == nil {
+		return nil
+	}
 	defer res.Body.Close()
 
 	// Load the HTML document
@@ -102,6 +108,9 @@ func ScrapNbrOfHolders(chain, tokenAddress string) int {
 	url := GetTokenInfo(chain, tokenAddress)
 	// log.Println("User infos : ", url)
 	res := GetHTMl(url)
+	if res == nil {
+		return 0
+	}
 	defer res.Body.Close()
 
 	// Load the HTML document
