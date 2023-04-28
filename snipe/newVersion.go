@@ -188,6 +188,7 @@ func CreateTxBuy(client *ethclient.Client, snipeI SnipeStructure, auth *bind.Tra
 	// log.Fatalf("Just testing ")
 
 	auth.GasLimit = estimatedGas
+	auth.GasLimit = auth.GasLimit * 110 / 100
 
 	router, err := UniswapV2Router.NewUniswapV2Router(common.HexToAddress(snipeI.RouterAddress), client)
 	if err != nil {

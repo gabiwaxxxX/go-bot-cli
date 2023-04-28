@@ -1,10 +1,12 @@
 package snipe
 
 import (
+	"context"
 	"log"
 	"math/big"
 	"time"
 
+	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
@@ -49,13 +51,62 @@ func SellTokenS(snipeI *SnipeStructure, percentage int64) {
 	auth := CreateAuthS(client, chainID, *snipeI)
 	auth.Value = big.NewInt(0)
 
-	// fmt.Println("SELLING : ", amounts.amountOut.bigAmount)
+	// get gas limit //
 
-	// half of my token
+	gasPrice, err := client.SuggestGasPrice(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	// auth.GasLimit = 0
 
+	// log.Printf("Auth:", auth)
 	bigFloatPercentatge := new(big.Float).Quo(new(big.Float).SetInt(big.NewInt(percentage)), new(big.Float).SetInt(big.NewInt(100)))
 	amountInFloat := new(big.Float).Mul(new(big.Float).SetInt(snipeI.Amounts.amountOut.bigAmount), bigFloatPercentatge)
 	amountIn, _ := amountInFloat.Int(nil)
+	amountOutMin := GetAmountOutMinDirS(client, *snipeI, amountIn, sellTax, "out")
+
+	var input []byte
+	if path[len(path)-1].String() == nativeCoin {
+		input = PrepareRawData("SwapExactTokensForETHSupportingFeeOnTransferTokens", snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
+	} else {
+		input = PrepareRawData("swapExactTokensForTokensSupportingFeeOnTransferTokens", snipeI.Amounts.amountIn.bigAmount, amountOutMin, path, to, deadline)
+	}
+	to1 := common.HexToAddress(snipeI.RouterAddress)
+
+	var msg ethereum.CallMsg
+	if path[len(path)-1].String() == nativeCoin {
+
+		msg = ethereum.CallMsg{
+			From:     auth.From,
+			To:       &to1,
+			Gas:      0,
+			GasPrice: gasPrice,
+			Value:    big.NewInt(0),
+			Data:     input,
+		}
+	} else {
+		msg = ethereum.CallMsg{
+			From:     auth.From,
+			To:       &to1,
+			Gas:      0,
+			GasPrice: gasPrice,
+			Value:    big.NewInt(0),
+			Data:     input,
+		}
+	}
+
+	estimatedGas, err := client.EstimateGas(context.Background(), msg)
+	if err != nil {
+		log.Fatalf("Failed to estimate gas: %v", err)
+	}
+	log.Printf("Estimated gas: %d", estimatedGas)
+
+	auth.GasLimit = estimatedGas
+	auth.GasLimit = auth.GasLimit * 110 / 100
+
+	// fmt.Println("SELLING : ", amounts.amountOut.bigAmount)
+
+	// half of my token
 
 	// not working return 0
 
@@ -63,7 +114,6 @@ func SellTokenS(snipeI *SnipeStructure, percentage int64) {
 
 	//floatAmount should be the percentage of amounts.amountIn.floatAmount
 
-	amountOutMin := GetAmountOutMinDirS(client, *snipeI, amountIn, sellTax, "out")
 	// amountOutMin := big.NewInt(0)
 	var tx *types.Transaction
 	if path[len(path)-1].String() == nativeCoin {
