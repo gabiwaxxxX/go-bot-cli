@@ -32,11 +32,11 @@ func GetAmountOutMinDirS(client *ethclient.Client, snipeI SnipeStructure, value 
 		log.Fatal("error getting amounts out 1: ", err.Error())
 	}
 
+	// reduce tax + 5% from amountOutMin => sleepage ?
 	log.Println("amounts")
 	var slipage int64 = 10
 
 	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[len(amounts)-1], big.NewInt(100-(tax+slipage))), big.NewInt(100))
-	// amountOutMin := amounts[len(amounts)-1]
 
 	return amountOutMin
 
