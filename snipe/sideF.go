@@ -2,9 +2,13 @@ package snipe
 
 import (
 	"context"
+	"encoding/hex"
 	"log"
 	"math/big"
+	"strings"
 
+	"github.com/ethereum/go-ethereum"
+	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -28,10 +32,11 @@ func GetAmountOutMinDirS(client *ethclient.Client, snipeI SnipeStructure, value 
 		log.Fatal("error getting amounts out 1: ", err.Error())
 	}
 
-	// reduce tax + 5% from amountOutMin
 	log.Println("amounts")
+	var slipage int64 = 10
 
-	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[len(amounts)-1], big.NewInt(100-(tax+5))), big.NewInt(100))
+	amountOutMin := new(big.Int).Div(new(big.Int).Mul(amounts[len(amounts)-1], big.NewInt(100-(tax+slipage))), big.NewInt(100))
+	// amountOutMin := amounts[len(amounts)-1]
 
 	return amountOutMin
 
@@ -87,15 +92,15 @@ func AwaitToConfirmTxAndAmountsS(tx *types.Transaction, client *ethclient.Client
 
 func GetAmountsFromReceiptS(client *ethclient.Client, receipt *types.Receipt, snipeI SnipeStructure, direction string) (*big.Int, *big.Int) {
 
+	tx, _, err := client.TransactionByHash(context.Background(), receipt.TxHash)
+	if err != nil {
+		log.Fatal("error getting transaction: ", err.Error())
+	}
 	if receipt.Status == 1 {
 
 		//gas usage * gas price
 		gasUsed := big.NewInt(int64(receipt.GasUsed))
 		log.Printf("Gas used 1 : %s", gasUsed.String())
-		tx, _, err := client.TransactionByHash(context.Background(), receipt.TxHash)
-		if err != nil {
-			log.Fatal("error getting transaction: ", err.Error())
-		}
 		gasPrice := tx.GasPrice()
 		gasUsed.Mul(gasUsed, gasPrice)
 		log.Printf("Gas used: %s", gasUsed.String())
@@ -158,6 +163,14 @@ func GetAmountsFromReceiptS(client *ethclient.Client, receipt *types.Receipt, sn
 		}
 	} else {
 		log.Println("Transaction has been rejected")
+
+		revertReason, err := GetRevertReason(client, tx)
+		if err != nil {
+			log.Printf("Error while fetching revert reason: %v", err)
+		} else {
+			log.Printf("Revert Reason: %v", revertReason)
+		}
+
 		log.Printf("Transaction receipt: %v\n", receipt.TxHash)
 		log.Printf("Transaction logs: %v\n", receipt.Logs)
 
@@ -196,9 +209,67 @@ func AwaitToConfirmTx(tx *types.Transaction, client *ethclient.Client) {
 
 	} else {
 		log.Println("Transaction has been rejected")
-		log.Fatal("Transaction receipt: %v\n", receipt.TxHash)
+		revertReason, err := GetRevertReason(client, tx)
+		if err != nil {
+			log.Printf("Error while fetching revert reason: %v", err)
+		} else {
+			log.Printf("Revert Reason: %v", revertReason)
+		}
+		log.Fatalf("Transaction receipt: %v\n", receipt.TxHash)
 	}
 }
+
+func GetRevertReason(client *ethclient.Client, tx *types.Transaction) (string, error) {
+	ctx := context.Background()
+	chainID, err := client.NetworkID(ctx)
+	if err != nil {
+		log.Fatal("NetworkID ", err)
+	}
+	signer := types.NewLondonSigner(chainID)
+
+	message, err := tx.AsMessage(signer, nil)
+	if err != nil {
+		log.Fatalln("AsMessage ", err)
+	}
+
+	msg := ethereum.CallMsg{
+		From:     message.From(),
+		To:       tx.To(),
+		Gas:      tx.Gas(),
+		GasPrice: tx.GasPrice(),
+		Value:    tx.Value(),
+		Data:     tx.Data(),
+	}
+
+	receipt, err := client.TransactionReceipt(context.Background(), tx.Hash())
+	if err != nil {
+		return "", err
+	}
+
+	data, err := client.CallContract(context.Background(), msg, big.NewInt(receipt.BlockNumber.Int64()))
+	if err != nil {
+		return "", err
+	}
+	log.Println("data", data)
+
+	// If the first four bytes equal 0x08c379a0, it's an error.
+	if len(data) >= 4 && hex.EncodeToString(data[:4]) == "08c379a0" {
+		var errorMsg string
+		method, err := abi.JSON(strings.NewReader(abiRevertReason))
+		if err != nil {
+			return "", err
+		}
+
+		err = method.UnpackIntoInterface(&errorMsg, "Error", data)
+		if err != nil {
+			return "", err
+		}
+		return errorMsg, nil
+	}
+	return "", nil
+}
+
+const abiRevertReason = `[{"constant":true,"inputs":[{"name":"","type":"string"}],"name":"Error","outputs":[],"type":"function"}]`
 
 func CheckBuyTokenAllowance(snipeI SnipeStructure, amount *big.Int) {
 	// log.Println("Checking allowance of token ", snipeI.Tokens[0].Address, " for ", snipeI.RouterAddress)

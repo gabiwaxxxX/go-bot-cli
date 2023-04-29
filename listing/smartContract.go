@@ -64,6 +64,7 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 	params.Add("module", "contract")
 
 	base.RawQuery = params.Encode()
+	log.Println("URL: ", base.String())
 	resp, err := http.Get(base.String())
 	if err != nil {
 		log.Println("Oh no! Got: ")
@@ -106,13 +107,36 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 		color.Set(color.FgGreen)
 		log.Println("Contract verified")
 		color.Unset()
-		ExtractSocialsFromContract(etherscan_response.Result[0].SourceCode)
+		// ExtractSocialsFromContract(etherscan_response.Result[0].SourceCode)
+		// functions := ParseFunctions(etherscan_response.Result[0].SourceCode)
+		// for _, function := range functions {
+		// 	fmt.Println(function)
+		// 	fmt.Println("--------------------------------------------")
+		// }
 		// ExtractTransferFunction(etherscan_response.Result[0].SourceCode)
 
 	}
 
 	return etherscan_response
 
+}
+
+func ParseFunctions(input string) []string {
+	re := regexp.MustCompile(`(?ms)function\s+([^\s(]+)\s*\([^)]*\)[^{]*{([^}]*)}`)
+	re2 := regexp.MustCompile(`(?ms)function\s+([^\s(]+)\s*\([^)]*\)\s*{([^}]*)}`)
+	matches := re.FindAllStringSubmatch(input, -1)
+	if len(matches) == 0 {
+		matches = re2.FindAllStringSubmatch(input, -1)
+	}
+
+	var functions []string
+	for _, match := range matches {
+		functionName := strings.TrimSpace(match[1])
+		functionBody := strings.TrimSpace(match[2])
+		functions = append(functions, fmt.Sprintf("Function Name: %s\nFunction Body:\n%s", functionName, functionBody))
+	}
+
+	return functions
 }
 
 func GetExplorerInfoFromChain(chain string) (string, string, error) {
