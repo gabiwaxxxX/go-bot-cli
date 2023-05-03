@@ -234,6 +234,9 @@ func PrepareRawData(functionName string, amountIn *big.Int, amountOutMin *big.In
 	case "swapExactTokensForTokensSupportingFeeOnTransferTokens":
 		// Pack data for the swapExactTokensForTokensSupportingFeeOnTransferTokens function
 		packedData, err = UniswapV2RouterABI.Pack(method.Name, amountIn, amountOutMin, path, to, deadline)
+	case "SwapExactTokensForETHSupportingFeeOnTransferTokens":
+		// Pack data for the swapExactTokensForTokensSupportingFeeOnTransferTokens function
+		packedData, err = UniswapV2RouterABI.Pack(method.Name, amountIn, amountOutMin, path, to, deadline)
 	default:
 		log.Fatalf("Unsupported function name: %s", functionName)
 	}

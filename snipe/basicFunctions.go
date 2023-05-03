@@ -61,7 +61,7 @@ func CreateAuthS(client *ethclient.Client, chainID *big.Int, snipeI SnipeStructu
 	}
 
 	// add 10% to auth.GasPrice *big.Int
-	auth.GasPrice = new(big.Int).Div(new(big.Int).Mul(auth.GasPrice, big.NewInt(130)), big.NewInt(100))
+	auth.GasPrice = new(big.Int).Div(new(big.Int).Mul(auth.GasPrice, big.NewInt(105)), big.NewInt(100))
 	if snipeI.Tokens[0].Address == nativeCoin {
 		auth.Value = snipeI.Amounts.amountIn.bigAmount
 	}
