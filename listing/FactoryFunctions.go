@@ -190,9 +190,9 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			}
 			if tx.To() != nil {
-				liquidity := tx.To().String()
+				// liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
-				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
+				// log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 			}
 			pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
@@ -389,9 +389,9 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			pairCreatedCollectionV3.InsertOne(context.TODO(), newPairSpotted)
 
 			if tx.To() != nil {
-				liquidity := tx.To().String()
+				// liquidity := tx.To().String()
 				color.Set(color.FgGreen, color.Bold)
-				log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
+				// log.Printf("ADD LIQUIDITY DETECTED ON Factory : %s\n", liquidity) // Factory used
 				color.Unset()
 
 			}

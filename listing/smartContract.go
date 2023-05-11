@@ -106,6 +106,9 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 	} else {
 		color.Set(color.FgGreen)
 		log.Println("Contract verified")
+		log.Println("Contract name: ", etherscan_response.Result[0].ContractName)
+		count := CountPragmaSolidity(etherscan_response.Result[0].SourceCode)
+		fmt.Printf("Number of 'pragma solidity': %d\n", count)
 		color.Unset()
 		// ExtractSocialsFromContract(etherscan_response.Result[0].SourceCode)
 		// functions := ParseFunctions(etherscan_response.Result[0].SourceCode)
@@ -119,6 +122,13 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 
 	return etherscan_response
 
+}
+
+func CountPragmaSolidity(code string) int {
+	if strings.Count(code, "sources\":") == 0 {
+		return 1
+	}
+	return strings.Count(code, "pragma solidity")
 }
 
 func ParseFunctions(input string) []string {
