@@ -8,9 +8,10 @@
     {
         "chainName": "ETH",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=ethereum&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
+            "wss://api.zmok.io/mainnet/lm3mvejuxurds53q",
             "wss://mainnet.infura.io/ws/v3/79a1ea72b2224925998fa4982751f236",
-            "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob",
-            "wss://api.zmok.io/mainnet/lm3mvejuxurds53q"
+            "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob"
         ]
     },
     {
@@ -26,9 +27,11 @@
     {
         "chainName": "ARBITRUM",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=arbitrum&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
+            "wss://arb-mainnet.g.alchemy.com/v2/GoM5fqj22-JJh9k1hd9AZxOLhl4MwynG",
             "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_",
-            "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
             "wss://rpc.ankr.com/arbitrum/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
+            "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
             "wss://warmhearted-wandering-aura.arbitrum-mainnet.discover.quiknode.pro/1b15c4a3c165b1342d0b57543f6afe5f5da39216/",
             "wss://arb1.arbitrum.io/ws",
             "wss://arb1.arbitrum.io/feed"
@@ -46,12 +49,14 @@
     {
         "chainName": "ZKSYNC",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=zksync&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://mainnet.era.zksync.io/ws"
         ]
     },
     {
         "chainName": "FTM",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=fantom&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://fantom-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
             "wss://ftm.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
             "wss://rpc.ankr.com/fantom/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
@@ -84,6 +89,7 @@
     {
         "chainName": "EVMOS",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=metis&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://evmos-mainnet.public.blastapi.io"
         ]
     },
