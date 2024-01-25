@@ -1,4 +1,7 @@
 version: '3.8'
+networks:
+  ultimate:
+    external: true
 services:
   mongodb:
     image: mongo:6-jammy
@@ -6,5 +9,14 @@ services:
       - '27017:27017'
     volumes:
       - dbdata6:/data/db
+    networks:
+      - ultimate
+  blo-cli-listing:
+    build: .
+    networks:
+      - ultimate
+    depends_on:
+      - mongodb
+    restart: always
 volumes:
   dbdata6:
