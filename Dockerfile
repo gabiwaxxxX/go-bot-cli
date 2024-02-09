@@ -20,4 +20,4 @@ COPY --from=build-stage /bot-cli /bot-cli
 COPY ./commonData ./commonData
 
 
-CMD ["/bot-cli","listing"]
+ENTRYPOINT ["./app"]
