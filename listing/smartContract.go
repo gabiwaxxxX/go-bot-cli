@@ -64,7 +64,7 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 	params.Add("module", "contract")
 
 	base.RawQuery = params.Encode()
-	log.Println("URL: ", base.String())
+	// log.Println("URL: ", base.String())
 	resp, err := http.Get(base.String())
 	if err != nil {
 		log.Println("Oh no! Got: ")

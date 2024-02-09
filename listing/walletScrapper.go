@@ -19,8 +19,9 @@ func GetHTMl(url string) *http.Response {
 	}
 
 	if res.StatusCode != 200 {
-		log.Printf("status code error: %d %s", res.StatusCode, res.Status)
-		log.Println("url : ", url)
+		// log.Printf("wallet scrapper GetHTMl => status code error: %d %s", res.StatusCode, res.Status)
+		// log.Println("url : ", url)
+		log.Printf("can't get wallet scrapper")
 		return nil
 		// log.Fatalf("status code error: %d %s", res.StatusCode, res.Status)
 	}

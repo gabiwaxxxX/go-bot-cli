@@ -2,6 +2,7 @@
     {
         "chainName": "OPTIMISM",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=optimism&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://opt-mainnet.g.alchemy.com/v2/emXlEjYn7kNuMXwVjE4E7G2ifWtvJweu"
         ]
     },
@@ -17,6 +18,7 @@
     {
         "chainName": "BSC",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=bsc&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://rpc.ankr.com/bsc/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
             "wss://ws-nd-704-561-297.p2pify.com/87e745b5fe7dbee81ad49f47a0f3c448",
             "wss://bsc-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
@@ -40,6 +42,7 @@
     {
         "chainName": "AVAX",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=avalanche&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://rpc.ankr.com/avalanche/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
             "wss://avax.getblock.io/mainnet/c13befab-b173-49d9-89c8-236a29693647/ext/bc/C/ws",
             "wss://rpc.ankr.com/avalanche/ws/0049496ac9dd2d6cc6b60bedad88e5d5d55702528390a789b97811c4983ffba4",
@@ -67,6 +70,7 @@
     {
         "chainName": "MATIC",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=polygon&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI",
             "wss://ws-matic-mainnet.chainstacklabs.com",
             "wss://rpc-mainnet.matic.network",
@@ -77,6 +81,7 @@
     {
         "chainName": "METIS",
         "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=metis&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
             "wss://andromeda-ws.metis.io"
         ]
     },
