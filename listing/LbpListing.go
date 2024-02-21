@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/fatih/color"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/CopperProxyV2"
@@ -90,7 +91,8 @@ func NewLBP(wss string, lpbInfo LBP) {
 				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
 			}
 
-			message, err := tx.AsMessage(signer, nil)
+			message, err := core.TransactionToMessage(tx, signer, nil)
+
 			if err != nil {
 				log.Fatalln("AsMessage ", err)
 			}
@@ -140,7 +142,7 @@ func NewLBP(wss string, lpbInfo LBP) {
 
 			var userBalanceFin *big.Float
 			var valueUserBalace *big.Float
-			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From().Hex(), newLPBSpotted.TokenIn.Address, lpbInfo.ChainName, nativeCoinAddress)
+			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), newLPBSpotted.TokenIn.Address, lpbInfo.ChainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newLPBSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newLPBSpotted.TokenIn.Decimals)), nil)
 				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
@@ -153,7 +155,7 @@ func NewLBP(wss string, lpbInfo LBP) {
 			color.Set(color.BgHiYellow, color.Bold)
 
 			log.Println("=================================NEW LPB SPOTTED===========" + lpbInfo.ChainName + "====================")
-			log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From().Hex(), newLPBSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
+			log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From.Hex(), newLPBSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
 			log.Println("Pool Address : ", newLPBSpotted.PairAddress)
 			log.Println("Token In :", newLPBSpotted.TokenIn.Name, "(", newLPBSpotted.TokenIn.Symbol, ")")
 			log.Println("Token Out :", newLPBSpotted.TokenOut.Name, "(", newLPBSpotted.TokenOut.Symbol, ")", "(", newLPBSpotted.TokenOut.Address, ")")

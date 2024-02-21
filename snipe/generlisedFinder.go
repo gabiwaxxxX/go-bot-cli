@@ -22,7 +22,7 @@ import (
 func QuerryPairS(pairAddress, pairType string) SnipeStructure {
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -152,7 +152,7 @@ func GetPoolInfo(pairAddress, chainName, factoryAddress, token0Address, token1Ad
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -224,7 +224,7 @@ func GetLpInfo(pairAddress, chainName, factoryAddress, token0Address, token1Addr
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://localhost:27017"))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {

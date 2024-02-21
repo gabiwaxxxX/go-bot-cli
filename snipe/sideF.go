@@ -11,6 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Router"
@@ -227,13 +228,13 @@ func GetRevertReason(client *ethclient.Client, tx *types.Transaction) (string, e
 	}
 	signer := types.NewLondonSigner(chainID)
 
-	message, err := tx.AsMessage(signer, nil)
+	message, err := core.TransactionToMessage(tx, signer, nil)
 	if err != nil {
 		log.Fatalln("AsMessage ", err)
 	}
 
 	msg := ethereum.CallMsg{
-		From:     message.From(),
+		From:     message.From,
 		To:       tx.To(),
 		Gas:      tx.Gas(),
 		GasPrice: tx.GasPrice(),
