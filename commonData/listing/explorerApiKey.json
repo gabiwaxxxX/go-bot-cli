@@ -38,5 +38,10 @@
         "chainName": "OPTIMISM",
         "API_KEY": "4I4H6CEHT16K2DW8HJ554RTUZCEZ2QS4E7",
         "Explorer_URL": "https://api-optimistic.etherscan.io/api"
+    },
+    {
+        "chainName": "BASE",
+        "API_KEY": "4B43T27RU6QS2JX2WMZMPENU7KZYZ3RU6H",
+        "Explorer_URL": "https://api.basescan.org/api"
     }
 ]

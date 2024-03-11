@@ -1,0 +1,6 @@
+{
+    "address": "https://basescan.org/address/0x",
+    "token": "https://basescan.org/token/0x",
+    "code": "https://basescan.org/address/0x#code",
+    "txs": "https://basescan.org/txs?a=0x"
+}

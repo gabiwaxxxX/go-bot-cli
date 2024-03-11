@@ -1,5 +1,11 @@
 [
     {
+        "chainName": "BASE",
+        "rpcUrls": [
+            "wss://lb.drpc.org/ogws?network=base&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y"
+        ]
+    },
+    {
         "chainName": "OPTIMISM",
         "rpcUrls": [
             "wss://lb.drpc.org/ogws?network=optimism&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
