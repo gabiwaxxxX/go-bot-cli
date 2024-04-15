@@ -87,7 +87,7 @@ func GetPriceOfInTokenV2(pairToken PairTokenAdvanced, priceTokenInChan chan floa
 	if err != nil {
 		log.Println("amountIn ", amountIn)
 		log.Println("[]common.Address{tokenInAddress, tokenOutAddress}", []common.Address{tokenInAddress, tokenOutAddress})
-		log.Fatalf("error getting price: %s", err.Error())
+		// log.Fatalf("error getting price: %s", err.Error())
 		amountOut = []*big.Int{big.NewInt(0), big.NewInt(0)}
 
 	}
