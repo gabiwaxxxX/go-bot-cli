@@ -74,20 +74,23 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 	for {
 		select {
-		// case err := <-sub.Err():
-		// 	log.Printf("error in sub V2 Pair Created : %s", err.Error())
-		// 	// log.Println("err : ", err)
-		// 	// log.Println("wss : ", wss)
-		// 	// log.Println("client : ", client)
-		// 	NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens)
-		// 	// continue
-
 		case t := <-pairCreated:
 			t0 := time.Now()
 
-			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
+			tx, p, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+				log.Println("not founded ", err)
+				if p {
+					log.Println("Pending transaction")
+				}
+				tx, p, err = client.TransactionByHash(context.Background(), t.Raw.TxHash)
+				if p {
+					log.Println("Pending transaction")
+				}
+				if err != nil {
+					log.Println("NewLPListingTokenUniV2 pairCreated ", t.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					continue
+				}
 
 			}
 
@@ -282,9 +285,19 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 		case t := <-poolCreated:
 			t0 := time.Now()
 
-			tx, _, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
+			tx, p, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+				if p {
+					log.Println("Pending transaction")
+				}
+				tx, p, err = client.TransactionByHash(context.Background(), t.Raw.TxHash)
+				if p {
+					log.Println("Pending transaction")
+				}
+				if err != nil {
+					log.Println("NewLPListingTokenUniV3 poolCreated ", t.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					continue
+				}
 
 			}
 			// log.Printf("TX Hash: %s\n", tx.Hash().Hex())
@@ -535,9 +548,19 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 			t0 := time.Now()
 
-			tx, _, err := client.TransactionByHash(context.Background(), mint.Raw.TxHash)
+			tx, p, err := client.TransactionByHash(context.Background(), mint.Raw.TxHash)
 			if err != nil {
-				log.Fatal("TxHash ", wss, " ", contractAddress, " ", err)
+				if p {
+					log.Println("Pending transaction")
+				}
+				tx, p, err = client.TransactionByHash(context.Background(), mint.Raw.TxHash)
+				if p {
+					log.Println("Pending transaction")
+				}
+				if err != nil {
+					log.Println("WatchLiquidityAddedV2 uniV2PairMint ", mint.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					continue
+				}
 
 			}
 			message, err := core.TransactionToMessage(tx, signer, nil)

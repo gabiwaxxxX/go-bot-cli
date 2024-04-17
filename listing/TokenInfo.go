@@ -126,8 +126,11 @@ func GetTokenInfos(client *ethclient.Client, chainName string, address string) T
 		defer wg.Done()
 		tokenSymbol, err = tokenERC20.Symbol(nil)
 		if err != nil {
-			log.Println("error getting token symbol infos ", err, tokenAddress)
-			tokenSymbol = "unknown_symbol"
+			log.Println("error getting token symbol infos  Retry", err, tokenAddress)
+			tokenSymbol, err = tokenERC20.Symbol(nil)
+			if err != nil {
+				tokenSymbol = "unknown_symbol"
+			}
 		}
 	}()
 
@@ -135,8 +138,11 @@ func GetTokenInfos(client *ethclient.Client, chainName string, address string) T
 		defer wg.Done()
 		tokenDecimals, err = tokenERC20.Decimals(nil)
 		if err != nil {
-			log.Println("error getting token decimals", err, tokenAddress)
-			tokenDecimals = 0
+			log.Println("error getting token decimals Retry", err, tokenAddress)
+			tokenDecimals, err = tokenERC20.Decimals(nil)
+			if err != nil {
+				tokenDecimals = 0
+			}
 		}
 
 	}()
