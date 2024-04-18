@@ -83,12 +83,13 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				if p {
 					log.Println("Pending transaction")
 				}
+				time.Sleep(time.Second * 1)
 				tx, p, err = client.TransactionByHash(context.Background(), t.Raw.TxHash)
 				if p {
 					log.Println("Pending transaction")
 				}
 				if err != nil {
-					log.Println("NewLPListingTokenUniV2 pairCreated ", t.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					log.Println(t.Raw.TxHash, " err ", err)
 					continue
 				}
 
@@ -290,12 +291,13 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 				if p {
 					log.Println("Pending transaction")
 				}
+				time.Sleep(time.Second * 1)
 				tx, p, err = client.TransactionByHash(context.Background(), t.Raw.TxHash)
 				if p {
 					log.Println("Pending transaction")
 				}
 				if err != nil {
-					log.Println("NewLPListingTokenUniV3 poolCreated ", t.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					log.Println(t.Raw.TxHash, " err ", err)
 					continue
 				}
 
@@ -553,12 +555,13 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				if p {
 					log.Println("Pending transaction")
 				}
+				time.Sleep(time.Second * 1)
 				tx, p, err = client.TransactionByHash(context.Background(), mint.Raw.TxHash)
 				if p {
 					log.Println("Pending transaction")
 				}
 				if err != nil {
-					log.Println("WatchLiquidityAddedV2 uniV2PairMint ", mint.Raw.TxHash, " ", "chainID ", wss, " err ", err)
+					log.Println(mint.Raw.TxHash, " err ", err)
 					continue
 				}
 
