@@ -79,7 +79,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			tx, p, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
 			if err != nil {
-				log.Println("not founded ", err)
+				// log.Println("not founded ", err)
 				if p {
 					log.Println("Pending transaction")
 				}
@@ -92,6 +92,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 					log.Println(t.Raw.TxHash, " err ", err)
 					continue
 				}
+				log.Println("Founded after sleeping")
 
 			}
 
@@ -300,7 +301,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 					log.Println(t.Raw.TxHash, " err ", err)
 					continue
 				}
-
+				log.Println("Founded after sleeping")
 			}
 			// log.Printf("TX Hash: %s\n", tx.Hash().Hex())
 			// log.Printf("Pending?: %v\n", isPending)
@@ -564,6 +565,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 					log.Println(mint.Raw.TxHash, " err ", err)
 					continue
 				}
+				log.Println("Founded after sleeping")
 
 			}
 			message, err := core.TransactionToMessage(tx, signer, nil)

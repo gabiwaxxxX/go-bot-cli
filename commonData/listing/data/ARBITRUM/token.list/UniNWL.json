@@ -1,0 +1,321 @@
+{
+  "name": "Uniswap Labs Unsupported",
+  "timestamp": "2024-03-26T17:55:43.424Z",
+  "version": {
+    "major": 5,
+    "minor": 23,
+    "patch": 0
+  },
+  "tags": { },
+  "logoURI": "ipfs://QmNa8mQkrNKp1WEEeGjFezDmDeodkWRevGFN8JCV7b4Xir",
+  "keywords": [
+    "uniswap",
+    "unsupported"
+  ],
+  "tokens": [
+    {
+      "chainId": 42161,
+      "address": "0xaA18Bf07ED9B8A88A750DCAd3C236121d82E3C14",
+      "name": "Backed CSPX Core S&P 500",
+      "symbol": "bCSPX",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x1e2C4fb7eDE391d116E6B41cD0608260e8801D59"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x743b077b103d91109082A7a48e19fFC1093137A5",
+      "name": "CharacterAI",
+      "symbol": "CHAI",
+      "decimals": 18,
+      "logoURI": "https://assets.coingecko.com/coins/images/29473/large/Ai200px.png?1679129343"
+    },
+    {
+      "chainId": 42161,
+      "address": "0xdeBa25AF35e4097146d7629055E0EC3C71706324",
+      "name": "DEFI Top 5 Tokens Index",
+      "symbol": "DEFI5",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0xfa6de2697D59E88Ed7Fc4dFE5A33daC43565ea41"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xAE6e3540E97b0b9EA8797B157B510e133afb6282",
+      "name": "DEGEN Index",
+      "symbol": "DEGEN",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x126c121f99e1E211dF2e5f8De2d96Fa36647c855"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x4667cf53C4eDF659E402B733BEA42B18B68dd74c",
+      "name": "DefiPulse Index",
+      "symbol": "DPI",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x1494CA1F11D487c2bBe4543E90080AeBa4BA3C2b"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x95b11aca35D35Ac8B8A88E1F7792873BBea7CeBb",
+      "name": "Diversified Staked ETH Index (dsETH)",
+      "symbol": "dsETH",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x341c05c0E9b33C0E38d64de76516b2Ce970bB3BE"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x907602217e1d4349268852dfF99eB5fAE032d826",
+      "name": "Frax Price Index",
+      "symbol": "FPI",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x5Ca135cB8527d76e932f34B5145575F9d8cbE08E"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xb8dB8ec64CddDFd86C8a5cfc2C6CF6090BD10806",
+      "name": "GoldPesa Option",
+      "symbol": "GPO",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x4ad7a056191F4c9519fAcd6D75FA94CA26003aCE"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "name": "HEX",
+      "address": "0x5ff772a35291BFA92d56144735c0A378e6423F84",
+      "decimals": 8,
+      "symbol": "HEX",
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xd14C03a985a7b09AF1a08640e5f6aff806Dc8249",
+      "name": "Inverse BTC Volatility Index",
+      "symbol": "iBTCV",
+      "decimals": 18
+    },
+    {
+      "chainId": 42161,
+      "address": "0x954ac1c73e16c77198e83C088aDe88f6223F3d44",
+      "name": "LeverageInu",
+      "symbol": "LEVI",
+      "decimals": 18
+    },
+    {
+      "chainId": 42161,
+      "address": "0x8FfD9F31980f26Fbf4ac693678Db700f1d8C51f6",
+      "name": "Liquid Staked ETH",
+      "symbol": "LSETH",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x628eBC64A38269E031AFBDd3C5BA857483B5d048"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x15B6eC24f59Fea164C6e235941Aa00fB0d4A32f6",
+      "name": "Lumi Finance Token Option",
+      "symbol": "LUAOP",
+      "decimals": 18
+    },
+    {
+      "chainId": 42161,
+      "name": "Minereum ARBITRUM",
+      "address": "0x08a0AA91e02a95735F7faa576d1553D7aBF7EA33",
+      "decimals": 8,
+      "symbol": "MNEAR"
+    },
+    {
+      "chainId": 42161,
+      "address": "0xcFe3FBc98D80f7Eca0bC76cD1F406A19dD425896",
+      "name": "Scalara NFT Index",
+      "symbol": "NFTI",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x525eF76138Bf76118d786DbedeaE5F87aaBf4a81"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xd962C1895c46AC0378C502c207748b7061421e8e",
+      "name": "OMG Network",
+      "symbol": "OMG",
+      "decimals": 18,
+      "logoURI": "https://assets.coingecko.com/coins/images/776/large/OMG_Network.jpg?1591167168",
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0xd26114cd6EE289AccF82350c8d8487fedB8A0C07"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "name": "Opyn Squeeth",
+      "address": "0xc8757F9b1c43F05D14Af7c2a1AEaa8505cC5634E",
+      "decimals": 18,
+      "symbol": "OSQTH",
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0xf1B99e3E573A1a9C5E6B2Ce818b617F0E664E86B"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x5157d88f624e45334C7051C510CB0B5DDD67AA58",
+      "name": "Phuture DeFi Index",
+      "symbol": "PDI",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x632806BF5c8f062932Dd121244c9fbe7becb8B48"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xA970AF1a584579B618be4d69aD6F73459D112F95",
+      "name": "Synth sUSD",
+      "symbol": "sUSD",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x57Ab1ec28D129707052df4dF418D58a2D46d5f51"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x7A5C4216294d5Ea4e05da30b61c5B0E727f76be0",
+      "name": "Monolith",
+      "symbol": "TKN",
+      "decimals": 8,
+      "logoURI": "https://assets.coingecko.com/coins/images/675/large/Monolith.png?1566296607",
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0xaAAf91D9b90dF800Df4F55c205fd6989c977E73a"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "name": "Tornado Cash",
+      "address": "0x8ADC0e96198d8418F059a26d39d6a2233bdbCD4a",
+      "decimals": 18,
+      "symbol": "TORN",
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x77777FeDdddFfC19Ff86DB637967013e6C6A116C"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x1c34aB6F2021FcBE5Db6F49C3c7bDF434C4c7D0F",
+      "name": "Leveraged ETH",
+      "symbol": "xETH",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0xe063F04f280c60aECa68b38341C2eEcBeC703ae2"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0x7f4dB37D7bEb31F445307782Bc3Da0F18dF13696",
+      "name": "Yak Token",
+      "symbol": "YAK",
+      "decimals": 18
+    },
+    {
+      "chainId": 42161,
+      "address": "0x6E71A2BbD6c2B68bd61dC9e524E5AC8b3E420131",
+      "name": "Yieldification",
+      "symbol": "YDF",
+      "decimals": 18,
+      "extensions": {
+        "bridgeInfo": {
+          "1": {
+            "tokenAddress": "0x30dcBa0405004cF124045793E1933C798Af9E66a"
+          }
+        }
+      }
+    },
+    {
+      "chainId": 42161,
+      "address": "0xaaE0c3856e665ff9b3E2872B6D75939D810b7E40",
+      "name": "YieldFarming Index",
+      "symbol": "YFX",
+      "decimals": 18
+    }
+  ]
+}
