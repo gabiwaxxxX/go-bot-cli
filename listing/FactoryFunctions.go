@@ -24,6 +24,7 @@ import (
 )
 
 func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced) {
+	fmt.Println("START Waiting for Liq: ", chainName, contractAddressString)
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -71,6 +72,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	signer := types.NewLondonSigner(chainID)
 	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
+	fmt.Println("END Waiting for Liq: ", chainName, contractAddressString)
 
 	for {
 		select {
@@ -117,7 +119,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			tokenOutChan := make(chan Token, 1)
 			if tokenToScan == "" {
-				log.Println("Not founded token to scan")
+				log.Println("Not founded token to scan", token0String, token1String)
 				// pass
 				continue
 
@@ -324,7 +326,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			tokenOutChan := make(chan Token, 1)
 
 			if tokenToScan == "" {
-				log.Println("Not founded token to scan")
+				log.Println("Not founded token to scan", t.Token0.String(), t.Token1.String())
 				continue
 
 			} else {
