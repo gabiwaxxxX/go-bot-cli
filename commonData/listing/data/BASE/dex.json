@@ -18,4 +18,10 @@
         "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
         "V3": true
     }
+    {
+        "name": "uniswapV2",
+        "factory": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+        "router": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
+    }
 ]
