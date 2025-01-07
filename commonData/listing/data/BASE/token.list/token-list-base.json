@@ -16,6 +16,14 @@
         },
         {
             "chainId": 8453,
+            "address": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+            "name": "Virtual Protocol",
+            "symbol": "VIRTUAL",
+            "decimals": 18,
+            "logoURI": "https://assets.coingecko.com/coins/images/35515/thumb/bbb.jpg?1708964629"
+        },
+        {
+            "chainId": 8453,
             "address": "0x546d239032b24eceee0cb05c92fc39090846adc7",
             "name": "SEED",
             "symbol": "SEED",

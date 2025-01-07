@@ -1,0 +1,55 @@
+{
+    "name": "SpookySwap Sonic Default List",
+    "timestamp": "2023-07-06T16:17:27Z",
+    "version": {
+      "major": 14,
+      "minor": 3,
+      "patch": 3
+    },
+    "keywords": [
+      "spookyswap",
+      "default"
+    ],
+    "tokens": [
+      {
+        "name": "Wrapped Sonic",
+        "symbol": "WS",
+        "address": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://assets.spooky.fi/tokens/sonic_black.png"
+      },
+      {
+        "name": "FutureStarter",
+        "symbol": "FS",
+        "address": "0xBC0d0650412EF353D672c0Bbd12eFFF90591B251",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://assets.spooky.fi/tokens/FS.png"
+      },
+      {
+        "name": "YELToken",
+        "symbol": "YEL",
+        "address": "0x949185D3BE66775Ea648F4a306740EA9eFF9C567",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://assets.spooky.fi/tokens/YEL.png"
+      },
+      {
+        "name": "PASSTHEJOINT",
+        "symbol": "JOINT",
+        "address": "0xc046dcb16592fbb3f9fa0c629b8d93090dd4cb76",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://assets.spooky.fi/tokens/sonic_black.png"
+      },
+      {
+        "name": "SuperSonic Grim",
+        "symbol": "SSGrim",
+        "address": "0xB387f9577CC7dF1B0358Fb1aeA57B3500068130f",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://assets.spooky.fi/tokens/SSGrim.png"
+      }
+    ]
+  }

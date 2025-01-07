@@ -1,0 +1,6 @@
+{
+    "address":"https://vanascan.io/address/0x",
+    "token":"https://vanascan.io/token/0x",
+    "code": "https://vanascan.io/address/0x#code",
+    "txs" :"https://vanascan.io/txs?a=0x"
+}

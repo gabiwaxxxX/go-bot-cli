@@ -1,0 +1,6 @@
+{
+    "address":"https://explorer.inkonchain.com/address/0x",
+    "token":"https://explorer.inkonchain.com/token/0x",
+    "code": "https://explorer.inkonchain.com/address/0x#code",
+    "txs" :"https://explorer.inkonchain.com/txs?a=0x"
+}

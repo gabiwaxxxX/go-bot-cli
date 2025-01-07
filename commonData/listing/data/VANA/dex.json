@@ -1,0 +1,9 @@
+[
+    {
+        "name": "datadex",
+        "factory": "0xc2a0d530e57B1275fbce908031DA636f95EA1E38",
+        "router": "0x0Cc9B335A9c709D4213bCD4CFcA836B8d6D99cb6",
+        "AMM": "https://www.datadex.me/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput",
+        "V3": true
+    }
+]

@@ -1,0 +1,8 @@
+[
+    {
+        "name": "dyorswap",
+        "factory": "0x6c86ab200661512fDBd27Da4Bb87dF15609A2806",
+        "router": "0x9b17690dE96FcFA80a3acaEFE11d936629cd7a77",
+        "AMM": "https://dyorswap.finance/swap/?chainId=146&inputCurrency=0xinput&outputCurrency=0xoutput"
+    }
+]

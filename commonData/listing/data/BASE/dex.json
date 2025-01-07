@@ -17,11 +17,17 @@
         "router": "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD",
         "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
         "V3": true
-    }
+    },
     {
         "name": "uniswapV2",
         "factory": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
         "router": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
-        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
+        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base"
+    },
+    {
+        "name": "virtuals",
+        "factory": "0x158d7CcaA23DC3c8861c3323eD546E3d25e74309",
+        "router": "0xF66DeA7b3e897cD44A5a231c61B6B4423d613259",
+        "AMM": "https://fun.virtuals.io/agents/0xoutput"
     }
 ]

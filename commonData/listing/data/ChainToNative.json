@@ -4,6 +4,18 @@
         "nativeCoin": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
     },
     {
+        "chainName": "VANA",
+        "nativeCoin": "0x00EDdD9621Fb08436d0331c149D1690909a5906d"
+    },
+    {
+        "chainName": "INK",
+        "nativeCoin": "0x4200000000000000000000000000000000000006"
+    },
+    {
+        "chainName": "SONIC",
+        "nativeCoin": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"
+    },
+    {
         "chainName": "BASE",
         "nativeCoin": "0x4200000000000000000000000000000000000006"
     },

@@ -1,0 +1,6 @@
+{
+    "address":"https://sonicscan.org/address/0x",
+    "token":"https://sonicscan.org/token/0x",
+    "code": "https://sonicscan.org/address/0x#code",
+    "txs" :"https://sonicscan.org/txs?a=0x"
+}

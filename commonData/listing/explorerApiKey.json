@@ -1,5 +1,10 @@
 [
     {
+        "chainName": "SONIC",
+        "API_KEY": "KU7WJQEPVIK2RFTA18FP91EZHM7HTF1J7P",
+        "Explorer_URL": "https://api.sonicscan.org/api"
+    },
+    {
         "chainName": "ETH",
         "API_KEY": "4QGRT89BDZ93VMCNXSAJMH391W57V9J3SB",
         "Explorer_URL": "https://api.etherscan.io/api"

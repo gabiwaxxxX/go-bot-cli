@@ -1,24 +1,37 @@
 [
     {
+        "chainName": "SONIC",
+        "rpcUrls": [
+       "wss://lb.drpc.org/ogws?network=sonic&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf"
+        ]
+    },
+    {
+        "chainName": "VANA",
+        "rpcUrls": [
+       "wss ://rpc-cs.vana.org"
+        ]
+    },
+    {
         "chainName": "BASE",
         "rpcUrls": [
-            "wss://rpc.ankr.com/base/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
-            "wss://lb.drpc.org/ogws?network=base&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf"
+            "wss://lb.drpc.org/ogws?network=base&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/base/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214"
         ]
     },
     {
         "chainName": "OPTIMISM",
         "rpcUrls": [
-            "wss://rpc.ankr.com/optimism/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=optimism&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/optimism/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://opt-mainnet.g.alchemy.com/v2/emXlEjYn7kNuMXwVjE4E7G2ifWtvJweu"
         ]
     },
     {
         "chainName": "ETH",
         "rpcUrls": [
-            "wss://rpc.ankr.com/eth/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=ethereum&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://lb.drpc.org/ogws?network=ethereum&dkey=AhEPbH3buE5zjj_dDMs3E2j3kZBSoroR7oQSjv5J234Y",
+            "wss://rpc.ankr.com/eth/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://api.zmok.io/mainnet/lm3mvejuxurds53q",
             "wss://mainnet.infura.io/ws/v3/79a1ea72b2224925998fa4982751f236",
             "wss://eth-mainnet.g.alchemy.com/v2/RehQnHQOFGkON04oeEKygcqp-nbPI0ob"
@@ -27,8 +40,8 @@
     {
         "chainName": "BSC",
         "rpcUrls": [
-            "wss://rpc.ankr.com/bsc/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=bsc&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/bsc/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://ws-nd-704-561-297.p2pify.com/87e745b5fe7dbee81ad49f47a0f3c448",
             "wss://bsc-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
             "wss://bsc.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
@@ -38,8 +51,8 @@
     {
         "chainName": "ARBITRUM",
         "rpcUrls": [
-            "wss://rpc.ankr.com/arbitrum/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=arbitrum&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/arbitrum/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://arb-mainnet.g.alchemy.com/v2/GoM5fqj22-JJh9k1hd9AZxOLhl4MwynG",
             "wss://arb-mainnet.g.alchemy.com/v2/_XrVFK18l9JFNsTTScFS4QY_POxYMdp_",
             "wss://arbitrum-mainnet.s.chainbase.online/v1/2KNeOaTYsfdPUoRSJVyxWBv4e3s",
@@ -51,8 +64,8 @@
     {
         "chainName": "AVAX",
         "rpcUrls": [
-            "wss://rpc.ankr.com/avalanche/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=avalanche&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/avalanche/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://avax.getblock.io/mainnet/c13befab-b173-49d9-89c8-236a29693647/ext/bc/C/ws",
             "wss://avax.getblock.io/mainnet/ext/bc/C/ws"
         ]
@@ -60,16 +73,16 @@
     {
         "chainName": "ZKSYNC",
         "rpcUrls": [
-            "wss://rpc.ankr.com/zksync_era/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=zksync&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/zksync_era/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://mainnet.era.zksync.io/ws"
         ]
     },
     {
         "chainName": "FTM",
         "rpcUrls": [
-            "wss://rpc.ankr.com/fantom/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=fantom&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/fantom/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://fantom-mainnet.blastapi.io/f38a8d3c-11bd-4d16-81e3-529e4a08d2df",
             "wss://ftm.getblock.io/c13befab-b173-49d9-89c8-236a29693647/mainnet/",
             "wss://fantom-mainnet.public.blastapi.io/",
@@ -79,8 +92,8 @@
     {
         "chainName": "MATIC",
         "rpcUrls": [
-            "wss://rpc.ankr.com/polygon/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=polygon&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/polygon/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://polygon-mainnet.g.alchemy.com/v2/qvpKykK89plZMwH2dTMEIuq-kn6LIwdI",
             "wss://ws-matic-mainnet.chainstacklabs.com",
             "wss://rpc-mainnet.matic.network",
@@ -91,8 +104,8 @@
     {
         "chainName": "METIS",
         "rpcUrls": [
-            "wss://rpc.ankr.com/metis/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://lb.drpc.org/ogws?network=metis&dkey=AhEPbH3buE5zjj_dDMs3E2galVURtfsR7pNM5mzgoATf",
+            "wss://rpc.ankr.com/metis/ws/6192ec26f0f5935ecdc83d842e5a3f0902edc2a842f0ebbc529b7c17d3814214",
             "wss://andromeda-ws.metis.io"
         ]
     },

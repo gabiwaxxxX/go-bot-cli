@@ -1,0 +1,869 @@
+{
+    "name": "DyorSwap TokenList",
+    "timestamp": "2023-06-29T21:24:06.707Z",
+    "version": {
+      "major": 0,
+      "minor": 0,
+      "patch": 4
+    },
+    "logoURI": "https://dyorswap.finance/favicon.ico",
+    "keywords": [],
+    "tokens": [
+      {
+        "name": "BlastCat",
+        "symbol": "BCat",
+        "address": "0x9bD75c164dAf830733AC2EA71A0258f95aac7C57",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/512x512_App_Icon.png"
+      },
+      {
+        "name": "USDB",
+        "symbol": "USDB",
+        "address": "0x4300000000000000000000000000000000000003",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://blastscan.io/token/images/usdb_32.png"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4300000000000000000000000000000000000004",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "Blast Pepe",
+        "symbol": "BEPE",
+        "address": "0xB582Dc28968c725D2868130752aFa0c13EbF9b1a",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://gray-sporting-hamster-226.mypinata.cloud/ipfs/Qmb1jR4tfvgwk27eZDfdbdNZHNsVk84SZ8Qggx3Z2GeqkN"
+      },              
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x84fC0e1Dca50cF341B497A56f843d4dD7d818B84",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "Koala",
+        "symbol": "Koala",
+        "address": "0x1dd5b5e59717579A0aDcA76C45dEBEf5Db89F718",
+        "chainId": 2818,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/mkola.jpg"
+      },
+      {
+        "name": "PCAT",
+        "symbol": "PCAT",
+        "address": "0x5d5c1Bb33f3571674692B2E356aA58f559d6f6e7",
+        "chainId": 3409,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/pepucat.jpg"
+      },
+      {
+        "name": "Kraken",
+        "symbol": "Kraken",
+        "address": "0xCa5f2cCBD9C40b32657dF57c716De44237f80F05",
+        "chainId": 57073,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/kraken.jpg"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 57073,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "WAPE",
+        "symbol": "WAPE",
+        "address": "0x48b62137EdfA95a428D35C09E44256a739F6B557",
+        "chainId": 33139,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/wape.jpg"
+      },
+      {
+        "name": "Monke",
+        "symbol": "Monke",
+        "address": "0xa646972f6551c1a5A41C5Df15CA20Fa9dca211b4",
+        "chainId": 33139,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/monkey.jpg"
+      },
+      {
+        "name": "SlerfCat",
+        "symbol": "SlerfCat",
+        "address": "0x15573E84972b7DE37a25b5121eFA2D1F6b702238",
+        "chainId": 918,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/SlerfCat.jpg"
+      },
+      {
+        "name": "Srog",
+        "symbol": "Srog",
+        "address": "0x218bAF6499658901942fFf9C1Fba25271F3a3d47",
+        "chainId": 1923,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/srog.jpg"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 1923,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "WCAT",
+        "symbol": "WCAT",
+        "address": "0xB1BFa980fFFC15c2c5b9dcCFc214EF1E41B4122c",
+        "chainId": 480,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/wcat.jpg"
+      },
+      {
+        "name": "Bowser",
+        "symbol": "BOWSER",
+        "address": "0x7047b80cb47527e864029d3CFe1899534DC15402",
+        "chainId": 480,
+        "decimals": 9,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/bowser.jpg"
+      },
+      {
+        "name": "Worldcoin",
+        "symbol": "WLD",
+        "address": "0x2cFc85d8E48F8EAB294be644d9E25C3030863003",
+        "chainId": 480,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/wld.jpg"
+      },
+      {
+        "name": "ALT",
+        "symbol": "ALT",
+        "address": "0x48B9c16FF3Dd38E40FB92E26A790375426FC5351",
+        "chainId": 480,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/alt.jpg"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 480,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x6E7d07ad345685945E9626bA72280D51486bB05F",
+        "chainId": 167000,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "Darkfarms",
+        "symbol": "Darkfarms",
+        "address": "0xE5545c602Fb3f4BDC7804632B7C6098d0Cfb656D",
+        "chainId": 9736,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/darkfarms.jpg"
+      },
+      {
+        "name": "WBOME",
+        "symbol": "WBOME",
+        "address": "0x22F0e80797853bef6762A5d72d14Eb755aCBB930",
+        "chainId": 9736,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/wbome.jpg"
+      },
+      {
+        "name": "UniCAT",
+        "symbol": "UCat",
+        "address": "0xc7436169cfC6eBC03E71DD18c50a43321e87B6C8",
+        "chainId": 130,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/unicat.jpg"
+      },
+      {
+        "name": "HOGE",
+        "symbol": "HOGE",
+        "address": "0xf8A415B49eCC777456534dC8Dd18d46BB18058fc",
+        "chainId": 130,
+        "decimals": 9,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/hodoge.jpg"
+      },
+      {
+        "name": "ABE",
+        "symbol": "ABE",
+        "address": "0xd4390B4A41A1057AE0aCdd4B9435a0C7555ab464",
+        "chainId": 130,
+        "decimals": 9,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/abedoge.jpg"
+      },
+      {
+        "name": "UNIPE",
+        "symbol": "UNIPE",
+        "address": "0x768ace3945357f44292aF9E0849AFA1ea2476F13",
+        "chainId": 130,
+        "decimals": 9,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/unipe.jpg"
+      },
+      {
+        "name": "ZCAT",
+        "symbol": "ZCAT",
+        "address": "0xFBEC26AE08f41df4cC22C735e2c7F89fAD427309",
+        "chainId": 48900,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/zcat.jpg"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 48900,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x309C92261178fA0CF748A855e90Ae73FDb79EBc7",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "USDC",
+        "symbol": "USDC",
+        "address": "0x391071Fe567d609E4af9d32de726d4C33679C7e2",
+        "chainId": 146,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/usdc.jpg"
+      },
+      {
+        "name": "Wrapped S",
+        "symbol": "WS",
+        "address": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/wsonic.jpg"
+      },
+      {
+        "name": "Sonic",
+        "symbol": "Sonic",
+        "address": "0x446649F0727621BDbB76644B1910be2163b62a11",
+        "chainId": 146,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/sonicat.jpg"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0xA51894664A773981C6C112C43ce576f315d5b1B6",
+        "chainId": 167000,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "Wrapped ETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 60808,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "GoBob",
+        "symbol": "GoBob",
+        "address": "0x1c091fE40171652F5dE4965CE7cE950CF85A7eeb",
+        "chainId": 60808,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/gobob.jpg"
+      },
+      {
+        "name": "USDC",
+        "symbol": "USDC",
+        "address": "0x8358D8291e3bEDb04804975eEa0fe9fe0fAfB147",
+        "chainId": 2525,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/usdc.jpg"
+      },
+      {
+        "name": "USDT",
+        "symbol": "USDT",
+        "address": "0x97423A68BAe94b5De52d767a17aBCc54c157c0E5",
+        "chainId": 2525,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/usdt.jpg"
+      },
+      {
+        "name": "INJ CAT",
+        "symbol": "ICAT",
+        "address": "0xDf795E582590c2289f47B0B240A94d87c8d9f464",
+        "chainId": 2525,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/icat.jpg"
+      }, 
+      {
+        "name": "Merlin CAT",
+        "symbol": "MCAT",
+        "address": "0xAfF10D4251795E585e10DFc920d7DF90954969Ae",
+        "chainId": 4200,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/mcat.jpg"
+      },
+      {
+        "name": "MerlinFi",
+        "symbol": "MerlinFi",
+        "address": "0x845663B121f6B7E6BEEEDFE977298D68b21a6E22",
+        "chainId": 4200,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/merlinfi.jpg"
+      },
+      {
+        "name": "Wrapped INJ",
+        "symbol": "WINJ",
+        "address": "0x69011706b3f6C6eaeD7D2Bc13801558B4fd94CBF",
+        "chainId": 2525,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/winj.jpg"
+      },
+      {
+        "name": "Wrapped BTC",
+        "symbol": "WBTC",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 223,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/btc.jpg"
+      },
+      {
+        "name": "Bitleaf",
+        "symbol": "Bitleaf",
+        "address": "0x0DdbB979970cD6B4ebd25Ff2B84497dC884e120a",
+        "chainId": 223,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/bitleaf.jpg"
+      },
+      {
+        "name": "Wrapped BTC",
+        "symbol": "BTC",
+        "address": "0xB5136FEba197f5fF4B765E5b50c74db717796dcD",
+        "chainId": 11501,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/btc.jpg"
+      },
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x1b46ae1b64d90fBf8FFdA903119e5154AC08d797",
+        "chainId": 11501,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "NALA",
+        "symbol": "NALA",
+        "address": "0xD5F7cf8e4cec0684561b07193363898cEe1EAf17",
+        "chainId": 11501,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/nala.jpg"
+      },
+      {
+        "name": "SAT",
+        "symbol": "SAT",
+        "address": "0xf2692468666e459d87052f68ae474e36c1a34fbb",
+        "chainId": 11501,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/sat.jpg"
+      },
+      {
+        "name": "Wrapped OKB",
+        "symbol": "WOKB",
+        "address": "0xe538905cf8410324e03A5A23C1c177a474D59b2b",
+        "chainId": 196,
+        "decimals": 18,
+        "logoURI": "https://gateway.pinata.cloud/ipfs/Qmej4StxiPjRimbA39hLb2jbHRiJU1SCSyaHBQsekv6WT9"
+      },
+      {
+        "name": "BabyOkb",
+        "symbol": "BabyOkb",
+        "address": "0xB50dC0f75DdF4D30BeF8F2b61b1E59147D15c662",
+        "chainId": 196,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/babyokb.jpg"
+      },
+      {
+        "name": "OKOX",
+        "symbol": "OKOX",
+        "address": "0x980855ca48b601df572e6877ff908c8bed38bcb5",
+        "chainId": 196,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/okox.jpg"
+      },
+      {
+        "name": "OKBMOON",
+        "symbol": "OKBMOON",
+        "address": "0xf15dcc26b32c41d973c92fec4faf254002b732d7",
+        "chainId": 196,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/okbmoon.jpg"
+      },
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x1F06d9Ee2dD6c58C03a1637A951B0dE18d6f5e30",
+        "chainId": 196,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "DYOD Token",
+        "symbol": "DYOD",
+        "address": "0xC27f6030B9d55f719e9B429ca384eE242EB10d6e",
+        "chainId": 666666666,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "HOUDINI",
+        "symbol": "HOUDINI",
+        "address": "0xd40f33dd957C9Fc5358507c7837CD3Ff2193ff92",
+        "chainId": 666666666,
+        "decimals": 9,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/houd.jpg"
+      },
+      {
+        "name": "DegenCat",
+        "symbol": "DegenCat",
+        "address": "0x24eC920e497B5039a4E7427a18EF6EAc6CA16B61",
+        "chainId": 666666666,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dcat.jpg"
+      },
+      {
+        "name": "USDT",
+        "symbol": "USDT",
+        "address": "0x8ACeb2687B59F97Da274FE9135C3fAda0751ecb2",
+        "chainId": 666666666,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/usdt.jpg"
+      },
+      {
+        "name": "Finger Blast",
+        "symbol": "FINGER",
+        "address": "0x7217124c626f0b7077be91df939195c9a8184ecc",
+        "chainId": 81457,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/0x7217124c626f0b7077be91df939195c9a8184ecc.jpg"
+      },     
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x4ba07Cee740f6e7DB8a7f1fE4855d659681D295C",
+        "chainId": 7000,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "Dyor Finance Token",
+        "symbol": "DYOR",
+        "address": "0x9797097320673Ff9c8f54ED4c01A052FF64EB9Cd",
+        "chainId": 4200,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "Wrapped BTC",
+        "symbol": "WBTC",
+        "address": "0xf6d226f9dc15d9bb51182815b320d3fbe324e1ba",
+        "chainId": 4200,
+        "decimals": 18
+      },
+      {
+        "name": "Huhu Cat",
+        "symbol": "HUHU",
+        "address": "0x7a677e59dC2C8a42d6aF3a62748c5595034A008b",
+        "chainId": 4200,
+        "decimals": 18
+      },
+      {
+        "name": "Zelda on Zeta",
+        "symbol": "ZELDA",
+        "address": "0x7C921cD3EC61Dc61085f2e0B35807AfC94Ffaea0",
+        "chainId": 7000,
+        "decimals": 9
+      },
+      {
+        "name": "BNB-bsc_mainnet",
+        "symbol": "BNB",
+        "address": "0x48f80608B672DC30DC7e3dbBd0343c5F02C738Eb",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "ETH-eth_mainnet",
+        "symbol": "ETH",
+        "address": "0xd97B1de3619ed2c6BEb3860147E30cA8A7dC9891",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "BTC-btc_mainnet",
+        "symbol": "BTC",
+        "address": "0x13A0c5930C028511Dc02665E7285134B6d11A5f4",
+        "chainId": 7000,
+        "decimals": 8
+      },
+      {
+        "name": "Wrapped Zeta",
+        "symbol": "WZETA",
+        "address": "0x5F0b1a82749cb4E2278EC87F8BF6B618dC71a8bf",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "Zeta pepe coin",
+        "symbol": "ZEZE",
+        "address": "0x1Db1d557Ec4DCaae9f8091fbb0CcAB27433117BB",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "Zetoge",
+        "symbol": "ZETOGE",
+        "address": "0xbFe25c25E863c588B94a600784500F5B5e326c76",
+        "chainId": 7000,
+        "decimals": 9
+      },
+      {
+        "name": "Shibalcoin",
+        "symbol": "Shibal",
+        "address": "0x6B80ddc6Bc5Ad33AED69843b07A3a8A6E8CF3fA3",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "ZetaCat",
+        "symbol": "ZCat",
+        "address": "0xc51e043B110672729d27332e1C145011065559b1",
+        "chainId": 7000,
+        "decimals": 18
+      },
+      {
+        "name": "Dogs duck face",
+        "symbol": "DogDuckFace",
+        "address": "0xB6886ef509E33d6D0BB74e19271d01e3A8f2E66A",
+        "chainId": 34443,
+        "decimals": 18
+      },
+      {
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "address": "0xd988097fb8612cc24eeC14542bC03424c656005f",
+        "chainId": 34443,
+        "decimals": 6
+      },
+      {
+        "name": "James Ross",
+        "symbol": "JRoss",
+        "address": "0x0512C6419039a067837EA66dFAE92B4e1e2d1A89",
+        "chainId": 34443,
+        "decimals": 6
+      },
+      {
+        "name": "DYOR Swap",
+        "symbol": "DYOR",
+        "address": "0x57dc65d70dC2648c59C26BE715008F0750bC2a38",
+        "chainId": 7001,
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "ZNSToken",
+        "symbol": "ZNT",
+        "address": "0x17ff5320C6fE629730dEAC6Ff0FD795246cfdD06",
+        "chainId": 7001,
+        "decimals": 18
+      },
+      {
+        "name": "Tether USD",
+        "symbol": "USDT",
+        "address": "0xf0F161fDA2712DB8b566946122a5af183995e2eD",
+        "chainId": 34443,
+        "decimals": 6
+      },
+      {
+        "name": "WETH",
+        "symbol": "WETH",
+        "address": "0x4200000000000000000000000000000000000006",
+        "chainId": 34443,
+        "decimals": 18
+      },
+      {
+        "name": "Modeinu",
+        "symbol": "MINU",
+        "address": "0x76ba9dbf6EEC1C56C3028891152834e428cdD859",
+        "chainId": 34443,
+        "decimals": 6
+      },
+      {
+        "name": "Dyorswap finance",
+        "symbol": "Dyor",
+        "address": "0x097de1ADe6D7b46540637935C88B489860D310A2",
+        "chainId": 34443,
+        "decimals": 6,
+        "logoURI": "https://raw.githubusercontent.com/fackjack001/tokenlist/main/logo/dyor.jpg"
+      },
+      {
+        "name": "Wrapped BNB",
+        "symbol": "WBNB",
+        "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c.png"
+      },
+      {
+        "name": "BUSD Token",
+        "symbol": "BUSD",
+        "address": "0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56.png"
+      },
+      {
+        "name": "Ethereum Token",
+        "symbol": "ETH",
+        "address": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x2170Ed0880ac9A755fd29B2688956BD959F933F8.png"
+      },
+      {
+        "name": "BTCB Token",
+        "symbol": "BTCB",
+        "address": "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c.png"
+      },
+      {
+        "name": "Tether USD",
+        "symbol": "USDT",
+        "address": "0x55d398326f99059fF775485246999027B3197955",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x55d398326f99059fF775485246999027B3197955.png"
+      },
+      {
+        "name": "PancakeSwap Token",
+        "symbol": "CAKE",
+        "address": "0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82.png"
+      },
+      {
+        "name": "Venus",
+        "symbol": "XVS",
+        "address": "0xcF6BB5389c92Bdda8a3747Ddb454cB7a64626C63",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xcF6BB5389c92Bdda8a3747Ddb454cB7a64626C63.png"
+      },
+      {
+        "name": "VAI Stablecoin",
+        "symbol": "VAI",
+        "address": "0x4BD17003473389A42DAF6a0a729f6Fdb328BbBd7",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x4BD17003473389A42DAF6a0a729f6Fdb328BbBd7.png"
+      },
+      {
+        "name": "Alpaca",
+        "symbol": "ALPACA",
+        "address": "0x8F0528cE5eF7B51152A59745bEfDD91D97091d2F",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x8F0528cE5eF7B51152A59745bEfDD91D97091d2F.png"
+      },
+      {
+        "name": "Belt",
+        "symbol": "BELT",
+        "address": "0xE0e514c71282b6f4e823703a39374Cf58dc3eA4f",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xE0e514c71282b6f4e823703a39374Cf58dc3eA4f.png"
+      },
+      {
+        "name": "TokoCrypto",
+        "symbol": "TKO",
+        "address": "0x9f589e3eabe42ebC94A44727b3f3531C0c877809",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x9f589e3eabe42ebC94A44727b3f3531C0c877809.png"
+      },
+      {
+        "name": "Nerve Finance",
+        "symbol": "NRV",
+        "address": "0x42F6f551ae042cBe50C739158b4f0CAC0Edb9096",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x42F6f551ae042cBe50C739158b4f0CAC0Edb9096.png"
+      },
+      {
+        "name": "Ellipsis",
+        "symbol": "EPS",
+        "address": "0xA7f552078dcC247C2684336020c03648500C6d9F",
+        "chainId": 56,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xA7f552078dcC247C2684336020c03648500C6d9F.png"
+      },
+      {
+        "name": "PancakeSwap Token",
+        "symbol": "CAKE",
+        "address": "0xFa60D973F7642B748046464e165A65B7323b0DEE",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82.png"
+      },
+      {
+        "name": "BUSD Token",
+        "symbol": "BUSD",
+        "address": "0xaB1a4d4f1D656d2450692D237fdD6C7f9146e814",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56.png"
+      },
+      {
+        "name": "BUSD Token",
+        "symbol": "BUSD",
+        "address": "0x4e2442A6f7AeCE64Ca33d31756B5390860BF973E",
+        "chainId": 4,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56.png"
+      },
+      {
+        "name": "Wrapped Ether",
+        "address": "0xc778417E063141139Fce010982780140Aa0cD5Ab",
+        "symbol": "WETH",
+        "decimals": 18,
+        "chainId": 4,
+        "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xc778417E063141139Fce010982780140Aa0cD5Ab/logo.png"
+      },
+      {
+        "name": "Wrapped Ether",
+        "address": "0xB4FBF271143F4FBf7B91A5ded31805e42b2208d6",
+        "symbol": "WETH",
+        "decimals": 18,
+        "chainId": 5,
+        "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xc778417E063141139Fce010982780140Aa0cD5Ab/logo.png"
+      },
+      {
+        "name": "Wrapped Ether",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "symbol": "WETH",
+        "decimals": 18,
+        "chainId": 1,
+        "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png"
+      },
+      {
+        "name": "USD Coin",
+        "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "symbol": "USDC",
+        "decimals": 6,
+        "chainId": 1,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d.png"
+      },
+      {
+        "name": "Test USD Coin",
+        "address": "0x4DBCdF9B62e891a7cec5A2568C3F4FAF9E8Abe2b",
+        "symbol": "tUSDC",
+        "decimals": 6,
+        "chainId": 4,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d.png"
+      },
+      {
+        "name": "Test USD Coin",
+        "address": "0x07865c6E87B9F70255377e024ace6630C1Eaa37F",
+        "symbol": "tUSDC",
+        "decimals": 6,
+        "chainId": 5,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d.png"
+      },
+      {
+        "name": "Tether USD",
+        "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "symbol": "USDT",
+        "decimals": 6,
+        "chainId": 1,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x55d398326f99059fF775485246999027B3197955.png"
+      },
+      {
+        "name": "Wrapped BNB",
+        "symbol": "WBNB",
+        "address": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+        "chainId": 97,
+        "decimals": 18,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c.png"
+      },
+      {
+        "name": "Wrapped BTC",
+        "symbol": "WBTC",
+        "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "chainId": 1,
+        "decimals": 8,
+        "logoURI": "https://pancakeswap.finance/images/tokens/0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c.png"
+      },
+      {
+        "name": "Bit USD",
+        "symbol": "USDB",
+        "address": "0xe3d493273B8274a86C3a5609eB17d8df5f47cE49",
+        "chainId": 198,
+        "decimals": 18
+      },
+      {
+        "name": "BRC Token",
+        "symbol": "BRC",
+        "address": "0xF89c8c3cf0D39745f9F691fc2839572dDc00e02f",
+        "chainId": 198,
+        "decimals": 18
+      },
+      {
+        "name": "Wrapped BTC",
+        "symbol": "WBTC",
+        "address": "0x223E3963457F36a9512569f56Bdac3Fd08360DcD",
+        "chainId": 198,
+        "decimals": 18
+      },
+      {
+        "name": "BitBTC",
+        "symbol": "BitBTC",
+        "address": "0x1d6B304A9D1E79D3E61c25F9c13076fEa8F142F4",
+        "chainId": 198,
+        "decimals": 6
+      },
+      {
+        "name": "YFI",
+        "symbol": "YFI",
+        "address": "0xbc29610fcd59689d627190f2b5b0243d88ad1dba",
+        "chainId": 198,
+        "decimals": 18
+      },
+      {
+        "name": "X10000",
+        "symbol": "X10000",
+        "address": "0x6712848d1457f366896ae788fbd5aa0fb74c9773",
+        "chainId": 198,
+        "decimals": 18
+      }
+    ]
+  }

@@ -1,0 +1,41 @@
+[
+    {
+        "name": "dyorswap",
+        "factory": "0xd8863d794520285185197F97215c8B8AD04E8815",
+        "router": "0x591cf6942c422fA53E8D81c62a9692D7BeA72F61",
+        "AMM": "https://dyorswap.finance/swap/?chainId=146&inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "metropolis",
+        "factory": "0x1570300e9cFEC66c9Fb0C8bc14366C86EB170Ad0",
+        "router": "0x7a2D923588afFDf40059A3375F750C78BC26a0BD",
+        "AMM": "https://app.metropolis.exchange/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "solidly",
+        "factory": "0x777fAca731b17E8847eBF175c94DbE9d81A8f630",
+        "router": "0x1A99981E990F1210630034b6496C8d20E1E3b929",
+        "AMM": "https://solidly.com/?inputCurrency=0xinput&outputCurrency=0xoutput",
+        "V3": true
+    },
+    {
+        "name": "memebox",
+        "factory": "0x079463f811e6EB2E226908E79144CDDB59a7fB71",
+        "router": "0x06d353dbCE9238fe038D840f134e5DA07271d7A8",
+        "AMM": "https://memebox.fi/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+    {
+        "name": "beets",
+        "factory": "0x993767E29726dDb7F5e8A751fAF54d4b83F3FC62",
+        "router": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+        "AMM": "https://beets.fi/swap/sonic/0xoutput",
+        "V3": true
+    },
+    {
+        "name": "beets",
+        "factory": "0x3D91B700252e0E3eE7805d12e048a988Ab69C8ad",
+        "router": "0x1AC960D91Cf481CDA3748B5E60f5807524B38ba1",
+        "AMM": "https://spooky.fi/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput",
+        "V3": true
+    }
+]
