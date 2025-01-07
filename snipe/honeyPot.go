@@ -76,9 +76,10 @@ func SimulateHoneyPotAndGetInternalTaxes3(snipeI SnipeStructure) (FunctionOutput
 		targetContractAddress = common.HexToAddress("0xfb4147dE76aa455f1b34b9919dFf7889A765AeD5")
 	case "FTM":
 		targetContractAddress = common.HexToAddress("0xD7a25A571d3db5639E3d5C8E6428995199A8dAfe")
+	case "BASE":
+		targetContractAddress = common.HexToAddress("0x367303dD22289aBb53D6c2695999F5Ed65731756")
 	default:
 		targetContractAddress = common.HexToAddress("0x5a9fa3ab3f0747830a8b1b8813514bf5ca5dd97d")
-
 	}
 	targetToken := common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-1].Address)
 	buyToken := common.HexToAddress(snipeI.Tokens[len(snipeI.Tokens)-2].Address)
