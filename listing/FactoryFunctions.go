@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"regexp"
 	"strconv"
 	"sync"
 	"time"
@@ -23,8 +24,8 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced) {
-	fmt.Println("START Waiting for Liq: ", chainName, contractAddressString)
+func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced, bannedAddy []string) {
+	fmt.Println("1. START Waiting for Liq: V2", chainName, contractAddressString)
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -43,7 +44,6 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	contractAddress := common.HexToAddress(contractAddressString)
 
 	nativeCoinAddress := GetNativeTokenForChain(chainName)
-
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
@@ -59,6 +59,7 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 	pairCreated := make(chan *UniswapV2Factory.UniswapV2FactoryPairCreated)
 	sub, err := filter.WatchPairCreated(nil, pairCreated, nil, nil)
+
 	if err != nil {
 		log.Println(contractAddressString)
 		log.Fatalf("error subcribe to event: %s", err.Error())
@@ -69,10 +70,13 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	if err != nil {
 		log.Fatal("Can't get chain ID", err)
 	}
+	fmt.Println("==== here =====")
 	signer := types.NewLondonSigner(chainID)
+	fmt.Println("==== stuck ?  =====")
+
 	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
-	fmt.Println("END Waiting for Liq: ", chainName, contractAddressString)
+	fmt.Println("END Waiting for Liq: V2", chainName, contractAddressString)
 
 	for {
 		select {
@@ -102,6 +106,43 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			if err != nil {
 				log.Fatalln("AsMessage ", err)
 			}
+			// Check if the address is in the banned list
+			fromAddress := message.From.Hex()
+			isBanned := false
+			for _, banned := range bannedAddy {
+				if banned == fromAddress {
+					isBanned = true
+					break
+				}
+			}
+
+			// Check if the address matches the regex pattern
+			matched, err := regexp.MatchString(`^0x4337[0-9a-fA-F]{36}$`, fromAddress)
+			if err != nil {
+				log.Printf("Error while matching regex: %v", err)
+				continue
+			}
+
+			// Skip if the address is banned or does not match the pattern
+			if isBanned || matched {
+				// log.Printf("Skipping token as address %s is either banned or does not match the pattern\n", fromAddress)
+				continue
+			}
+			// firstTxOfOwner := ScrapFirstTxOfOwnerWallet(chainName, message.From.Hex())
+			// ScrapFirstTxOfOwnerWallet(chainName, message.From.Hex())
+			nmbrOfTx, txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From.Hex())
+			hasRemovedLiq := false
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" || (key == "0x60a06040" && f == 2) {
+					// log.Println("Remove Liquidity...")
+					hasRemovedLiq = true
+					break
+				}
+			}
+			if hasRemovedLiq {
+				continue
+			}
+
 			// ** RECOVER THE TOKEN TO SCAN
 			token0String := t.Token0.String()
 			token1String := t.Token1.String()
@@ -170,6 +211,13 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
 
+			nameContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Name)
+			symbolContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Symbol)
+			if nameContainsEmojiBool || symbolContainsEmojiBool {
+				// log.Printf(" %s contains emoji", newPairSpotted.TokenOut.Name)
+				continue
+			}
+
 			if (newPairSpotted.TokenOutReserve.Cmp(big.NewFloat(0)) == 0) || (newPairSpotted.TokenInReserve.Cmp(big.NewFloat(0)) == 0) {
 				log.Println("\n=======================" + chainName + "====" + dexName + "========================")
 				log.Printf("From:            %v | %s => %.5f (%.2f $)|", message.From.Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin, valueUserBalace)
@@ -204,9 +252,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 				color.Unset()
 			}
 			pairCreatedCollection.InsertOne(context.TODO(), newPairSpotted)
-
-			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From.Hex())
 			fmt.Println()
+			fmt.Println("Tx done => ", nmbrOfTx)
 			for key, f := range txsUniqueMethod {
 				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
@@ -229,11 +276,11 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 		}
 	}
-
 }
 
-func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
+func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, bannedAddy []string) {
 	// watch PoolCreated event
+	fmt.Println("1. START Waiting for Liq: V3", chainName, contractAddressString)
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -279,6 +326,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 		log.Fatal("NetworkID ", err)
 	}
 	signer := types.NewLondonSigner(chainID)
+	fmt.Println("END Waiting for Liq: V3", chainName, contractAddressString)
 
 	for {
 		select {
@@ -312,6 +360,43 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			message, err := core.TransactionToMessage(tx, signer, nil)
 			if err != nil {
 				log.Fatalln("AsMessage ", err)
+			}
+			// Check if the address is in the banned list
+			fromAddress := message.From.Hex()
+			isBanned := false
+			for _, banned := range bannedAddy {
+				if banned == fromAddress {
+					isBanned = true
+					break
+				}
+			}
+
+			// Check if the address matches the regex pattern
+			matched, err := regexp.MatchString(`^0x4337[0-9a-fA-F]{36}$`, fromAddress)
+			if err != nil {
+				log.Printf("Error while matching regex: %v", err)
+				continue
+			}
+
+			// Skip if the address is banned or does not match the pattern
+			if isBanned || matched {
+				// log.Printf("Skipping token as address %s is either banned or does not match the pattern\n", fromAddress)
+				continue
+			}
+			// ScrapFirstTxOfOwnerWallet(chainName, message.From.Hex())
+			nmbrOfTx, txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From.Hex())
+			fmt.Println()
+
+			hasRemovedLiq := false
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" || (key == "0x60a06040" && f == 2) {
+					// log.Println("Remove Liquidity...")
+					hasRemovedLiq = true
+					break
+				}
+			}
+			if hasRemovedLiq {
+				continue
 			}
 			// ** RECOVER THE TOKEN TO SCAN
 
@@ -372,9 +457,22 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			links := GetSwapLinkChartAndInfo(newPairSpotted)
 			newPairSpotted.From = message.From.Hex()
 
+			nameContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Name)
+			symbolContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Symbol)
+			if nameContainsEmojiBool || symbolContainsEmojiBool {
+				// log.Printf(" %s contains emoji", newPairSpotted.TokenOut.Name)
+				continue
+			}
+
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 			log.Println("\n=======================" + chainName + "==V3========" + dexName + "================")
-			log.Printf("From:            %v | %s => %.5f |", message.From.Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			if message.From.Hex() == "0x8da62A828b0D9f1B33F75652605e12ee4E5e4F06" {
+				log.Printf("From:            %v | %s => %.5f |", "CLANKER BOT", newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			} else if message.From.Hex() == "0xDecAFC622524Ab744Ca76e12c89aD16db338b3B1" {
+				log.Printf("From:            %v | %s => %.5f |", "Simulacrum AI", newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			} else {
+				log.Printf("From:            %v | %s => %.5f |", message.From.Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			}
 			log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
 			log.Printf("TokenIn:         %s | %.5f", newPairSpotted.TokenIn.Symbol, newPairSpotted.TokenInReserve)
 			log.Printf("TokenOut:        %s | %s | %.5f | %v holders", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, newPairSpotted.TokenOutReserve, ScrapNbrOfHolders(chainName, newPairSpotted.TokenOut.Address))
@@ -383,8 +481,8 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string) {
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
-			txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From.Hex())
 			fmt.Println()
+			fmt.Println("Tx done => ", nmbrOfTx)
 			for key, f := range txsUniqueMethod {
 				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
@@ -616,6 +714,12 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			}
 			t1 := time.Now()
 
+			nameContainsEmojiBool := containsEmoji(pairToken.TokenOut.Name)
+			symbolContainsEmojiBool := containsEmoji(pairToken.TokenOut.Symbol)
+			if nameContainsEmojiBool || symbolContainsEmojiBool {
+				// log.Printf(" %s contains emoji", pairToken.TokenOut.Name)
+				continue
+			}
 			links := GetSwapLinkChartAndInfo(pairToken)
 			log.Println("\n=======================" + pairToken.ChainName + "======" + dexName + "======================")
 			log.Printf("From:            %v | %s => %.5f |", message.From.Hex(), pairToken.TokenIn.Symbol, userBalanceFin)
@@ -626,8 +730,10 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			log.Printf("Swap :           %s", links.SwapLink)
 			log.Printf("Chart :          %s", links.Chart)
 			QuerrySmartContract(pairToken.ChainName, pairToken.TokenOut.Address)
-			txsUniqueMethod := ScrapEtherscanOwnerWallet(pairToken.ChainName, message.From.Hex())
+			// log.Printf("Watch liq added v2 => BEFORE SCRAPING etherscan wallet")
+			nmbrOfTx, txsUniqueMethod := ScrapEtherscanOwnerWallet(pairToken.ChainName, message.From.Hex())
 			fmt.Println()
+			fmt.Println("Tx done => ", nmbrOfTx)
 			for key, f := range txsUniqueMethod {
 				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
 					//print in red
@@ -652,4 +758,10 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 		break
 	}
 
+}
+
+func containsEmoji(input string) bool {
+	// Regular expression to detect emojis
+	emojiRegex := regexp.MustCompile(`[\x{1F300}-\x{1F6FF}\x{1F900}-\x{1F9FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}\x{1F680}-\x{1F6FF}\p{So}]`)
+	return emojiRegex.MatchString(input)
 }

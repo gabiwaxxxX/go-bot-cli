@@ -170,6 +170,23 @@ func GetActiveListingChainList() []string {
 	return activeListingChainList
 }
 
+func GetBannedAddress() []string {
+	//open json file
+	pathFile := "./commonData/listing/scammer.txt"
+	bannedAddressFile, err := os.Open(pathFile)
+	if err != nil {
+		log.Fatalf("error opening file: %s", err.Error())
+	}
+	defer bannedAddressFile.Close()
+	scanner := bufio.NewScanner(bannedAddressFile)
+	var bannedAddress []string
+	for scanner.Scan() {
+		line := scanner.Text()
+		bannedAddress = append(bannedAddress, line)
+	}
+	return bannedAddress
+}
+
 func GetWSConnection(chainName string) (string, error) {
 	//open json file
 	pathFile := "./commonData/listing/data/wsConnection.json"

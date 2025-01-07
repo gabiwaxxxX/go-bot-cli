@@ -10,6 +10,7 @@ func ActiveListing() {
 
 	go StartForOldPairs()
 	activeListingChainList := GetActiveListingChainList()
+	bannedAddy := GetBannedAddress()
 	wg := sync.WaitGroup{}
 	wg.Add(1)
 	log.Println("Listening for new Tokens Created ...")
@@ -24,10 +25,10 @@ func ActiveListing() {
 		listOfFactory := GetDexFactoryAddressFromChain(chain)
 		factoryV2, factoryV3 := ExctractFactoryV2V3(listOfFactory)
 		for _, factory := range factoryV2 {
-			go NewLPListingTokenUniV2(chain, rpcURL, factory, pairTokens)
+			go NewLPListingTokenUniV2(chain, rpcURL, factory, pairTokens, bannedAddy)
 		}
 		for _, factory := range factoryV3 {
-			go NewLPListingTokenUniV3(chain, rpcURL, factory)
+			go NewLPListingTokenUniV3(chain, rpcURL, factory, bannedAddy)
 		}
 	}
 
