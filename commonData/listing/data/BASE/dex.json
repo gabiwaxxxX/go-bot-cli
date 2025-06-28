@@ -17,6 +17,13 @@
         "router": "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD",
         "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
         "V3": true
+    },    
+    {
+        "name": "uniswapV4",
+        "factory": "0x51Bba15255406Cfe7099a42183302640ba7dAFDC",
+        "router": "0x51Bba15255406Cfe7099a42183302640ba7dAFDC",
+        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
+        "V4": true
     },
     {
         "name": "uniswapV2",

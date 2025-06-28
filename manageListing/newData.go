@@ -25,6 +25,7 @@ type DexData []struct {
 	Router  string `json:"router"`
 	Amm     string `json:"AMM"`
 	V3      bool   `json:"V3"`
+	V4      bool   `json:"V4"`
 }
 
 func ImportNewData() {
@@ -255,13 +256,23 @@ func ImportNewDexData() {
 		isUniswapCloneV3Bool = false
 	}
 
+	var isUniswapCloneV4 string
+	var isUniswapCloneV4Bool bool
+	fmt.Scanln(&isUniswapCloneV4)
+	if isUniswapCloneV4 == "y" {
+		isUniswapCloneV4Bool = true
+	} else {
+		isUniswapCloneV4Bool = false
+	}
+
 	dexData = append(dexData, struct {
 		Name    string `json:"name"`
 		Factory string `json:"factory"`
 		Router  string `json:"router"`
 		Amm     string `json:"AMM"`
 		V3      bool   `json:"V3"`
-	}{Name, Factory, Router, Amm, isUniswapCloneV3Bool})
+		V4      bool   `json:"V4"`
+	}{Name, Factory, Router, Amm, isUniswapCloneV3Bool, isUniswapCloneV4Bool})
 
 	//save the data in the dex.json file
 	jsonFile, err = os.Create(pathFile)

@@ -214,6 +214,7 @@ func GetWSConnection(chainName string) (string, error) {
 func GetDexFactoryAddressFromChain(chainName string) []struct {
 	Factory string
 	V3      bool
+	V4      bool
 } {
 	//open json file
 	pathFile := "./commonData/listing/data/" + chainName + "/dex.json"
@@ -231,15 +232,18 @@ func GetDexFactoryAddressFromChain(chainName string) []struct {
 	var DexFactory []struct {
 		Factory string
 		V3      bool
+		V4      bool
 	}
 
 	for i := 0; i < len(dexData); i++ {
 		DexFactory = append(DexFactory, struct {
 			Factory string
 			V3      bool
+			V4      bool
 		}{
 			Factory: dexData[i].Factory,
 			V3:      dexData[i].V3,
+			V4:      dexData[i].V4,
 		})
 	}
 
@@ -247,21 +251,26 @@ func GetDexFactoryAddressFromChain(chainName string) []struct {
 
 }
 
-func ExctractFactoryV2V3(DexData []struct {
+func ExctractFactoryV2V3V4(DexData []struct {
 	Factory string
 	V3      bool
-}) ([]string, []string) {
+	V4      bool
+}) ([]string, []string, []string) {
 	var factoryV2 []string
 	var factoryV3 []string
+	var factoryV4 []string
 	for i := 0; i < len(DexData); i++ {
 		if DexData[i].V3 {
 			factoryV3 = append(factoryV3, DexData[i].Factory)
+		}
+		if DexData[i].V4 {
+			factoryV4 = append(factoryV4, DexData[i].Factory)
 		} else {
 			factoryV2 = append(factoryV2, DexData[i].Factory)
 		}
 	}
 
-	return factoryV2, factoryV3
+	return factoryV2, factoryV3, factoryV4
 }
 
 type Links struct {

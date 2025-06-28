@@ -23,12 +23,15 @@ func ActiveListing() {
 			log.Fatal("Error get rpc url: ", err)
 		}
 		listOfFactory := GetDexFactoryAddressFromChain(chain)
-		factoryV2, factoryV3 := ExctractFactoryV2V3(listOfFactory)
+		factoryV2, factoryV3, factoryV4 := ExctractFactoryV2V3V4(listOfFactory)
 		for _, factory := range factoryV2 {
 			go NewLPListingTokenUniV2(chain, rpcURL, factory, pairTokens, bannedAddy)
 		}
 		for _, factory := range factoryV3 {
 			go NewLPListingTokenUniV3(chain, rpcURL, factory, bannedAddy)
+		}
+		for _, factory := range factoryV4 {
+			go NewLPListingTokenUniV4(chain, rpcURL, factory, bannedAddy)
 		}
 	}
 

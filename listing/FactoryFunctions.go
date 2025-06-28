@@ -2,10 +2,13 @@ package listing
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"log"
 	"math/big"
 	"regexp"
+	"runtime"
+	"runtime/debug"
 	"strconv"
 	"sync"
 	"time"
@@ -15,6 +18,7 @@ import (
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/fatih/color"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/PositionManager"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Factory"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV3Factory"
@@ -330,9 +334,9 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 
 	for {
 		select {
-		// case err := <-sub.Err():
-		// 	log.Printf("error in sub V3 : %s", err.Error())
-		// 	NewLPListingTokenUniV3(chainName, wss, contractAddressString)
+		case err := <-sub.Err():
+			log.Printf("error in sub V3 : %s", err.Error())
+			// NewLPListingTokenUniV3(chainName, wss, contractAddressString)
 
 		case t := <-poolCreated:
 			t0 := time.Now()
@@ -518,6 +522,208 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 
 }
 
+func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, bannedAddy []string) {
+	// Watch PoolCreated event
+	fmt.Println("1. START Waiting for Liq: V4", chainName, contractAddressString)
+
+	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+
+	defer func() {
+		if err = clientM.Disconnect(ctxM); err != nil {
+			panic(err)
+		}
+	}()
+
+	if err := clientM.Ping(context.TODO(), nil); err != nil {
+		log.Fatal("Error connecting to MongoDB", err)
+	}
+
+	pairCreatedCollectionV4 := clientM.Database("mydb").Collection("PairCreatedV4")
+
+	contractAddress := common.HexToAddress(contractAddressString)
+	// log.Println("contractAddress ", contractAddress)
+	nativeCoinAddress := GetNativeTokenForChain(chainName)
+
+	ctx := context.Background()
+	client, err := commonF.GetClient(wss)
+	if err != nil {
+		log.Fatalf("error creating client: %s _ Listing V4 %s", wss, err.Error())
+	}
+
+	defer client.Close()
+
+	filter, err := PositionManager.NewPositionManagerFilterer(contractAddress, client)
+	if err != nil {
+		log.Fatalf("error connecting to contract: %s", err.Error())
+	}
+
+	poolCreated := make(chan *PositionManager.PositionManagerPoolCreated)
+	sub, err := filter.WatchPoolCreated(nil, poolCreated, nil)
+	if err != nil {
+		log.Printf("wss@ %s\n", wss)
+		log.Fatalf("error subscribing to event: %s", err.Error())
+	}
+	defer sub.Unsubscribe()
+
+	chainID, err := client.NetworkID(ctx)
+	if err != nil {
+		log.Fatal("NetworkID ", err)
+	}
+	signer := types.NewLondonSigner(chainID)
+	fmt.Println("END Waiting for Liq: V4", chainName, contractAddressString)
+
+	for {
+		select {
+		case t := <-poolCreated:
+			log.Printf("PoolCreated event detected: %s\n", t.PoolId)
+			t0 := time.Now()
+
+			tx, p, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
+			if err != nil {
+				if p {
+					log.Println("Pending transaction")
+				}
+				time.Sleep(time.Second * 1)
+				tx, p, err = client.TransactionByHash(context.Background(), t.Raw.TxHash)
+				if p {
+					log.Println("Pending transaction")
+				}
+				if err != nil {
+					log.Println(t.Raw.TxHash, " err ", err)
+					continue
+				}
+				log.Println("Found after sleeping")
+			}
+
+			message, err := core.TransactionToMessage(tx, signer, nil)
+			if err != nil {
+				log.Fatalln("AsMessage ", err)
+			}
+
+			// Check if the address is in the banned list
+			fromAddress := message.From.Hex()
+			isBanned := false
+			for _, banned := range bannedAddy {
+				if banned == fromAddress {
+					isBanned = true
+					break
+				}
+			}
+
+			// Check if the address matches the regex pattern
+			matched, err := regexp.MatchString(`^0x4337[0-9a-fA-F]{36}$`, fromAddress)
+			if err != nil {
+				log.Printf("Error while matching regex: %v", err)
+				continue
+			}
+
+			// Skip if the address is banned or does not match the pattern
+			if isBanned || matched {
+				continue
+			}
+
+			nmbrOfTx, txsUniqueMethod := ScrapEtherscanOwnerWallet(chainName, message.From.Hex())
+			fmt.Println()
+
+			hasRemovedLiq := false
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" || (key == "0x60a06040" && f == 2) {
+					hasRemovedLiq = true
+					break
+				}
+			}
+			if hasRemovedLiq {
+				continue
+			}
+
+			var newPairSpotted PairTokenAdvanced
+			dexName := GetDexNameFromFactory(contractAddressString, chainName)
+
+			// Extract token information from the PoolCreated event
+			tokenIn, tokenToScan := GetTokenToScan(chainName, t.Memecoin.String(), t.MemecoinTreasury.String())
+			newPairSpotted.TokenIn = tokenIn
+
+			tokenOutChan := make(chan Token, 1)
+			if tokenToScan == "" {
+				log.Println("Token to scan not found", t.Memecoin.String(), t.MemecoinTreasury.String())
+				continue
+			} else {
+				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
+				newPairSpotted.TokenOut = <-tokenOutChan
+			}
+
+			newPairSpotted.FactoryAddress = contractAddressString
+			newPairSpotted.RouterAddress = GetRouterFromFactory(contractAddressString, chainName)
+			newPairSpotted.PairAddress = hex.EncodeToString(t.PoolId[:]) // Use PoolId as the pair identifier
+			newPairSpotted.ChainName = chainName
+
+			var userBalanceFin *big.Float
+			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
+			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
+				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
+				userBalanceFin = big.NewFloat(0).Quo(big.NewFloat(0).SetInt(userBalace), big.NewFloat(0).SetInt(toDivIn))
+			}
+
+			t1 := time.Now()
+			links := GetSwapLinkChartAndInfo(newPairSpotted)
+			newPairSpotted.From = message.From.Hex()
+
+			nameContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Name)
+			symbolContainsEmojiBool := containsEmoji(newPairSpotted.TokenOut.Symbol)
+			if nameContainsEmojiBool || symbolContainsEmojiBool {
+				continue
+			}
+
+			log.Printf("Time to process: %v\n", t1.Sub(t0))
+			log.Println("\n=======================" + chainName + "==V4========" + dexName + "================")
+			if message.From.Hex() == "0x8da62A828b0D9f1B33F75652605e12ee4E5e4F06" {
+				log.Printf("From:            %v | %s => %.5f |", "CLANKER BOT", newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			} else if message.From.Hex() == "0xDecAFC622524Ab744Ca76e12c89aD16db338b3B1" {
+				log.Printf("From:            %v | %s => %.5f |", "Simulacrum AI", newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			} else {
+				log.Printf("From:            %v | %s => %.5f |", message.From.Hex(), newPairSpotted.TokenIn.Symbol, userBalanceFin)
+			}
+			log.Printf("Pair address:    %s", newPairSpotted.PairAddress)
+			log.Printf("TokenIn:         %s", newPairSpotted.TokenIn.Symbol)
+			log.Printf("TokenOut:        %s | %s | %v holders", newPairSpotted.TokenOut.Name, newPairSpotted.TokenOut.Symbol, ScrapNbrOfHolders(chainName, newPairSpotted.TokenOut.Address))
+			log.Printf("TokenOut Info :  %s", links.TokenInfo)
+			log.Printf("Swap :           %s", links.SwapLink)
+			log.Printf("Chart :          %s", links.Chart)
+			QuerrySmartContract(chainName, newPairSpotted.TokenOut.Address)
+			fmt.Println()
+			fmt.Println("Tx done => ", nmbrOfTx)
+			for key, f := range txsUniqueMethod {
+				if key == "Remove Liquidity..." || key == "Remove Liquidity" || key == "XNC" {
+					color.Set(color.FgRed, color.Bold)
+					fmt.Print("| ", key)
+					color.Unset()
+				} else {
+					if f > 1 {
+						fmt.Print("| ", key, " (", f, ")")
+					} else {
+						fmt.Print("| ", key)
+					}
+				}
+			}
+			fmt.Println()
+			fmt.Println()
+
+			pairCreatedCollectionV4.InsertOne(context.TODO(), newPairSpotted)
+
+			if tx.To() != nil {
+				color.Set(color.FgGreen, color.Bold)
+				color.Unset()
+			}
+
+		case err := <-sub.Err():
+			// log.Printf("Error in subscription: %s", err.Error())
+			printStackTrace(err) // Print detailed stack trace
+		}
+	}
+}
+
 func WaitingForLiquidityAdded(pairTokens chan PairTokenAdvanced) {
 	for {
 		// log.Println("Waiting for liquidity added")
@@ -642,10 +848,6 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	for {
 		select {
-		// case err := <-sub.Err():
-		// 	// log.Printf("error in sub V2 add liquidity : %s", err.Error())
-		// 	WatchLiquidityAddedV2(pairToken)
-
 		case mint := <-uniV2PairMint:
 			_, err = waitingForLiqCollection.DeleteOne(context.TODO(), bson.D{{"pairaddress", pairToken.PairAddress}})
 
@@ -754,6 +956,9 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			fmt.Println()
 			fmt.Println()
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
+		case err := <-sub.Err():
+			log.Printf("error in sub V2 add liquidity : %s", err.Error())
+			WatchLiquidityAddedV2(pairToken)
 		}
 		break
 	}
@@ -764,4 +969,19 @@ func containsEmoji(input string) bool {
 	// Regular expression to detect emojis
 	emojiRegex := regexp.MustCompile(`[\x{1F300}-\x{1F6FF}\x{1F900}-\x{1F9FF}\x{2600}-\x{26FF}\x{2700}-\x{27BF}\x{1F680}-\x{1F6FF}\p{So}]`)
 	return emojiRegex.MatchString(input)
+}
+
+func printStackTrace(err error) {
+	if err != nil {
+		// Capture the stack trace
+		stackTrace := debug.Stack()
+
+		// Get the file and line number where the error occurred
+		_, file, line, _ := runtime.Caller(1)
+
+		// Print the error and stack trace
+		log.Printf("Error: %v\n", err)
+		log.Printf("File: %s, Line: %d\n", file, line)
+		log.Printf("Stack Trace:\n%s\n", stackTrace)
+	}
 }
