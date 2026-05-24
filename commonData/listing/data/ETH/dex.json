@@ -23,6 +23,12 @@
         "factory": "0x115934131916C8b277DD010Ee02de363c09d037c",
         "router": "0x03f7724180AA6b939894B5Ca4314783B0b36b329",
         "AMM": "https://shibaswap.com/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput"
+    },
+        {
+        "name": "uniswapV4",
+        "factory": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+        "router": "0x4C82D1fBFe28C977cBB58D8C7FF8FCF9F70a2cCA",
+        "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=mainnet",
+        "V4": true
     }
-
 ]
