@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"os"
 	"regexp"
 	"runtime"
 	"runtime/debug"
@@ -28,12 +29,19 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+func mongoURI() string {
+	if uri := os.Getenv("MONGODB_URI"); uri != "" {
+		return uri
+	}
+	return "mongodb://localhost:27017"
+}
+
 func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTokens chan PairTokenAdvanced, bannedAddy []string) {
 	fmt.Println("1. START Waiting for Liq: V2", chainName, contractAddressString)
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -288,7 +296,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -528,7 +536,7 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -739,7 +747,7 @@ func StartForOldPairs() {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {
@@ -797,7 +805,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {

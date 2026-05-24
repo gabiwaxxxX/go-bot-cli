@@ -33,7 +33,7 @@ func NewLBP(wss string, lpbInfo LBP) {
 
 	ctxM, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI("mongodb://mongodb:27017"))
+	clientM, err := mongo.Connect(ctxM, options.Client().ApplyURI(mongoURI()))
 
 	defer func() {
 		if err = clientM.Disconnect(ctxM); err != nil {

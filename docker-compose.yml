@@ -19,5 +19,7 @@ services:
       - mongodb
     restart: always
     entrypoint: /bot-cli listing
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017
 volumes:
   dbdata6:
