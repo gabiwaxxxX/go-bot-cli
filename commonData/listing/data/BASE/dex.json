@@ -20,8 +20,8 @@
     },    
     {
         "name": "uniswapV4",
-        "factory": "0x51Bba15255406Cfe7099a42183302640ba7dAFDC",
-        "router": "0x51Bba15255406Cfe7099a42183302640ba7dAFDC",
+        "factory": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+        "router": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
         "AMM": "https://app.uniswap.org/#/swap?inputCurrency=0xinput&outputCurrency=0xoutput&chain=base",
         "V4": true
     },
