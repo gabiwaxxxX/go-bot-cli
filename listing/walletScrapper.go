@@ -15,30 +15,26 @@ import (
 )
 
 func GetHTMl(url string) *http.Response {
-	// Create a custom HTTP client
 	client := &http.Client{}
-
-	// Create a new HTTP request with custom headers
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
-		log.Fatal("Error creating request:", err)
+		log.Printf("Error creating request: %v", err)
+		return nil
 	}
 
-	// Set headers
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36")
-	// Add other headers if needed, e.g., Referer, Authorization, etc.
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+	req.Header.Set("Accept-Language", "en-US,en;q=0.5")
 
-	// Send the request
 	res, err := client.Do(req)
 	if err != nil {
-		log.Fatal("Error making HTTP request:", err)
+		log.Printf("Error making HTTP request: %v", err)
+		return nil
 	}
 
-	// Check the response status code
 	if res.StatusCode != http.StatusOK {
-		log.Printf("status code error: %d %s", res.StatusCode, res.Status)
-		log.Println("url :", url)
-		log.Fatalf("Unable to fetch the HTML")
+		res.Body.Close()
+		log.Printf("scrape %s: %s (skipping)", url, res.Status)
 		return nil
 	}
 

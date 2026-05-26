@@ -20,15 +20,23 @@ type BlockExplorerInfo []struct {
 	ExplorerURL string `json:"Explorer_URL"`
 }
 
+type EtherscanResultItem struct {
+	SourceCode   string `json:"SourceCode"`
+	Abi          string `json:"ABI"`
+	ContractName string `json:"ContractName"`
+	Proxy        string `json:"Proxy"`
+}
+
 type EtherscanResponse struct {
-	Status  string `json:"status"`
-	Message string `json:"message"`
-	Result  []struct {
-		SourceCode   string `json:"SourceCode"`
-		Abi          string `json:"ABI"`
-		ContractName string `json:"ContractName"`
-		Proxy        string `json:"Proxy"`
-	} `json:"result"`
+	Status  string                `json:"status"`
+	Message string                `json:"message"`
+	Result  []EtherscanResultItem `json:"result"`
+}
+
+type etherscanRaw struct {
+	Status  string          `json:"status"`
+	Message string          `json:"message"`
+	Result  json.RawMessage `json:"result"`
 }
 
 type Result struct {
@@ -67,14 +75,10 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 	// log.Println("URL: ", base.String())
 	resp, err := http.Get(base.String())
 	if err != nil {
-		log.Println("Oh no! Got: ")
-
-		body, err := io.ReadAll(resp.Body)
-		log.Println(string(body))
 		log.Println("Cannot get response: ", err)
 		return EtherscanResponse{}
-
 	}
+	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -83,19 +87,26 @@ func QuerrySmartContract(chain string, contractAddress string) EtherscanResponse
 
 	}
 
-	var etherscan_response EtherscanResponse
-	err = json.Unmarshal(body, &etherscan_response)
-	if err != nil {
+	var raw etherscanRaw
+	if err = json.Unmarshal(body, &raw); err != nil {
 		log.Println("Cannot unmarshal json: ", err)
-
 		return EtherscanResponse{}
-
 	}
 
-	if etherscan_response.Message == "NOTOK" {
-		log.Println("Error: ", etherscan_response.Result[0].Abi)
+	if raw.Message == "NOTOK" {
 		return EtherscanResponse{}
+	}
 
+	var results []EtherscanResultItem
+	if err = json.Unmarshal(raw.Result, &results); err != nil {
+		// result field is a string (error message), not an array
+		return EtherscanResponse{}
+	}
+
+	etherscan_response := EtherscanResponse{Status: raw.Status, Message: raw.Message, Result: results}
+
+	if len(etherscan_response.Result) == 0 {
+		return EtherscanResponse{}
 	}
 	if etherscan_response.Result[0].Abi == "Contract source code not verified" {
 		color.Set(color.FgRed)

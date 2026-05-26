@@ -39,7 +39,9 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ extracting Token Info%s", err.Error())
+		log.Printf("error creating client: _ extracting Token Info %s", err.Error())
+		tokenInfo <- Token{}
+		return
 	}
 	defer client.Close()
 
@@ -47,7 +49,9 @@ func ExtractTokenInfo(address string, chainName string, tokenInfo chan Token) {
 
 	tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 	if err != nil {
-		log.Fatalf("error connections to contract: %s", err.Error())
+		log.Printf("error connections to contract: %s", err.Error())
+		tokenInfo <- Token{}
+		return
 	}
 	var tokenName string
 	var tokenSymbol string
@@ -167,7 +171,8 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ Getting user balance %s", err.Error())
+		log.Printf("error creating client: _ Getting user balance %s", err.Error())
+		return big.NewInt(0)
 	}
 	defer client.Close()
 
@@ -175,7 +180,7 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		balance, err := client.BalanceAt(ctx, common.HexToAddress(userAddress), nil)
 		if err != nil {
 			log.Println("error getting balance: ", err)
-			return nil
+			return big.NewInt(0)
 		}
 
 		return balance
@@ -186,12 +191,12 @@ func GetTokenInBalanceOfUserInTokenIn(userAddress, tokenIn, chainName, nativeCoi
 		tokenERC20, err := erc20.NewErc20(tokenAddress, client)
 		if err != nil {
 			log.Println("error connecting to contract: ", err)
-			return nil
+			return big.NewInt(0)
 		}
 		balance, err := tokenERC20.BalanceOf(nil, common.HexToAddress(userAddress))
 		if err != nil {
 			log.Println("error getting balance: ", err)
-			return nil
+			return big.NewInt(0)
 		}
 		return balance
 	}

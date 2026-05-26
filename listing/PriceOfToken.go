@@ -56,18 +56,23 @@ func GetPriceOfInTokenV2(pairToken PairTokenAdvanced, priceTokenInChan chan floa
 
 	rpcURL, err := GetWSConnection(pairToken.ChainName)
 	if err != nil {
-		log.Fatalf("error getting wss: %s", err.Error())
-
+		log.Printf("error getting wss: %s", err.Error())
+		priceTokenInChan <- 0
+		return
 	}
 
 	client, err := commonF.GetClient(rpcURL)
 	if err != nil {
-		log.Fatalf("error creating client: _ Getting Price of Token In %s", err.Error())
+		log.Printf("error creating client: _ Getting Price of Token In %s", err.Error())
+		priceTokenInChan <- 0
+		return
 	}
 
 	stable, err := ExtractStableCoin(pairToken.ChainName)
 	if err != nil {
-		log.Fatalf("error getting stable coin: %s", err.Error())
+		log.Printf("error getting stable coin: %s", err.Error())
+		priceTokenInChan <- 0
+		return
 	}
 	if pairToken.TokenIn.Address == stable.Address {
 		priceTokenInChan <- 1
@@ -76,7 +81,9 @@ func GetPriceOfInTokenV2(pairToken PairTokenAdvanced, priceTokenInChan chan floa
 
 	routerContractInstance, err := UniswapV2Router.NewUniswapV2RouterCaller(common.HexToAddress(pairToken.RouterAddress), client)
 	if err != nil {
-		log.Fatalf("error connections to contract: %s", err.Error())
+		log.Printf("error connections to contract: %s", err.Error())
+		priceTokenInChan <- 0
+		return
 	}
 
 	tokenInAddress := common.HexToAddress(pairToken.TokenIn.Address)

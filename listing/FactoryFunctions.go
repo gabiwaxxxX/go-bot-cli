@@ -19,7 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/fatih/color"
-	"github.com/gabiwaxxxX/bot-cli/commonData/SC/PositionManager"
+	"github.com/gabiwaxxxX/bot-cli/commonData/SC/PoolManager"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Factory"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV2Pair"
 	"github.com/gabiwaxxxX/bot-cli/commonData/SC/UniswapV3Factory"
@@ -59,32 +59,40 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		log.Println(wss)
-		log.Fatalf("error creating client _ listing V2: %s", err.Error())
+		log.Printf("error creating client _ listing V2, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens, bannedAddy)
+		return
 	}
 	defer client.Close()
 
 	filter, err := UniswapV2Factory.NewUniswapV2FactoryFilterer(contractAddress, client)
 	if err != nil {
-		log.Fatalf("error connections to contract: %s", err.Error())
+		log.Printf("error connections to contract, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens, bannedAddy)
+		return
 	}
 
 	pairCreated := make(chan *UniswapV2Factory.UniswapV2FactoryPairCreated)
 	sub, err := filter.WatchPairCreated(nil, pairCreated, nil, nil)
 
 	if err != nil {
-		log.Println(contractAddressString)
-		log.Fatalf("error subcribe to event: %s", err.Error())
+		log.Printf("error subcribe to event, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens, bannedAddy)
+		return
 	}
 	defer sub.Unsubscribe()
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal("Can't get chain ID", err)
+		log.Printf("Can't get chain ID, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV2(chainName, wss, contractAddressString, pairTokens, bannedAddy)
+		return
 	}
-	fmt.Println("==== here =====")
 	signer := types.NewLondonSigner(chainID)
-	fmt.Println("==== stuck ?  =====")
 
 	pairCreatedCollection := clientM.Database("mydb").Collection("PairCreatedV2")
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
@@ -210,8 +218,8 @@ func NewLPListingTokenUniV2(chainName, wss, contractAddressString string, pairTo
 			}
 			newPairSpotted.From = message.From.Hex()
 
-			var userBalanceFin *big.Float
-			var valueUserBalace *big.Float
+			userBalanceFin := big.NewFloat(0)
+			valueUserBalace := big.NewFloat(0)
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
@@ -316,20 +324,28 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		log.Fatalf("error creating client: %s _ Listing V3 %s", wss, err.Error())
+		log.Printf("error creating client V3, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV3(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 
 	defer client.Close()
 
 	filter, err := UniswapV3Factory.NewUniswapV3FactoryFilterer(contractAddress, client)
 	if err != nil {
-		log.Fatalf("error connections to contract: %s", err.Error())
+		log.Printf("error connections to contract V3, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV3(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 	poolCreated := make(chan *UniswapV3Factory.UniswapV3FactoryPoolCreated)
 	sub, err := filter.WatchPoolCreated(nil, poolCreated, nil, nil, nil)
 	if err != nil {
-		log.Print("wss@ ", wss)
-		log.Fatalf("error subcribe to event: %s", err.Error())
+		log.Printf("error subcribe to event V3, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV3(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 	defer sub.Unsubscribe()
 
@@ -343,8 +359,12 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 	for {
 		select {
 		case err := <-sub.Err():
+			if err == nil {
+				return
+			}
 			log.Printf("error in sub V3 : %s", err.Error())
-			// NewLPListingTokenUniV3(chainName, wss, contractAddressString)
+			NewLPListingTokenUniV3(chainName, wss, contractAddressString, bannedAddy)
+			return
 
 		case t := <-poolCreated:
 			t0 := time.Now()
@@ -458,7 +478,7 @@ func NewLPListingTokenUniV3(chainName, wss, contractAddressString string, banned
 
 			newPairSpotted.PairAddress = t.Pool.String()
 			newPairSpotted.ChainName = chainName
-			var userBalanceFin *big.Float
+			userBalanceFin := big.NewFloat(0)
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
@@ -557,21 +577,29 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 	ctx := context.Background()
 	client, err := commonF.GetClient(wss)
 	if err != nil {
-		log.Fatalf("error creating client: %s _ Listing V4 %s", wss, err.Error())
+		log.Printf("error creating client V4, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV4(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 
 	defer client.Close()
 
-	filter, err := PositionManager.NewPositionManagerFilterer(contractAddress, client)
+	filter, err := PoolManager.NewPoolManagerFilterer(contractAddress, client)
 	if err != nil {
-		log.Fatalf("error connecting to contract: %s", err.Error())
+		log.Printf("error connecting to contract V4, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV4(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 
-	poolCreated := make(chan *PositionManager.PositionManagerPoolCreated)
-	sub, err := filter.WatchPoolCreated(nil, poolCreated, nil)
+	poolCreated := make(chan *PoolManager.PoolManagerInitialize)
+	sub, err := filter.WatchInitialize(nil, poolCreated, nil, nil, nil)
 	if err != nil {
-		log.Printf("wss@ %s\n", wss)
-		log.Fatalf("error subscribing to event: %s", err.Error())
+		log.Printf("error subscribing to event V4, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		NewLPListingTokenUniV4(chainName, wss, contractAddressString, bannedAddy)
+		return
 	}
 	defer sub.Unsubscribe()
 
@@ -585,7 +613,7 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 	for {
 		select {
 		case t := <-poolCreated:
-			log.Printf("PoolCreated event detected: %s\n", t.PoolId)
+			// log.Printf("PoolCreated event detected: %s\n", t.Id)
 			t0 := time.Now()
 
 			tx, p, err := client.TransactionByHash(context.Background(), t.Raw.TxHash)
@@ -650,12 +678,12 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 			dexName := GetDexNameFromFactory(contractAddressString, chainName)
 
 			// Extract token information from the PoolCreated event
-			tokenIn, tokenToScan := GetTokenToScan(chainName, t.Memecoin.String(), t.MemecoinTreasury.String())
+			tokenIn, tokenToScan := GetTokenToScan(chainName, t.Currency0.String(), t.Currency1.String())
 			newPairSpotted.TokenIn = tokenIn
 
 			tokenOutChan := make(chan Token, 1)
 			if tokenToScan == "" {
-				log.Println("Token to scan not found", t.Memecoin.String(), t.MemecoinTreasury.String())
+				log.Println("Token to scan not found", t.Currency0.String(), t.Currency1.String())
 				continue
 			} else {
 				go ExtractTokenInfo(tokenToScan, chainName, tokenOutChan)
@@ -664,10 +692,10 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 
 			newPairSpotted.FactoryAddress = contractAddressString
 			newPairSpotted.RouterAddress = GetRouterFromFactory(contractAddressString, chainName)
-			newPairSpotted.PairAddress = hex.EncodeToString(t.PoolId[:]) // Use PoolId as the pair identifier
+			newPairSpotted.PairAddress = hex.EncodeToString(t.Id[:]) // Use PoolId as the pair identifier
 			newPairSpotted.ChainName = chainName
 
-			var userBalanceFin *big.Float
+			userBalanceFin := big.NewFloat(0)
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), newPairSpotted.TokenIn.Address, chainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && newPairSpotted.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(newPairSpotted.TokenIn.Decimals)), nil)
@@ -726,8 +754,12 @@ func NewLPListingTokenUniV4(chainName, wss, contractAddressString string, banned
 			}
 
 		case err := <-sub.Err():
-			// log.Printf("Error in subscription: %s", err.Error())
-			printStackTrace(err) // Print detailed stack trace
+			if err == nil {
+				return
+			}
+			log.Printf("error in sub V4 : %s", err.Error())
+			NewLPListingTokenUniV4(chainName, wss, contractAddressString, bannedAddy)
+			return
 		}
 	}
 }
@@ -819,38 +851,44 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 
 	waitingForLiqCollection := clientM.Database("mydb").Collection("WaitingForLiq")
 
-	wss, err := GetWSConnection(pairToken.ChainName)
-	if err != nil {
-		log.Fatalf("error getting wss: %s", err.Error())
-	}
-
 	contractAddress := common.HexToAddress(pairToken.PairAddress)
 	nativeCoinAddress := GetNativeTokenForChain(pairToken.ChainName)
 
 	ctx := context.Background()
-	client, err := commonF.GetClient(wss)
+	client, release, err := LeaseChainClient(pairToken.ChainName)
 	if err != nil {
-		log.Println(wss)
-		log.Fatalf("error creating client: _ adding Liquidity %s", err.Error())
+		log.Printf("error leasing client for %s, retrying: %s", pairToken.ChainName, err.Error())
+		time.Sleep(5 * time.Second)
+		WatchLiquidityAddedV2(pairToken)
+		return
 	}
-	defer client.Close()
+	defer release()
 
 	// Create a filter query
 	filter, err := UniswapV2Pair.NewUniswapV2PairFilterer(contractAddress, client)
 	if err != nil {
-		log.Fatalf("error creating filter: %s", err.Error())
+		log.Printf("error creating filter, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		WatchLiquidityAddedV2(pairToken)
+		return
 	}
 	uniV2PairMint := make(chan *UniswapV2Pair.UniswapV2PairMint)
 
 	sub, err := filter.WatchMint(&bind.WatchOpts{Context: ctx}, uniV2PairMint, nil)
 	if err != nil {
-		log.Fatalf("error creating sub: %s", err.Error())
+		log.Printf("error creating sub, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		WatchLiquidityAddedV2(pairToken)
+		return
 	}
 	defer sub.Unsubscribe()
 
 	chainID, err := client.NetworkID(ctx)
 	if err != nil {
-		log.Fatal("NetworkID ", err)
+		log.Printf("NetworkID error, retrying: %s", err.Error())
+		time.Sleep(5 * time.Second)
+		WatchLiquidityAddedV2(pairToken)
+		return
 	}
 	signer := types.NewLondonSigner(chainID)
 
@@ -915,7 +953,7 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 				pairToken.TokenOut = <-tokenOutChan
 			}
 
-			var userBalanceFin *big.Float
+			userBalanceFin := big.NewFloat(0)
 			userBalace := GetTokenInBalanceOfUserInTokenIn(message.From.Hex(), pairToken.TokenIn.Address, pairToken.ChainName, nativeCoinAddress)
 			if userBalace.Cmp(big.NewInt(0)) == 1 && pairToken.TokenIn.Decimals != 0 {
 				toDivIn := big.NewInt(0).Exp(big.NewInt(10), big.NewInt(int64(pairToken.TokenIn.Decimals)), nil)
@@ -965,7 +1003,12 @@ func WatchLiquidityAddedV2(pairToken PairTokenAdvanced) {
 			fmt.Println()
 			log.Printf("Time to process: %v \n", t1.Sub(t0))
 		case err := <-sub.Err():
+			if err == nil {
+				return
+			}
 			log.Printf("error in sub V2 add liquidity : %s", err.Error())
+			InvalidateChainClient(pairToken.ChainName, client)
+			time.Sleep(5 * time.Second)
 			WatchLiquidityAddedV2(pairToken)
 		}
 		break
