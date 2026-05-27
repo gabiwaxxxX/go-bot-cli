@@ -11,18 +11,22 @@ import (
 	"time"
 )
 
-const trendingPoolsURL = "https://api.geckoterminal.com/api/v2/networks/trending_pools"
+const poolsURL = "https://app.geckoterminal.com/api/p1/pools?include=dex%2Cdex.network%2Ctokens&include_network_metrics=true&include_meta=1"
 
 const (
-	maxPages         = 5
+	maxPages         = 500
 	pollInterval     = 60 * time.Second
-	interPageDelay   = 2500 * time.Millisecond
+	interPageDelay   = 1500 * time.Millisecond
+	rateLimitBackoff = 30 * time.Second
+	maxRateRetries   = 3
 	minReserveUSD    = 50000
 	minAgeHours      = 720
 	threshold1hPct   = 10
 	threshold6hPct   = 60
 	threshold24hPct  = 60
 )
+
+var httpClient = &http.Client{Timeout: 30 * time.Second}
 
 type Notifier func(DipAlert)
 
@@ -40,7 +44,7 @@ type DipAlert struct {
 }
 
 func LogNotifier(alert DipAlert) {
-	log.Printf("DIP ALERT name=%q id=%s reserve=%s 24h=%s%% 6h=%s%% 1h=%s%% 5m=%s%% swaps24h=%d url=%s",
+	log.Printf("DIP ALERT name=%q id=%s reserve=%s 24h=%s 6h=%s 1h=%s 5m=%s swaps24h=%d url=%s",
 		alert.Name, alert.Id, alert.ReserveUSD,
 		alert.PriceChange24h, alert.PriceChange6h, alert.PriceChange1h, alert.PriceChange5m,
 		alert.SwapCount24h, alert.Url)
@@ -57,19 +61,24 @@ func DipTracking(notify Notifier) {
 			if page > 1 {
 				time.Sleep(interPageDelay)
 			}
-			pools, err := fetchTrendingPools(page)
+			result, err := fetchPoolsPage(page)
 			if err != nil {
 				log.Printf("page %d fetch error: %v", page, err)
 				break
 			}
-			if len(pools) == 0 {
+			if result == nil || len(result.Data) == 0 {
 				break
 			}
-			scanned += len(pools)
-			for _, pool := range pools {
-				if evaluatePool(notify, pool) {
+			dexToNetwork := buildDexToNetwork(result.Included)
+			scanned += len(result.Data)
+			for _, pool := range result.Data {
+				network := dexToNetwork[pool.Rels.Dex.Data.ID]
+				if evaluatePool(notify, pool, network) {
 					matched++
 				}
+			}
+			if page%25 == 0 {
+				log.Printf("progress: page=%d scanned=%d matched=%d", page, scanned, matched)
 			}
 		}
 		log.Printf("cycle done: scanned=%d matched=%d, sleeping %s", scanned, matched, pollInterval)
@@ -77,45 +86,93 @@ func DipTracking(notify Notifier) {
 	}
 }
 
-func fetchTrendingPools(page int) ([]V2Pool, error) {
-	endpoint := fmt.Sprintf("%s?page=%d", trendingPoolsURL, page)
-	resp, err := http.Get(endpoint)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
+func fetchPoolsPage(page int) (*P1Response, error) {
+	endpoint := fmt.Sprintf("%s&page=%d", poolsURL, page)
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("HTTP %d: %.200s", resp.StatusCode, body)
-	}
+	for attempt := 0; attempt <= maxRateRetries; attempt++ {
+		if attempt > 0 {
+			log.Printf("page %d: rate-limited, backing off %s (retry %d/%d)", page, rateLimitBackoff, attempt, maxRateRetries)
+			time.Sleep(rateLimitBackoff)
+		}
 
-	var result V2PoolsResponse
-	if err := json.Unmarshal(body, &result); err != nil {
-		return nil, fmt.Errorf("unmarshal: %w (body prefix: %.200s)", err, body)
+		req, err := http.NewRequest(http.MethodGet, endpoint, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("accept", "application/json, text/plain, */*")
+		req.Header.Set("origin", "https://www.geckoterminal.com")
+		req.Header.Set("referer", "https://www.geckoterminal.com/")
+		req.Header.Set("user-agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36")
+
+		resp, err := httpClient.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			return nil, readErr
+		}
+
+		// 404 means we walked off the end of available pages — clean EOF, not an error.
+		if resp.StatusCode == http.StatusNotFound {
+			return nil, nil
+		}
+		if resp.StatusCode == http.StatusTooManyRequests {
+			continue
+		}
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("HTTP %d: %.200s", resp.StatusCode, body)
+		}
+
+		var result P1Response
+		if err := json.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("unmarshal: %w (body prefix: %.200s)", err, body)
+		}
+		return &result, nil
 	}
-	return result.Data, nil
+	return nil, fmt.Errorf("page %d: still rate-limited after %d retries", page, maxRateRetries)
 }
 
-func evaluatePool(notify Notifier, pool V2Pool) bool {
-	pc := pool.Attributes.PriceChangePercentage
-	if pc.H24 == "" || pc.H6 == "" || pc.H1 == "" || pc.M5 == "" {
+// buildDexToNetwork resolves dex_id → network identifier (e.g. "eth", "bsc")
+// by walking the response's included array. Pool data only carries a dex ID;
+// the network identifier is one hop further (dex → network).
+func buildDexToNetwork(included []P1Included) map[string]string {
+	netIDToIdent := make(map[string]string)
+	dexToNetID := make(map[string]string)
+	for _, inc := range included {
+		switch inc.Type {
+		case "network":
+			netIDToIdent[inc.ID] = inc.Attributes.Identifier
+		case "dex":
+			dexToNetID[inc.ID] = inc.Relationships.Network.Data.ID
+		}
+	}
+	out := make(map[string]string, len(dexToNetID))
+	for dexID, netID := range dexToNetID {
+		if ident, ok := netIDToIdent[netID]; ok {
+			out[dexID] = ident
+		}
+	}
+	return out
+}
+
+func evaluatePool(notify Notifier, pool P1Pool, network string) bool {
+	pc := pool.Attributes.PricePercentChanges
+	if pc.Last24h == "" || pc.Last6h == "" || pc.Last1h == "" || pc.Last5m == "" {
 		return false
 	}
 
-	// stale-data guard: identical values across all windows usually means no data
-	if pc.H24 == pc.H6 && pc.H24 == pc.H1 && pc.H24 == pc.M5 {
+	// stale-data guard: identical values across all windows usually mean no data
+	if pc.Last24h == pc.Last6h && pc.Last24h == pc.Last1h && pc.Last24h == pc.Last5m {
 		return false
 	}
 
-	if !strings.HasPrefix(pc.H24, "-") || !strings.HasPrefix(pc.H6, "-") || !strings.HasPrefix(pc.H1, "-") {
+	if !strings.HasPrefix(pc.Last24h, "-") || !strings.HasPrefix(pc.Last6h, "-") || !strings.HasPrefix(pc.Last1h, "-") {
 		return false
 	}
 
-	if absPercent(pc.H24) <= threshold24hPct || absPercent(pc.H6) <= threshold6hPct || absPercent(pc.H1) <= threshold1hPct {
+	if absPercent(pc.Last24h) <= threshold24hPct || absPercent(pc.Last6h) <= threshold6hPct || absPercent(pc.Last1h) <= threshold1hPct {
 		return false
 	}
 
@@ -124,7 +181,7 @@ func evaluatePool(notify Notifier, pool V2Pool) bool {
 		return false
 	}
 
-	createdAt, err := time.Parse(time.RFC3339, pool.Attributes.PoolCreatedAt)
+	createdAt, err := parsePoolCreatedAt(pool.Attributes.PoolCreatedAt)
 	if err != nil {
 		log.Printf("cannot parse pool_created_at %q: %v", pool.Attributes.PoolCreatedAt, err)
 		return false
@@ -133,7 +190,6 @@ func evaluatePool(notify Notifier, pool V2Pool) bool {
 		return false
 	}
 
-	network, addr := splitPoolID(pool.ID)
 	if network == "" {
 		return false
 	}
@@ -141,25 +197,24 @@ func evaluatePool(notify Notifier, pool V2Pool) bool {
 	notify(DipAlert{
 		Id:             pool.ID,
 		Name:           pool.Attributes.Name,
-		PairAddr:       addr,
-		Url:            dexscreenerURL(network, addr),
-		PriceChange5m:  pc.M5,
-		PriceChange1h:  pc.H1,
-		PriceChange6h:  pc.H6,
-		PriceChange24h: pc.H24,
+		PairAddr:       pool.Attributes.Address,
+		Url:            dexscreenerURL(network, pool.Attributes.Address),
+		PriceChange5m:  pc.Last5m,
+		PriceChange1h:  pc.Last1h,
+		PriceChange6h:  pc.Last6h,
+		PriceChange24h: pc.Last24h,
 		ReserveUSD:     pool.Attributes.ReserveInUSD,
-		SwapCount24h:   pool.Attributes.Transactions.H24.Buys + pool.Attributes.Transactions.H24.Sells,
+		SwapCount24h:   pool.Attributes.SwapCount24h,
 	})
 	return true
 }
 
-// V2 pool IDs are formatted "<network>_<address>" (e.g. "eth_0xabc...").
-func splitPoolID(id string) (string, string) {
-	idx := strings.Index(id, "_")
-	if idx < 0 {
-		return "", ""
+func parsePoolCreatedAt(s string) (time.Time, error) {
+	// p1 uses both "2026-05-25T01:51:46.000Z" and plain "2026-05-25T01:51:46Z"
+	if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
+		return t, nil
 	}
-	return id[:idx], id[idx+1:]
+	return time.Parse(time.RFC3339, s)
 }
 
 func dexscreenerURL(network, addr string) string {
@@ -177,10 +232,11 @@ func dexscreenerURL(network, addr string) string {
 	}
 }
 
+// Values look like "+0.04%" or "-1.07%"; strip sign and "%" before parsing.
 func absPercent(s string) float64 {
-	if strings.HasPrefix(s, "-") {
-		s = s[1:]
-	}
+	s = strings.TrimSuffix(s, "%")
+	s = strings.TrimPrefix(s, "-")
+	s = strings.TrimPrefix(s, "+")
 	f, _ := strconv.ParseFloat(s, 64)
 	return f
 }

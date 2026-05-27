@@ -1,32 +1,52 @@
 package dip_tracking
 
-type V2PoolsResponse struct {
-	Data []V2Pool `json:"data"`
+type P1Response struct {
+	Data     []P1Pool     `json:"data"`
+	Included []P1Included `json:"included"`
 }
 
-type V2Pool struct {
-	ID         string           `json:"id"`
-	Type       string           `json:"type"`
-	Attributes V2PoolAttributes `json:"attributes"`
+type P1Pool struct {
+	ID         string         `json:"id"`
+	Type       string         `json:"type"`
+	Attributes P1PoolAttrs    `json:"attributes"`
+	Rels       P1PoolRels     `json:"relationships"`
 }
 
-type V2PoolAttributes struct {
-	Name                  string        `json:"name"`
-	Address               string        `json:"address"`
-	PoolCreatedAt         string        `json:"pool_created_at"`
-	ReserveInUSD          string        `json:"reserve_in_usd"`
-	PriceChangePercentage V2PriceChange `json:"price_change_percentage"`
-	Transactions          struct {
-		H24 struct {
-			Buys  int `json:"buys"`
-			Sells int `json:"sells"`
-		} `json:"h24"`
-	} `json:"transactions"`
+type P1PoolAttrs struct {
+	Address             string         `json:"address"`
+	Name                string         `json:"name"`
+	ReserveInUSD        string         `json:"reserve_in_usd"`
+	SwapCount24h        int            `json:"swap_count_24h"`
+	PoolCreatedAt       string         `json:"pool_created_at"`
+	PricePercentChanges P1PriceChanges `json:"price_percent_changes"`
 }
 
-type V2PriceChange struct {
-	M5  string `json:"m5"`
-	H1  string `json:"h1"`
-	H6  string `json:"h6"`
-	H24 string `json:"h24"`
+type P1PriceChanges struct {
+	Last5m  string `json:"last_5m"`
+	Last1h  string `json:"last_1h"`
+	Last6h  string `json:"last_6h"`
+	Last24h string `json:"last_24h"`
+}
+
+type P1PoolRels struct {
+	Dex struct {
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	} `json:"dex"`
+}
+
+type P1Included struct {
+	ID         string `json:"id"`
+	Type       string `json:"type"`
+	Attributes struct {
+		Identifier string `json:"identifier"`
+	} `json:"attributes"`
+	Relationships struct {
+		Network struct {
+			Data struct {
+				ID string `json:"id"`
+			} `json:"data"`
+		} `json:"network"`
+	} `json:"relationships"`
 }
