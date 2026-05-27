@@ -24,7 +24,8 @@ func MyBotDiscord() {
 	// Register messageCreate as a callback for the messageCreate events.
 	// dg.AddHandler(messageCreate)
 	// dg.AddHandler(dip_tracking.DipTracking)
-	go dip_tracking.DipTracking(dg)
+	notifier := &dip_tracking.DiscordNotifier{Session: dg}
+	go dip_tracking.DipTracking(notifier.Notify)
 
 	// In this example, we only care about receiving message events.
 	dg.Identify.Intents = discordgo.IntentsGuildMessages
