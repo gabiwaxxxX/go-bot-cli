@@ -4,342 +4,183 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
-	"net/url"
-	"os"
 	"strconv"
-	"sync"
+	"strings"
 	"time"
 )
 
-const url2 = "https://app.geckoterminal.com/api/p1/pools?include=dex%2Cdex.network%2Cpool_metric%2Ctokens&include_network_metrics=true"
+const trendingPoolsURL = "https://api.geckoterminal.com/api/v2/networks/trending_pools"
 
-const url1 = "https://app.geckoterminal.com/api/p1/search?"
+const (
+	maxPages         = 5
+	pollInterval     = 60 * time.Second
+	interPageDelay   = 2500 * time.Millisecond
+	minReserveUSD    = 50000
+	minAgeHours      = 720
+	threshold1hPct   = 10
+	threshold6hPct   = 60
+	threshold24hPct  = 60
+)
 
 type Notifier func(DipAlert)
 
+type DipAlert struct {
+	Id             string
+	Name           string
+	PairAddr       string
+	Url            string
+	PriceChange5m  string
+	PriceChange1h  string
+	PriceChange6h  string
+	PriceChange24h string
+	ReserveUSD     string
+	SwapCount24h   int
+}
+
+func LogNotifier(alert DipAlert) {
+	log.Printf("DIP ALERT name=%q id=%s reserve=%s 24h=%s%% 6h=%s%% 1h=%s%% 5m=%s%% swaps24h=%d url=%s",
+		alert.Name, alert.Id, alert.ReserveUSD,
+		alert.PriceChange24h, alert.PriceChange6h, alert.PriceChange1h, alert.PriceChange5m,
+		alert.SwapCount24h, alert.Url)
+}
+
 func DipTracking(notify Notifier) {
-	base, err := url.Parse(url2)
-	if err != nil {
-		log.Println("Cannot parse URL: ", err)
+	if notify == nil {
+		notify = LogNotifier
 	}
 
 	for {
-
-		pageNum := 1
-
-		params := url.Values{}
-		params.Add("page", strconv.Itoa(pageNum))
-		unescaped, _ := url.QueryUnescape("dex%2Cdex.network%2Cpool_metric%2Ctokens")
-		params.Add("include", unescaped)
-		params.Add("include_network_metrics", "true")
-		base.RawQuery = params.Encode()
-		resp, err := http.Get(base.String())
-		log.Println("base.String()", base.String())
-		if err != nil {
-			log.Println("Oh no! Got: ")
-			body, err := io.ReadAll(resp.Body)
-			log.Println(string(body))
-			log.Println("Cannot get response: ", err)
-		}
-
-		body, err := ioutil.ReadAll(resp.Body)
-		if err != nil {
-			log.Println("Cannot read body: ", err)
-			log.Fatal(err)
-
-		}
-
-		var resultPage ResultPage
-		fmt.Println("resp.Body", string(body))
-		json.Unmarshal(body, &resultPage)
-		if err != nil {
-			log.Println("Cannot unmarshal json: ", err)
-
-		}
-
-		file, err := os.Open("./response.json")
-		if err != nil {
-			log.Fatalf("error opening file: %s", err.Error())
-		}
-		defer file.Close()
-
-		lastPage := extractLastPage(resultPage.Links.Last.Href)
-
-		for _, result := range resultPage.Data {
-
-			if result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_6h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_1h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_5m {
-				continue
+		scanned, matched := 0, 0
+		for page := 1; page <= maxPages; page++ {
+			if page > 1 {
+				time.Sleep(interPageDelay)
 			}
-			if result.Attributes.Price_percent_changes.Last_24h[0:1] == "-" && result.Attributes.Price_percent_changes.Last_6h[0:1] == "-" && result.Attributes.Price_percent_changes.Last_1h[0:1] == "-" {
-
-				if transformPercent(result.Attributes.Price_percent_changes.Last_24h) > 60 && transformPercent(result.Attributes.Price_percent_changes.Last_6h) > 60 && transformPercent(result.Attributes.Price_percent_changes.Last_1h) > 10 {
-					reserve_in_usd, _ := strconv.ParseFloat(result.Attributes.Reserve_in_usd, 64)
-
-					if reserve_in_usd > 50000 {
-						fmt.Println("==========================")
-
-						var priceDiff PriceDifferencies = PriceDifferencies{
-							PriceChange24h: []float64{0, 0},
-							PriceChange6h:  []float64{0, 0},
-						}
-						priceDiff.PriceChange24h[0] = StringToFlaot64(result.Attributes.Price_percent_changes.Last_24h[0 : len(result.Attributes.Price_percent_changes.Last_24h)-1])
-						priceDiff.PriceChange6h[0] = StringToFlaot64(result.Attributes.Price_percent_changes.Last_6h[0 : len(result.Attributes.Price_percent_changes.Last_6h)-1])
-
-						callingPoolSearch(notify, Data(result), result.Attributes.Address, priceDiff)
-
-					}
+			pools, err := fetchTrendingPools(page)
+			if err != nil {
+				log.Printf("page %d fetch error: %v", page, err)
+				break
+			}
+			if len(pools) == 0 {
+				break
+			}
+			scanned += len(pools)
+			for _, pool := range pools {
+				if evaluatePool(notify, pool) {
+					matched++
 				}
 			}
-
 		}
-
-		var wg sync.WaitGroup
-
-		wg.Add(lastPage - 1)
-
-		for i := 2; i <= lastPage; i++ {
-			go callingCurrentAPIPage(notify, i, &wg)
-		}
-		wg.Wait()
-
-		time.Sleep(30 * time.Second)
+		log.Printf("cycle done: scanned=%d matched=%d, sleeping %s", scanned, matched, pollInterval)
+		time.Sleep(pollInterval)
 	}
-
 }
 
-func callingCurrentAPIPage(notify Notifier, pageNum int, wg *sync.WaitGroup) {
-
-	base, err := url.Parse(url2)
+func fetchTrendingPools(page int) ([]V2Pool, error) {
+	endpoint := fmt.Sprintf("%s?page=%d", trendingPoolsURL, page)
+	resp, err := http.Get(endpoint)
 	if err != nil {
-		log.Println("Cannot parse URL: ", err)
+		return nil, err
 	}
-
-	params := url.Values{}
-	params.Add("page", strconv.Itoa(pageNum))
-	unescaped, _ := url.QueryUnescape("dex%2Cdex.network%2Cpool_metric%2Ctokens")
-	params.Add("include", unescaped)
-	params.Add("include_network_metrics", "true")
-	base.RawQuery = params.Encode()
-	resp, err := http.Get(base.String())
-
-	if err != nil {
-		log.Println("Oh no! Got: ")
-
-		body, err := io.ReadAll(resp.Body)
-		log.Println(string(body))
-		log.Println("Cannot get response: ", err)
-	}
+	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Println("Cannot read body: ", err)
-
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d: %.200s", resp.StatusCode, body)
 	}
 
-	var resultPage ResultPage
-	err = json.Unmarshal(body, &resultPage)
-	if err != nil {
-		log.Println("Cannot unmarshal json: ", err)
-
+	var result V2PoolsResponse
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, fmt.Errorf("unmarshal: %w (body prefix: %.200s)", err, body)
 	}
-
-	for _, result := range resultPage.Data {
-
-		if result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_6h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_1h && result.Attributes.Price_percent_changes.Last_24h == result.Attributes.Price_percent_changes.Last_5m {
-			continue
-		}
-		if result.Attributes.Price_percent_changes.Last_24h[0:1] == "-" && result.Attributes.Price_percent_changes.Last_6h[0:1] == "-" && result.Attributes.Price_percent_changes.Last_1h[0:1] == "-" {
-
-			if transformPercent(result.Attributes.Price_percent_changes.Last_24h) > 60 && transformPercent(result.Attributes.Price_percent_changes.Last_6h) > 60 && transformPercent(result.Attributes.Price_percent_changes.Last_1h) > 10 {
-				reserve_in_usd, _ := strconv.ParseFloat(result.Attributes.Reserve_in_usd, 64)
-
-				if reserve_in_usd > 50000 {
-					fmt.Println("==========================")
-
-					fmt.Println("Name: ", result.Attributes.Name)
-					fmt.Println("Address: ", result.Attributes.Address)
-					fmt.Println("Swap count 24h: ", result.Attributes.Swap_count_24h)
-					fmt.Println("Price percent changes: ", result.Attributes.Price_percent_changes)
-					fmt.Println("Reserve in usd: ", result.Attributes.Reserve_in_usd)
-					fmt.Println("This is a good buy")
-
-					var priceDiff PriceDifferencies = PriceDifferencies{
-						PriceChange24h: []float64{0, 0},
-						PriceChange6h:  []float64{0, 0},
-					}
-
-					priceDiff24 := (result.Attributes.Price_percent_changes.Last_24h[0 : len(result.Attributes.Price_percent_changes.Last_24h)-1])
-					priceDiff6 := (result.Attributes.Price_percent_changes.Last_6h[0 : len(result.Attributes.Price_percent_changes.Last_6h)-1])
-
-					priceDiff.PriceChange24h[0] = StringToFlaot64(priceDiff24)
-					priceDiff.PriceChange6h[0] = StringToFlaot64(priceDiff6)
-
-					callingPoolSearch(notify, Data(result), result.Attributes.Address, priceDiff)
-
-				}
-			}
-		}
-
-	}
-
-	wg.Done()
+	return result.Data, nil
 }
 
-func callingPoolSearch(notify Notifier, data Data, pairAddr string, priceDiff PriceDifferencies) {
+func evaluatePool(notify Notifier, pool V2Pool) bool {
+	pc := pool.Attributes.PriceChangePercentage
+	if pc.H24 == "" || pc.H6 == "" || pc.H1 == "" || pc.M5 == "" {
+		return false
+	}
 
-	endPoint := "https://app.geckoterminal.com/api/p1/search?query=" + pairAddr
+	// stale-data guard: identical values across all windows usually means no data
+	if pc.H24 == pc.H6 && pc.H24 == pc.H1 && pc.H24 == pc.M5 {
+		return false
+	}
 
-	req, err := http.NewRequest("GET", endPoint, nil)
+	if !strings.HasPrefix(pc.H24, "-") || !strings.HasPrefix(pc.H6, "-") || !strings.HasPrefix(pc.H1, "-") {
+		return false
+	}
+
+	if absPercent(pc.H24) <= threshold24hPct || absPercent(pc.H6) <= threshold6hPct || absPercent(pc.H1) <= threshold1hPct {
+		return false
+	}
+
+	reserve, err := strconv.ParseFloat(pool.Attributes.ReserveInUSD, 64)
+	if err != nil || reserve <= minReserveUSD {
+		return false
+	}
+
+	createdAt, err := time.Parse(time.RFC3339, pool.Attributes.PoolCreatedAt)
 	if err != nil {
-		fmt.Println("Error reading request. ", err)
+		log.Printf("cannot parse pool_created_at %q: %v", pool.Attributes.PoolCreatedAt, err)
+		return false
+	}
+	if time.Since(createdAt).Hours() <= minAgeHours {
+		return false
 	}
 
-	var result Result2Page
-
-	client := &http.Client{}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		fmt.Println("Error reading response. ", err)
+	network, addr := splitPoolID(pool.ID)
+	if network == "" {
+		return false
 	}
 
-	defer resp.Body.Close()
-
-	err = json.NewDecoder(resp.Body).Decode(&result)
-	if err != nil {
-		fmt.Println("resp.Body: ", resp.Body)
-		fmt.Println("result: ", result)
-		fmt.Println("Error reading response. ", err)
-	} else {
-		fmt.Println("result: ", result)
-	}
-
-	for _, result := range result.Data.Attributes.Pools {
-		fmt.Println("Network: ", result.Network.Identifier)
-		fmt.Println("Dex: ", result.Dex.Name)
-		fmt.Println("Tokens: ", result.Tokens)
-
-		var dexUrl string
-
-		switch result.Network.Identifier {
-		case "eth":
-			fmt.Println("https://dexscreener.com/ethereum/" + pairAddr)
-			dexUrl = "https://dexscreener.com/ethereum/" + pairAddr
-		case "polygon_pos":
-			fmt.Println("https://dexscreener.com/polygon/" + pairAddr)
-			dexUrl = "https://dexscreener.com/polygon/" + pairAddr
-		case "ftm":
-			fmt.Println("https://dexscreener.com/fantom/" + pairAddr)
-			dexUrl = "https://dexscreener.com/fantom/" + pairAddr
-		case "avax":
-			fmt.Println("https://dexscreener.com/avalanche/" + pairAddr)
-		default:
-			fmt.Println("https://dexscreener.com/" + result.Network.Identifier + "/" + pairAddr)
-			dexUrl = "https://dexscreener.com/" + result.Network.Identifier + "/" + pairAddr
-		}
-
-		pairCreatedAt, finalPriceDiff := GetPairCreatedAt(pairAddr, priceDiff)
-
-		if pairCreatedAt != 0 {
-
-			avgPriceDiff6h := (finalPriceDiff.PriceChange6h[0] + finalPriceDiff.PriceChange6h[1]) / 2
-			avgPriceDiff24h := (finalPriceDiff.PriceChange24h[0] + finalPriceDiff.PriceChange24h[1]) / 2
-
-			if avgPriceDiff6h < -60 && avgPriceDiff24h < -60 {
-				currentTime := time.Now()
-				diff := currentTime.Sub(time.Unix(pairCreatedAt, 0))
-
-				if diff.Hours() > 720 {
-					notify(DipAlert{
-						Id:             data.Id,
-						Name:           data.Attributes.Name,
-						PairAddr:       pairAddr,
-						Url:            dexUrl,
-						PriceChange5m:  data.Attributes.Price_percent_changes.Last_5m,
-						PriceChange1h:  data.Attributes.Price_percent_changes.Last_1h,
-						PriceChange6h:  data.Attributes.Price_percent_changes.Last_6h,
-						PriceChange24h: data.Attributes.Price_percent_changes.Last_24h,
-						ReserveUSD:     data.Attributes.Reserve_in_usd,
-						SwapCount24h:   data.Attributes.Swap_count_24h,
-					})
-				}
-			}
-		}
-
-	}
-
+	notify(DipAlert{
+		Id:             pool.ID,
+		Name:           pool.Attributes.Name,
+		PairAddr:       addr,
+		Url:            dexscreenerURL(network, addr),
+		PriceChange5m:  pc.M5,
+		PriceChange1h:  pc.H1,
+		PriceChange6h:  pc.H6,
+		PriceChange24h: pc.H24,
+		ReserveUSD:     pool.Attributes.ReserveInUSD,
+		SwapCount24h:   pool.Attributes.Transactions.H24.Buys + pool.Attributes.Transactions.H24.Sells,
+	})
+	return true
 }
 
-func transformPercent(percent string) float64 {
-	percent = percent[1:]
-	percent = percent[:len(percent)-1]
-	percentFloat, _ := strconv.ParseFloat(percent, 64)
-	return percentFloat
+// V2 pool IDs are formatted "<network>_<address>" (e.g. "eth_0xabc...").
+func splitPoolID(id string) (string, string) {
+	idx := strings.Index(id, "_")
+	if idx < 0 {
+		return "", ""
+	}
+	return id[:idx], id[idx+1:]
 }
 
-func extractLastPage(urlt string) int {
-	u, err := url.Parse(urlt)
-	if err != nil {
-		fmt.Println("got an erre", err)
-		return 0
+func dexscreenerURL(network, addr string) string {
+	switch network {
+	case "eth":
+		return "https://dexscreener.com/ethereum/" + addr
+	case "polygon_pos":
+		return "https://dexscreener.com/polygon/" + addr
+	case "ftm":
+		return "https://dexscreener.com/fantom/" + addr
+	case "avax":
+		return "https://dexscreener.com/avalanche/" + addr
+	default:
+		return "https://dexscreener.com/" + network + "/" + addr
 	}
-
-	page := u.Query().Get("page")
-
-	fmt.Println(page)
-
-	pageInt, _ := strconv.Atoi(page)
-
-	return pageInt
 }
 
-func GetPairCreatedAt(pairAddr string, priceDiff PriceDifferencies) (int64, PriceDifferencies) {
-
-	url := "https://api.dexscreener.com/latest/dex/search?"
-
-	client := &http.Client{}
-
-	req, err := http.NewRequest("GET", fmt.Sprintf("%sq=%s", url, pairAddr), nil)
-	if err != nil {
-		fmt.Println("you got an error: 1 ", err)
-
-		panic(err)
-
+func absPercent(s string) float64 {
+	if strings.HasPrefix(s, "-") {
+		s = s[1:]
 	}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		fmt.Println("you got an error: 2 ", err)
-
-		panic(err)
-
-	}
-
-	defer resp.Body.Close()
-
-	var resultPage DexScreenPair
-	if err := json.NewDecoder(resp.Body).Decode(&resultPage); err != nil {
-		fmt.Println("you got an error:", err)
-	}
-
-	if len(resultPage.Pairs) == 0 {
-		fmt.Println("no pair found")
-		return 0, PriceDifferencies{}
-	}
-	fmt.Println("Price changment dexscreener ", resultPage.Pairs[0].PriceChange)
-	priceDiff.PriceChange6h[1] = resultPage.Pairs[0].PriceChange.Last_6h
-	priceDiff.PriceChange24h[1] = resultPage.Pairs[0].PriceChange.Last_24h
-
-	return resultPage.Pairs[0].PairCreatedAt / 1000, priceDiff
-}
-
-func StringToFlaot64(s string) float64 {
-	f, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		panic(err)
-	}
+	f, _ := strconv.ParseFloat(s, 64)
 	return f
 }

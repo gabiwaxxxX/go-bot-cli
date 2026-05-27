@@ -14,19 +14,6 @@ import (
 
 const chanID = "1049773736716406864"
 
-type DipAlert struct {
-	Id             string
-	Name           string
-	PairAddr       string
-	Url            string
-	PriceChange5m  string
-	PriceChange1h  string
-	PriceChange6h  string
-	PriceChange24h string
-	ReserveUSD     string
-	SwapCount24h   int
-}
-
 type DiscordNotifier struct {
 	Session *discordgo.Session
 }
