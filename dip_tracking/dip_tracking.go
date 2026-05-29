@@ -198,7 +198,7 @@ func evaluatePool(notify Notifier, pool P1Pool, network string) bool {
 		Id:             pool.ID,
 		Name:           pool.Attributes.Name,
 		PairAddr:       pool.Attributes.Address,
-		Url:            dexscreenerURL(network, pool.Attributes.Address),
+		Url:            "https://dexscreener.com/search?q=" + pool.Attributes.Address,
 		PriceChange5m:  pc.Last5m,
 		PriceChange1h:  pc.Last1h,
 		PriceChange6h:  pc.Last6h,
@@ -215,21 +215,6 @@ func parsePoolCreatedAt(s string) (time.Time, error) {
 		return t, nil
 	}
 	return time.Parse(time.RFC3339, s)
-}
-
-func dexscreenerURL(network, addr string) string {
-	switch network {
-	case "eth":
-		return "https://dexscreener.com/ethereum/" + addr
-	case "polygon_pos":
-		return "https://dexscreener.com/polygon/" + addr
-	case "ftm":
-		return "https://dexscreener.com/fantom/" + addr
-	case "avax":
-		return "https://dexscreener.com/avalanche/" + addr
-	default:
-		return "https://dexscreener.com/" + network + "/" + addr
-	}
 }
 
 // Values look like "+0.04%" or "-1.07%"; strip sign and "%" before parsing.
